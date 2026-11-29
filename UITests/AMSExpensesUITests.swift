@@ -726,4 +726,68 @@ final class AMSExpensesUITests: XCTestCase {
         reveal(app, button)
         XCTAssertEqual(button.label, "Sam", "the button does not show the new name")
     }
+
+    /// 1.35 (his ask): a place gets a photo in Settings › Places; it shows beside the place's
+    /// name in the chooser and on the check sheet. An expense entered later keeps no phone
+    /// position; choosing a place with a position gives it the place's position.
+    func testAPlaceHasAPhotoAndGivesItsPosition() {
+        let app = launch(fix: "59.3430,18.0490,8")
+        let field = app.textFields["home-type-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("Milk 25 kronor")
+        app.buttons["home-type-go"].tap()
+        let place = app.buttons["entry-place"]
+        XCTAssertTrue(place.waitForExistence(timeout: 10), "the check sheet has no place")
+        place.tap()
+        let name = app.textFields["place-new-name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 10))
+        name.tap()
+        name.typeText("Ica")
+        app.buttons["place-new-add"].tap()
+        XCTAssertTrue(app.buttons["entry-save"].waitForExistence(timeout: 10))
+        app.buttons["entry-save"].tap()
+
+        // The photo, on the place's page.
+        XCTAssertTrue(app.buttons["home-settings"].waitForExistence(timeout: 10))
+        app.buttons["home-settings"].tap()
+        app.buttons["settings-places"].tap()
+        let row = app.buttons["places-row-0"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "Settings › Places is empty")
+        row.tap()
+        let choose = app.buttons["place-photo-choose"]
+        XCTAssertTrue(choose.waitForExistence(timeout: 10), "the place page has no photo buttons")
+        choose.tap()
+        XCTAssertTrue(app.buttons["place-photo"].waitForExistence(timeout: 10), "the place page shows no photo")
+        app.buttons["places-rename-save"].tap()
+        XCTAssertTrue(app.buttons["places-row-0"].waitForExistence(timeout: 10))
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["settings-done"].tap()
+
+        // Entered later: no place by itself and no phone position.
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("Coffee 30 kronor yesterday")
+        app.buttons["home-type-go"].tap()
+        let later = app.staticTexts["entry-map-later"]
+        reveal(app, later)
+        XCTAssertEqual(app.staticTexts["entry-place-value"].label, "No place")
+        app.buttons["entry-place"].tap()
+        XCTAssertTrue(app.images["place-thumb-0"].waitForExistence(timeout: 10), "the chooser shows no place photo")
+        app.buttons["place-choice-0"].tap()
+        XCTAssertTrue(app.images["entry-place-photo"].waitForExistence(timeout: 10), "the check sheet shows no place photo")
+        let caption = app.staticTexts["entry-map-caption"]
+        reveal(app, caption)
+        XCTAssertEqual(caption.label, "Position of Ica")
+        XCTAssertFalse(app.staticTexts["entry-map-later"].exists)
+    }
+
+    /// 1.35 (his ask): the Home Screen action "On the map" opens Today on the map.
+    func testTheHomeScreenMapActionOpensTheMap() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-uiTesting", "-uiTestingQuickAction", "map", "-manualCurrency", "SEK",
+                                "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["todaymap-count"].waitForExistence(timeout: 10), "the map did not open")
+    }
 }

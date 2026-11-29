@@ -9,6 +9,16 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.35", date: "29 November 2026", lines: [
+            "A note first: version 1.34 never reached TestFlight, because GitHub had no Mac free. So 1.35 is the first build that brings picture mode (from 1.34) to your phone, together with everything below.",
+            "A photo for a place, new: before (1.34) a place had only a name. Now, in Settings › Places, tap a place and the page has a new part, Photo, with “Take photo”, “Choose photo” and “Remove photo”, as for an expense. Save keeps the photo; Cancel drops it. Now the photo shows as a small round picture beside the place’s name in the place list of the check sheet, and beside the place button on the check sheet. If you rename a place, it keeps its photo. If you delete a place, its photo is deleted too.",
+            "The place gives its position, changed: before (1.34) a new expense kept the GPS position of the phone, even when you chose a place that you had used somewhere else. Now, when the expense has a place that already has a position (the position of its latest expense that has one), the expense always takes the position of the place, not where the phone is. Under the small map, the grey line then says “Position of” and the place’s name.",
+            "Entered later, changed: before (1.34) an expense logged later, for example “Coffee 45 yesterday”, got the position of the phone and a place filled in by itself, although you were somewhere else. Now an expense is “entered later” when its time is more than 30 minutes before the moment you log it, also when you change the time back by hand. Such an expense with no place, or with a new place that has no position yet, keeps no position, because the phone is somewhere else. The app also no longer fills in a place by itself for it.",
+            "On the check sheet, an expense entered later without a position shows a grey line: “Entered later: no position kept — the phone is somewhere else now. Choose a place to use its position.” When you then choose a place that has a position, the expense takes it. An expense logged now, with no place, works as before: it keeps the position of the phone.",
+            "Home Screen actions, new: before (1.34) the app icon showed no actions. Now, when you press and hold the app icon, you see four: “Dictate expense” (opens the app and starts listening), “Type expense” (opens the app with the typing field ready), “On the map” (opens the map of today), and “Same again” with the description of your latest expense under it (opens its check sheet at now, like Same again in the app). “Same again” is there only when you have an expense.",
+            "How it works is now a picture guide, as you asked on 27 November: before (1.34) it was a long list of lines. Now each part has one picture of the real screen, day and night, with made-up values, and a few lines of one sentence each. Busy pictures have numbered circles that match the lines. Tap a picture and it opens bigger, with its lines; pinch or double-tap to go closer. There are pictures for Say it, the cards under Today, the map and Statistics; the other parts are short lines. The part about the Home Screen actions and the Action button is new, and Place visited tells about the photo and the position rules. Every detail is in the written specification instead.",
+            "Signs in this app: a new sign, a small round picture beside a place’s name means that place’s photo, and a grey line “Entered later: no position kept” means the expense has no position. The other signs are the same, in shorter words.",
+        ]),
         Release(version: "1.34", date: "26 November 2026", lines: [
             "Picture mode, new: the app can now start with made-up expenses and open one chosen screen at once, so pictures of the app can be made without any tapping and without your own data. Before (1.33) this was not possible. Now it is there, and you never see it in normal use: it starts only when the app is started with a special launch word.",
             "How it starts: with “-pictures” the app shows about 24 made-up expenses in kronor: 6 for today and the others over the last 14 days. A few have made-up places in Stockholm, so the map has pins. The names for “who was it for” are Sam, Alex and Robin. With “-show” and one of map, statistics, yesterday, this-week or last-week, that screen or that card is open at the start. Without “-pictures”, “-show” does nothing.",
@@ -222,133 +232,127 @@ enum Releases {
     ]
 }
 
-/// How it works — shown in Settings › How it works. Update it whenever behaviour changes.
+/// How it works — shown in Settings › How it works (GuidePage, in GuideViews.swift). Update it whenever behaviour changes.
+/// 1.35: read in a minute — each part is one picture of the real screen (day and night, invented values) and a few
+/// lines of one sentence each. Every detail lives in docs/spec.md. Pictures are made with picture mode (-pictures).
 enum Guide {
+    static let parts: [GuidePart] = [
+        GuidePart(title: "Say it", picture: "home", marks: [
+            GuideMark(1, 330, 160), GuideMark(2, 40, 296), GuideMark(3, 190, 296),
+            GuideMark(4, 175, 345), GuideMark(5, 175, 405), GuideMark(6, 276, 760),
+        ], lines: [
+            .n(1, "The currency button: “SEK · auto” is chosen by itself; tap it to fix one."),
+            .n(2, "Tap the microphone and say what you paid, for example “Coffee 45 kronor”."),
+            .n(3, "Or type the same sentence here and tap Go."),
+            .n(4, "The small buttons log your usual expenses again with one tap."),
+            .n(5, "Today: the total, the number of expenses and this week as small bars."),
+            .n(6, "Yesterday, This week and Last week: tap a card to open its expenses."),
+            .plain("Swipe an expense to the left to delete it, to the right for “Same again”."),
+        ]),
+        GuidePart(title: "Home Screen actions and Action button", lines: [
+            .plain("Press and hold the app icon on the Home Screen to see four actions."),
+            .plain("“Dictate expense” opens the app and starts listening."),
+            .plain("“Type expense” opens the app with the typing field ready."),
+            .plain("“On the map” opens the map of today."),
+            .plain("“Same again” shows the latest expense’s name and opens its check sheet at now; it is there only when you have an expense."),
+            .plain("Action button: iPhone Settings › Action Button › Shortcut › Expenses › Dictate expense."),
+        ]),
+        GuidePart(title: "Check it", lines: [
+            .plain("Every expense opens for checking before it is saved."),
+            .plain("You see the description, amount, currency, time, category, for whom and place."),
+            .plain("Save keeps it; Cancel throws it away."),
+            .plain("The time is now, or say one: “at 7 pm”, “3 hours ago”, “yesterday”."),
+            .plain("The currency is the one you say, or that of the country you are in."),
+            .plain("A photo: tap “Take photo” or “Choose photo”; “Remove photo” takes it away."),
+        ]),
+        GuidePart(title: "Place visited", lines: [
+            .plain("The last line of the check sheet is the place; tap it, choose one or add a new one."),
+            .plain("Places you used near here are listed first, with how far away they are."),
+            .plain("A place can have a photo: Settings › Places › tap the place › Photo."),
+            .plain("The photo shows as a small round picture beside the place’s name, here and on the check sheet."),
+            .plain("A place with a position always gives its position to the expense, not where the phone is."),
+            .plain("An expense entered later (more than 30 minutes ago) with no place keeps no position."),
+            .plain("Then the check sheet says so in grey; choose a place to use its position."),
+            .plain("The app no longer fills in a place by itself for an expense entered later."),
+        ]),
+        GuidePart(title: "Today, Yesterday, weeks", picture: "week", marks: [
+            GuideMark(1, 262, 755), GuideMark(2, 22, 840), GuideMark(3, 336, 845),
+        ], lines: [
+            .n(1, "The open card is full colour; only one card is open at a time."),
+            .n(2, "Under it the number of expenses, and what is left of your weekly budget."),
+            .n(3, "The light teal square: the five highest expenses of the week."),
+            .plain("Tap an expense to change it."),
+        ]),
+        GuidePart(title: "On the map", picture: "map", marks: [
+            GuideMark(1, 105, 168), GuideMark(2, 190, 335), GuideMark(3, 185, 645), GuideMark(4, 375, 739),
+        ], lines: [
+            .n(1, "Choose Today, This week, Last week or Month."),
+            .n(2, "Numbered pins show the order you paid; the dotted line is the way you went."),
+            .n(3, "How many have a position, and the length of the route."),
+            .n(4, "The list follows the choice; tap an expense for its big map."),
+            .plain("An expense without a position has no pin."),
+        ]),
+        GuidePart(title: "Statistics", picture: "stats", marks: [
+            GuideMark(1, 340, 177), GuideMark(2, 150, 330), GuideMark(3, 388, 606), GuideMark(4, 125, 700),
+        ], lines: [
+            .n(1, "Search expenses and the Monthly report (a PDF to share)."),
+            .n(2, "Totals for this week, this month and last month, with the average per day."),
+            .n(3, "Choose Week, Month, Last month or All for the ring."),
+            .n(4, "The ring shows your categories; tap one to see its expenses."),
+            .plain("Further down: the last 30 days, what you spend most on and earlier days."),
+        ]),
+        GuidePart(title: "Categories and for whom", lines: [
+            .plain("The category is the last line of the check sheet; “New category…” adds one."),
+            .plain("The same description gets its last category by itself."),
+            .plain("Settings › Categories: rename, delete, reorder, and choose icon and colour."),
+            .plain("Four buttons say who it was for: your three names and Others."),
+            .plain("Rename the three names in Settings › Who it was for."),
+        ]),
+        GuidePart(title: "Kronor", lines: [
+            .plain("Every total is in kronor."),
+            .plain("An amount in euros is counted at the bank’s rate of its day."),
+            .plain("Without a rate yet (offline) it is shown apart, for example “+ €12.50”."),
+        ]),
+        GuidePart(title: "Pictures of the app", lines: [
+            .plain("Picture mode starts only with the launch word “-pictures”; you do not need it."),
+            .plain("It shows made-up expenses that live only in the memory of the app."),
+            .plain("Your own expenses are not shown and nothing is saved or sent."),
+        ]),
+        GuidePart(title: "Signs in this app", lines: [
+            .plain("Amber, teal, indigo card: Yesterday, This week, Last week; full colour is the open one."),
+            .plain("Blue, yellow, green and grey tags: who it was for (first, second, third name, Others)."),
+            .plain("The four buttons on the check sheet: the full-colour one is chosen."),
+            .plain("Orange “· SEK 120 over”: this week is above your weekly budget."),
+            .plain("A round coloured icon at the left of a row: the category."),
+            .plain("A small square picture on the right of a row: the expense has a photo."),
+            .plain("A small round picture beside a place’s name: that place’s photo."),
+            .plain("A grey “≈ SEK 125” under an amount: its value in kronor."),
+            .plain("An amount like “€10” in the week lists is rounded; elsewhere it shows cents."),
+            .plain("Small bars: one per day, Monday to Sunday; the bold teal letter is today."),
+            .plain("A light teal row in a week list: one of that week’s five highest expenses."),
+            .plain("“EUR · auto”: the currency is chosen by itself; “auto” is gone when you fix one."),
+            .plain("A grey line “Entered later: no position kept”: the expense has no position."),
+            .plain("A teal dot with a white ring on the place map: where it was logged."),
+            .plain("A numbered circle on the map: the order you paid; in the week maps it has its day’s colour; “–” means no position."),
+            .plain("A dotted line between pins: the way you went; the arrowhead shows the direction."),
+            .plain("“Route: about 850 m”: the length of the dotted line as drawn."),
+            .plain("A red microphone or stop square: the app is listening; red text: something went wrong."),
+            .plain("The bar with “Undo”: you just deleted an expense; tap Undo within 6 seconds."),
+            .plain("A full teal button is the main action; a light teal button is the second choice."),
+        ]),
+        GuidePart(title: "Your data", lines: [
+            .plain("Your expenses and place photos stay on this iPhone."),
+            .plain("Settings › Export all as CSV gives every expense as a file for Numbers or Excel."),
+            .plain("The GPS position is never sent anywhere."),
+        ]),
+    ]
+
+    /// The same parts as plain text (title and lines), for anything that wants no pictures.
     struct Section {
         let title: String
         let lines: [String]
     }
-
-    static let sections: [Section] = [
-        Section(title: "Say it", lines: [
-            "Tap the microphone and say what you paid, for example “Coffee 45 kronor” or “Taxi 12 euros 50”.",
-            "Recording stops by itself after a short pause.",
-            "You can also type the same sentence in the field under the microphone and tap Go.",
-        ]),
-        Section(title: "Action button and Shortcuts", lines: [
-            "“Dictate expense” opens the app and starts listening at once.",
-            "Action button: iPhone Settings › Action Button, swipe to Shortcut, choose Expenses › Dictate expense.",
-            "It is also in the Shortcuts app under Expenses, and Siri knows “Dictate an expense in Expenses”.",
-        ]),
-        Section(title: "Check it", lines: [
-            "Every expense opens for checking before it is saved: description, amount and currency, the date and time, the category, for whom and the place visited.",
-            "Save keeps it. Cancel throws it away.",
-        ]),
-        Section(title: "Time", lines: [
-            "The time is now, unless you say one: “at 7 pm”, “klockan 9.15”, “um 13 Uhr”.",
-            "Or say how long ago: “3 hours ago”, “half an hour ago”, “för 3 timmar sedan”, “vor einer halben Stunde”, “2 days ago”.",
-            "“Yesterday”, “igår” or “gestern” moves it to yesterday.",
-        ]),
-        Section(title: "Currency", lines: [
-            "A currency you say is used: kronor, kr, crowns, SEK, euro, €.",
-            "Otherwise it is the currency of the country you are in, from your location; without a location, from the iPhone’s time zone.",
-            "Tap the currency button beside the time at the top (for example “EUR · auto”) to fix one by hand, or set it back to automatic. Under the time, a grey line shows the date and the place you are in.",
-        ]),
-        Section(title: "Language", lines: [
-            "The globe chooses the language you dictate in: English, Svenska or Deutsch.",
-        ]),
-        Section(title: "Today", lines: [
-            "The list shows today’s expenses and their total in kronor.",
-            "The card at the top shows today’s total in large numbers and how many expenses, and on the right this week as small bars, all in light teal; only today’s day letter is bold.",
-            "An amount in euros has its kronor under it (≈ SEK 125), at the bank’s rate of its day.",
-            "Tap an expense to change it. Swipe it to the left to delete it. Swipe it to the right (or open it and tap “Same again, now”) for the same expense again, now, opened for checking. Rows in the opened Yesterday, This week and Last week cards have it too: swipe to the right and tap “Same again”; the same expense is logged again today, now.",
-            "Save gives a short vibration and shows “Saved”.",
-            "Under the microphone and the typing line there are up to three small buttons with the descriptions you log most often, for example “Coffee”, “Lunch”, “Bus”. One tap opens the check sheet with that expense filled in for now: its latest amount, currency, category, who it was for and place — the same as “Same again”. Check it and tap Save. A description is there only after it was logged at least 3 times.",
-            "When you delete an expense here (Today, Yesterday or Last week), a small bar appears at the bottom for 6 seconds: “Deleted Coffee” and “Undo”. Tap Undo and the expense comes back exactly as it was, with its photo.",
-            "Settings › Weekly budget: type an amount in kronor. When the This week card is open, the line with the number of expenses then also says “· SEK 766 left”, or “· SEK 120 over” in orange when this week is above the budget. Empty or 0 means no budget, and the line is as before.",
-            "In the big photo, pinch with two fingers to zoom in (up to 5 times) and drag to move around. Double-tap zooms to 2.5 times and back.",
-            "A photo with an expense: on the check sheet, in the Photo row, tap “Take photo” (camera) to take one or “Choose photo” (picture) to choose one from your photo library. It shows small on the row; open the expense and tap it to see it big. “Remove photo” takes it away. One photo per expense, kept with the expense on this iPhone.",
-            "A photo you take with the camera in the app is also saved to Apple Photos (your photo library). The first time, the iPhone asks if the app may add photos. A photo you choose from the library is not saved again. If you say no, the photo still stays with the expense.",
-            "Under the Today card are three small cards on one line: “Yesterday” (amber), “This week” (teal) and “Last week” (indigo). Each shows its name in its own colour and its total in large, bold whole kronor. Under the total, Yesterday shows how many expenses (“3 expenses”); This week and Last week show seven tiny bars, Monday to Sunday (days with nothing or still to come are a small grey stub, each bar as tall as that day’s share of the week’s highest day). A card with no expenses shows “0 kr” and does nothing when tapped. Before 1.25 these were three quiet grey lines with an arrow ›.",
-            "Tap a card and it turns full colour, with white writing, and its expenses open under it, the newest first; tap it again to close it. Only one card is open at a time: tapping another one switches. All are closed every time the app opens. Tap an expense to change it, swipe it to the left to delete it, swipe it to the right for “Same again”. In This week and Last week each row starts with the short weekday and the time (“Wed 10:24 · Café”), and the amounts are rounded to whole units (€10 instead of €10,00; an amount with no exchange rate yet is added to the card’s total separately, whole too, “+ €8”).",
-            "Below an opened This week or Last week there is a small line with how many expenses (“13 expenses”) and, with the This week card, the weekly budget’s left/over now shows in that line. When the week has more than five expenses, the line also shows a light teal square and “= the 5 highest”: the five highest (in kronor, at each day’s rate) have a light teal background on their row; ties go to the one higher in the list. With five or fewer nothing is tinted. Below an opened Yesterday there are only yesterday’s expenses; the total and the count are on the card itself.",
-            "This week is Monday to today; Last week is the week before it, Monday to Sunday; Yesterday is the day before today. The big week card with the large total and the bars (1.22) and Yesterday’s summary card (1.15) are gone: the small card carries the total and the bars.",
-        ]),
-        Section(title: "Categories", lines: [
-            "The last line of the check sheet is the category: tap it and choose one, or “New category…” to add one.",
-            "A new expense starts in Café (the default, marked in Settings › Categories).",
-            "The next time you say the same description (“Coffee”), its last category is filled in by itself.",
-            "To change it later, tap the expense — today, or in Statistics under a day or a category.",
-            "Settings › Categories: tap one to rename it (every expense moves with it), swipe to delete it (its expenses keep no category), Edit to change the order, Add category at the bottom.",
-            "Every category has an icon and a colour. Tap the icon in Settings › Categories to choose another one. A new category starts with a grey tag.",
-        ]),
-        Section(title: "For whom", lines: [
-            "Under the category, the check sheet has four buttons on one line: your three names and Others. They say who the expense was for. Tap one to choose it; the chosen one is full colour, the others are light. A new expense starts with the first name. You can rename the three in Settings › Who it was for; the names are first filled from your own expenses.",
-            "Every expense in the lists shows it in colour: the first name blue, the second yellow, the third green, Others grey. A renamed name keeps its colour, because the colour goes by place in the list.",
-        ]),
-        Section(title: "Place visited", lines: [
-            "The last line of the check sheet is the place you visited, for example “ICA Odenplan”. Tap it and choose a place, or type a new one on the top line (“New place”) and tap Add.",
-            "At the top of the place page is a search field, “Search places”. Type some letters and the Nearby and Other places lists show only the names that contain them (capitals do not matter). Clear the field to see all places again. “New place” and None stay.",
-            "Each place shows on the right, in grey, how far away it is: for example “80 m” (under 1 km, rounded to 10 m), “3.4 km” (under 10 km) or “25 km” (10 km and more). It is the distance from where this expense was logged to the nearest spot where you used that place before. A place with no position, or an expense without a position, shows no distance.",
-            "At the top right of the place page is a button, “Nearest first”. Tap it and all places show in one list, “By distance”, the nearest first; places without a distance come last, in their usual order. The button then reads “Usual order” and brings back Nearby and Other places. The app remembers your choice for next time. Search works in both orders. Without a GPS position for the expense, the button is not shown. At the bottom, under the list, is a small map: a small dot with its name for each place that has a GPS position (at the spot where you used it last), and a teal dot for where this expense was logged. Tap a place’s name on the map to choose it, the same as tapping it in the list. The map follows the search: only the places still in the list are shown. If no place and no expense has a GPS position, there is no map.",
-            "Every new expense keeps its GPS position. The places you used near it are listed first, under Nearby; the others follow, the latest first.",
-            "At the same spot again (within about 150 metres), the place is filled in by itself. You can change it before Save.",
-            "Without a position (location turned off, or an expense from before 1.7) there is no Nearby list; the places are all still there.",
-            "When the place was filled in by itself, “auto · 12 m away” beside it says how far away you used it before.",
-            "Settings › Places: each place shows its total in kronor and the number of expenses, for example “SEK 1 450 · 12”. Tap a place to rename it (every expense moves with it; a name that is already there joins the two), swipe it to the left to delete it (its expenses keep no place, the expenses stay).",
-        ]),
-        Section(title: "Maps", lines: [
-            "Under the place, the check sheet shows a small map of where the expense was logged, the town, and how exact the position is (±8 m). Tap it for the big map.",
-            "The big map shows the time, the place, the town, the position in numbers and how exact it is. Open in Maps opens Apple Maps at that spot.",
-            "The map button at the top of the main screen opens “On the map”. It starts on Today, and a switch at the top chooses Today, This week, Last week or Month (this calendar month). The pins (numbered in the order you paid, oldest first), the line “N of M have a position” and the list below follow the choice; the list header shows the choice’s name and its total. In This week and Last week a row shows the weekday and time (“Fri 10:24”); in Month the date and time (“20 Nov · 10:24”). One without a position has a grey “–” and is not on the map. In This week and Last week each pin and its number in the list have the colour of their weekday (Monday blue, Tuesday green, Wednesday orange, Thursday purple, Friday pink, Saturday red, Sunday brown), and under the map a row of small day buttons shows which colour is which day (the short day name in its colour). Tap a day to show only that day: the map zooms to its pins, the list shows only its expenses and total, and the button turns full colour; tap it again, or change the switch, for the whole week. The pin numbers stay the week’s numbers. For each day with two or more pins a dotted line in the day’s colour joins them in the order you paid, so you see the way you went. In Today a dotted teal line joins today’s pins in the order you paid when two or more have a position. Between pins that are not more than 2 km apart the dots follow the streets (the way on foot that Apple Maps finds, which needs the internet); farther apart, or without a way or internet, they go in a gentle hand-drawn bow. Until the street ways arrive you see the bows. The app sends only the two pin positions to Apple Maps. Month has no buttons and no lines. A small arrowhead halfway along each stretch from one pin to the next points the way you went, from the older pin to the newer one; so that the arrows stay right, the map does not turn or tilt (you can still move and zoom it). Under the map, among the small grey lines, “Route: about 850 m” (or “about 2.4 km”, “under 50 m”) tells how long the drawn route is; with several days in This week or Last week it says “Routes: about 5.3 km in all”, and with one day chosen only that day’s route. It is the length of the dotted line as drawn (along the streets where it follows them, along the bow elsewhere), not a measured walk, and it can change a little when the street ways arrive. It shows only when a route is drawn; Month has none.",
-            "An expense without a position (location turned off, or from before 1.7) has no map.",
-        ]),
-        Section(title: "Statistics", lines: [
-            "The chart button at the top opens Statistics.",
-            "Totals: this week (from Monday), this month and last month, each with the average per day.",
-            "Last 30 days: one bar per day, light teal, today the last. A small bold teal word “Today” stands above today’s bar; days with nothing are a thin stub.",
-            "By category: a ring in the category colours, then each category with how many and its total, for the week, the month, last month or all time. Tap one to see its expenses.",
-            "What you spend most on: the descriptions you use most often, how many times, and their total.",
-            "Search expenses: type one or more words; every expense whose description, category, place, town, who it was for or dictated sentence contains all of them is listed, the newest first, with “3 expenses · SEK 245” above. Capitals and accents do not matter. Tap one to change it.",
-            "Monthly report: choose This month or Last month to see the total, how many expenses and the total for each category. “Share PDF” makes an A4 PDF with the total, the categories and every expense of the month, to save or send.",
-            "Earlier days: tap a day to see its expenses; tap one to change it, swipe to delete it.",
-        ]),
-        Section(title: "Kronor", lines: [
-            "Every total is in kronor. An amount in euros is counted at the European Central Bank’s rate of its day; on a weekend or a holiday, the last rate before it.",
-            "The rates are fetched over the internet and kept on the iPhone. Only dates and currency names are sent, never an expense.",
-            "Without a rate yet (offline), that amount is shown apart, for example “+ €12.50”, until the iPhone is online.",
-        ]),
-        Section(title: "Pictures of the app", lines: [
-            "For making pictures of the app there is a picture mode. You do not need it: it starts only when the app is started with the launch word “-pictures”.",
-            "Then the app shows made-up expenses in kronor (names Sam, Alex and Robin, places in Stockholm), and with “-show” and map, statistics, yesterday, this-week or last-week it opens that screen or card at once.",
-            "The made-up expenses live only in the memory of the app: nothing is saved, no location is asked for, nothing is sent over the internet, and your own expenses are not shown. Start the app normally and everything is as you left it.",
-        ]),
-        Section(title: "Signs in this app", lines: [
-            "A small card under Today in its own colour: amber is Yesterday, teal is This week, indigo is Last week. A card in full colour with white writing is the open one; tap it again to close it.",
-            "Blue, yellow and green tags (your first, second and third name) and a grey tag “Others”: who the expense was for. The tag is on every row.",
-            "The four buttons on the check sheet (your three names and Others): the one in full colour is chosen; the light ones are not. One tap chooses another.",
-            "Orange “· SEK 120 over” in the line with the number of expenses under the opened This week card: this week is above your weekly budget. Without orange, “· SEK 766 left” is what is left of it.",
-            "A round coloured icon at the left of a row: the category. Each category has its own icon and colour; a new one starts grey.",
-            "A small square picture on the right of a row: the expense has a photo. Open the expense and tap it to see it big.",
-            "A grey “≈ SEK 125” under an amount: what an amount in another currency is in kronor, at the bank’s rate of that day.",
-            "Amounts like “€10” in the opened “This week” and “Last week” lists: rounded to whole units, only there. The same goes for the “+ €8” beside the total of the “This week” and “Last week” cards (an amount with no exchange rate yet). Everywhere else the amount shows its cents.",
-            "The small bars on the Today card and on the This week and Last week cards: one per day, Monday to Sunday. The bold teal letter under a bar is today (only on Today and This week); the bars are light for today and for days that have passed; a short grey bar is a day with nothing spent or a day still to come. In Statistics › Last 30 days the same mark is the small bold teal word “Today” above today’s bar; that bar is light teal too, never full teal.",
-            "A light teal background behind an expense in the opened “This week” or “Last week” list: it is one of that week’s five highest expenses (in kronor). Only when the week has more than five expenses; then the small line with the count shows the same light teal square and “= the 5 highest”.",
-            "A button like “EUR · auto”: the currency is chosen by itself. When you fix one by hand, “auto” is gone.",
-            "“auto · 12 m away” beside a place: the place was filled in by itself, because you used it that far from here before.",
-            "A small teal dot with a white ring on the place map: where this expense was logged. A small dot with a name: a place you used before. Tap the name to choose the place.",
-            "A numbered teal circle on the map: the order you paid in. In This week and Last week the circle has the colour of its day (Monday blue … Sunday brown); the day buttons under the map show which colour is which day, and a full-colour button means that day is shown alone. A grey “–” means that expense has no position and is not on the map.",
-            "A dotted line in a colour between pins on the map: the way you went that day, from pin to pin in the order you paid (In Today teal, with two or more pins; in This week and Last week the day’s colour, days with two or more pins). Between close pins (up to 2 km) the dots follow the streets; otherwise they go in a gentle bow. It is a picture of the way, not a measured track.",
-            "A small arrowhead on the dotted line: the way you went, from the older pin to the newer one. It sits halfway along each stretch between two pins, in the route’s colour with a thin white edge.",
-            "“Route: about 850 m” under the map: the length of the dotted line as drawn (“Routes: … in all” for several days). It is a picture of the way, not a measured walk.",
-            "A red microphone or stop square: the app is listening now. Red text under the microphone: something went wrong, for example no microphone permission.",
-            "The bar at the bottom with “Undo”: you just deleted an expense; tap Undo within 6 seconds to bring it back.",
-            "A full teal button is the main action (for example Save, Take photo). A light teal button is the second choice (for example Choose photo).",
-        ]),
-        Section(title: "Your data", lines: [
-            "Your expenses stay on this iPhone.",
-            "Settings › Export all as CSV gives every expense, with its category, place and GPS position, as a file for Numbers or Excel.",
-            "The GPS position is used only on this iPhone and in the CSV file. It is never sent anywhere.",
-        ]),
-    ]
+    static var sections: [Section] {
+        parts.map { Section(title: $0.title, lines: $0.lines.map(\.text)) }
+    }
 }

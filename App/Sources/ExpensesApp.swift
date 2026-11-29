@@ -13,6 +13,7 @@ struct ExpensesApp: App {
     /// settings changed. True in UI tests and in picture mode.
     static let isolated = uiTesting || picture.sample
 
+    @UIApplicationDelegateAdaptor(QuickActionDelegate.self) private var appDelegate
     @StateObject private var rates = ExchangeRates()
     private let container: ModelContainer?
 
@@ -27,7 +28,7 @@ struct ExpensesApp: App {
         }
         // 1.33: the "who was it for" names are filled once from the stored expenses, before any
         // screen shows (a screen's own query may not have loaded yet and would see no expenses).
-        let made = try? ModelContainer(for: Expense.self,
+        let made = try? ModelContainer(for: Expense.self, PlacePhoto.self,
                                        configurations: ModelConfiguration(isStoredInMemoryOnly: Self.isolated))
         container = made
         if Self.picture.sample {
@@ -45,6 +46,6 @@ struct ExpensesApp: App {
             ContentView()
                 .environmentObject(rates)
         }
-        .modelContainer(container ?? (try! ModelContainer(for: Expense.self)))
+        .modelContainer(container ?? (try! ModelContainer(for: Expense.self, PlacePhoto.self)))
     }
 }

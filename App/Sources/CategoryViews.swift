@@ -298,6 +298,8 @@ struct PlaceChooser: View {
     @State private var search = ""
     /// 1.16 (his pick): all places in one list, nearest first; remembered.
     @AppStorage("placesNearestFirst") private var nearestFirst = false
+    /// 1.35: each place's small photo, by its key.
+    @Query private var placePhotos: [PlacePhoto]
 
     private var lists: (near: [String], other: [String]) {
         var c = Places.choices(at: fix, history: visits)
@@ -406,6 +408,10 @@ struct PlaceChooser: View {
             dismiss()
         } label: {
             HStack {
+                if !value.isEmpty, let thumb = placePhotos.first(where: { $0.key == PlacePhoto.key(value) })?.thumb {
+                    PlaceThumb(data: thumb)
+                        .accessibilityIdentifier("place-thumb-\(id.replacingOccurrences(of: "place-choice-", with: ""))")
+                }
                 Text(label)
                 Spacer()
                 if let metres {
@@ -433,6 +439,8 @@ struct PlaceChooser: View {
 struct PlacesScreen: View {
     @EnvironmentObject private var rates: ExchangeRates
     @Query private var expenses: [Expense]
+    @Query private var placePhotos: [PlacePhoto]
+    @Environment(\.modelContext) private var context
     @State private var deleting: String?
 
     /// One name per place, any spelling: the spelling of its latest expense.
@@ -455,9 +463,12 @@ struct PlacesScreen: View {
                 }
                 ForEach(Array(names.enumerated()), id: \.element) { index, name in
                     NavigationLink {
-                        PlaceRenameScreen(old: name) { rename(name, to: $0) }
+                        PlaceRenameScreen(old: name, photo: photo(of: name)?.photo, thumb: photo(of: name)?.thumb) {
+                            save(name, as: $0, photo: $1, thumb: $2)
+                        }
                     } label: {
                         HStack {
+                            PlaceThumb(data: photo(of: name)?.thumb, size: 24)
                             Text(name)
                             Spacer()
                             // 1.19 (his pick): the place's total in kronor, then how many.
@@ -475,7 +486,7 @@ struct PlacesScreen: View {
                     deleting = names[index]
                 }
             } footer: {
-                Text("The number is how many expenses have the place. Tap a place to rename it. Swipe to the left to delete it.")
+                Text("The number is how many expenses have the place. Tap a place to rename it or give it a photo. Swipe to the left to delete it.")
             }
         }
         .navigationTitle("Places")
@@ -483,7 +494,10 @@ struct PlacesScreen: View {
         .confirmationDialog("Delete this place?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
                             titleVisibility: .visible) {
             Button("Delete place", role: .destructive) {
-                if let name = deleting { for e in with(name) { e.visitedPlace = "" } }
+                if let name = deleting {
+                    for e in with(name) { e.visitedPlace = "" }
+                    if let p = photo(of: name) { context.delete(p) }   // 1.35: its photo goes too
+                }
                 deleting = nil
             }
             .accessibilityIdentifier("places-delete-confirm")
@@ -493,21 +507,49 @@ struct PlacesScreen: View {
         }
     }
 
-    private func rename(_ old: String, to new: String) {
+    private func photo(of name: String) -> PlacePhoto? {
+        placePhotos.first { $0.key == PlacePhoto.key(name) }
+    }
+
+    /// 1.35: the place page's Save — the name (renaming moves the photo along) and the photo.
+    private func save(_ old: String, as new: String, photo: Data?, thumb: Data?) {
         let name = new.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !name.isEmpty, name != old else { return }
+        guard !name.isEmpty else { return }
         // Renaming onto another place's name joins the two, in that place's spelling.
-        let target = names.first { $0 != old && $0.lowercased() == name.lowercased() } ?? name
-        for e in with(old) { e.visitedPlace = target }
+        let target = name == old ? old : (names.first { $0 != old && $0.lowercased() == name.lowercased() } ?? name)
+        if target != old { for e in with(old) { e.visitedPlace = target } }
+        let oldPhoto = self.photo(of: old)
+        let targetPhoto = self.photo(of: target)
+        if let oldPhoto, oldPhoto !== targetPhoto { context.delete(oldPhoto) }
+        if let photo {
+            if let targetPhoto {
+                targetPhoto.photo = photo
+                targetPhoto.thumb = thumb
+            } else {
+                context.insert(PlacePhoto(key: PlacePhoto.key(target), photo: photo, thumb: thumb))
+            }
+        } else if let targetPhoto, PlacePhoto.key(target) == PlacePhoto.key(old) {
+            context.delete(targetPhoto)   // removed on the page
+        }
     }
 }
 
-/// Renaming one place: its name to change, Save (top right) or Back.
+/// One place (Settings › Places): its name and, since 1.35 (his ask), its photo.
+/// Cancel leaves both as they were; Save keeps them.
 struct PlaceRenameScreen: View {
     let old: String
-    let onSave: (String) -> Void
+    let onSave: (String, Data?, Data?) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
+    @State private var photo: Data?
+    @State private var thumb: Data?
+
+    init(old: String, photo: Data?, thumb: Data?, onSave: @escaping (String, Data?, Data?) -> Void) {
+        self.old = old
+        self.onSave = onSave
+        _photo = State(initialValue: photo)
+        _thumb = State(initialValue: thumb)
+    }
 
     var body: some View {
         Form {
@@ -517,14 +559,24 @@ struct PlaceRenameScreen: View {
             } footer: {
                 Text("Every expense at this place moves with it.")
             }
+            PhotoSection(photo: $photo, thumb: $thumb, id: "place-photo")
+            Section {
+            } footer: {
+                Text("The photo shows small beside the place’s name when you choose a place.")
+            }
         }
-        .navigationTitle("Rename place")
+        .navigationTitle("Place")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { name = old }
+        .navigationBarBackButtonHidden()
+        .onAppear { if name.isEmpty { name = old } }
         .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button("Cancel") { dismiss() }
+                    .accessibilityIdentifier("places-rename-cancel")
+            }
             ToolbarItem(placement: .confirmationAction) {
                 Button("Save") {
-                    onSave(name)
+                    onSave(name, photo, thumb)
                     dismiss()
                 }
                 .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

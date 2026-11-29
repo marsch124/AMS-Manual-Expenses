@@ -27,6 +27,7 @@
 		9DF6E971D42B47E1680741FF /* SettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03131EBA5BAFF8A24D77E2AD /* SettingsScreen.swift */; };
 		A6EB646CFE13CD2F56EF332F /* Expense.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64F416F4742FEAE975470089 /* Expense.swift */; };
 		A991E874F5F7E8C55A82D102 /* ExpenseCore in Frameworks */ = {isa = PBXBuildFile; productRef = AE6C9CC8906C95706596A9A9 /* ExpenseCore */; };
+		B5DE250457512B7F23D6A66D /* GuideViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3949C51BAFEB2AA1C469C90 /* GuideViews.swift */; };
 		E2289CF54220194218652B94 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9C50AA0A85B3F8CB50C1D2F3 /* Assets.xcassets */; };
 		F6E71CD9909873C93D3F632E /* WhoScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F56B5688D48075DD8B03E19 /* WhoScreen.swift */; };
 /* End PBXBuildFile section */
@@ -60,6 +61,7 @@
 		B87C3797C77798830FB544B0 /* MapViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapViews.swift; sourceTree = "<group>"; };
 		BE8712CFC26F87E4A5DDF913 /* Core */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Core; path = Core; sourceTree = SOURCE_ROOT; };
 		C13A84A213D6C01326806485 /* AMSExpensesUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AMSExpensesUITests.swift; sourceTree = "<group>"; };
+		C3949C51BAFEB2AA1C469C90 /* GuideViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideViews.swift; sourceTree = "<group>"; };
 		CB35B3E2CA44CA1FC16F7654 /* SearchScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchScreen.swift; sourceTree = "<group>"; };
 		D8B03C5AB0BEC81E91803905 /* LocationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationService.swift; sourceTree = "<group>"; };
 		D9D057E73A60A427AF57E2F1 /* Looks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Looks.swift; sourceTree = "<group>"; };
@@ -88,6 +90,7 @@
 				FB7536A7483E6E5CAF55B141 /* ExchangeRates.swift */,
 				64F416F4742FEAE975470089 /* Expense.swift */,
 				5B6AB7C8229C4F3326D20C12 /* ExpensesApp.swift */,
+				C3949C51BAFEB2AA1C469C90 /* GuideViews.swift */,
 				D8B03C5AB0BEC81E91803905 /* LocationService.swift */,
 				D9D057E73A60A427AF57E2F1 /* Looks.swift */,
 				B87C3797C77798830FB544B0 /* MapViews.swift */,
@@ -264,6 +267,7 @@
 				41B39D1B60BEC6D263215B07 /* ExchangeRates.swift in Sources */,
 				A6EB646CFE13CD2F56EF332F /* Expense.swift in Sources */,
 				122C909C1EBFA48284CFFEF1 /* ExpensesApp.swift in Sources */,
+				B5DE250457512B7F23D6A66D /* GuideViews.swift in Sources */,
 				120647036E412583A77A0321 /* LocationService.swift in Sources */,
 				52D9F2E01E00A2AFDA39086D /* Looks.swift in Sources */,
 				5D66926CFE94484BF1191AB2 /* MapViews.swift in Sources */,
@@ -354,7 +358,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.34;
+				MARKETING_VERSION = 1.35;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -485,7 +489,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.34;
+				MARKETING_VERSION = 1.35;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

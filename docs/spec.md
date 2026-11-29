@@ -1,6 +1,6 @@
 # AMS Manual Expenses — specification
 
-What the app does, rule by rule, written from the code (version 1.34, 26 Nov 2026).
+What the app does, rule by rule, written from the code (version 1.35, 29 Nov 2026).
 Change this file in the same commit as the behaviour it describes.
 
 ## 1. The main screen (`ContentView.swift`)
@@ -823,3 +823,65 @@ For making screenshots without taps and without real data. Not a feature the own
 - Texts: What's new (1.34), Guide part "Pictures of the app", Settings budget note (said a "This week" line that is a card
   since 1.25: now "When you open “This week” on the main screen, it then says how much is left."). Signs in this app: no change.
 - Tests: one Core data test (`PictureModeTests`); no new UI test.
+
+## 1.35 · Place photo, place position, Home Screen actions, picture guide (29 Nov 2026)
+
+1.34 never reached TestFlight (GitHub had no Mac free); 1.35 is the first build that brings picture mode to the owner's phone.
+
+### Photo for a place
+- Model `PlacePhoto` (SwiftData, `Expense.swift`): `key` (the place's name, trimmed and lowercased: `PlacePhoto.key(_:)`), `photo`
+  (`externalStorage`) and `thumb` (the small copy, as for an expense photo). One photo per place. The store is made with
+  `Expense.self, PlacePhoto.self`.
+- Settings › Places › tap a place opens the place page (rename). New part **Photo**, like the expense photo (`PhotoViews.swift`):
+  `place-photo` (the picture), buttons `place-photo-camera` ("Take photo"), `place-photo-choose` ("Choose photo"),
+  `place-photo-remove` ("Remove photo"). A camera photo is also saved to Apple Photos, as for an expense; a chosen one is not.
+- Save keeps the photo; Cancel drops it (nothing is written before Save). Renaming a place moves its photo to the new key; when the new
+  name already exists the places join (the photo on the page, if any, becomes the joined place's photo; otherwise the existing place's photo stays). Deleting a place deletes its photo.
+- Shown: `place-thumb-N` (small round picture beside the place's name in the Place chooser, N = row) and `entry-place-photo`
+  (beside the place button on the check sheet). A place without a photo shows nothing there.
+- Photos stay on the iPhone (not in the CSV).
+
+### Place position (`Places.position`, Core `Places.swift`)
+- `Places.later` = 30 minutes. `Places.isLater(date:loggedAt:)` is true when `loggedAt - date > 30 min` ("entered later", e.g.
+  "Coffee 45 yesterday", or the time changed back by hand on the sheet).
+- `Places.position(place:date:loggedAt:loggedFix:history:)` returns `(fix, fromPlace)`:
+  1. the place (trimmed, lowercased) has a position in `Places.spots(history:)` — the GPS of its latest expense that has one —
+     → that position, `fromPlace = true`, always, also when the phone is somewhere else;
+  2. otherwise, entered later → no position (`nil`);
+  3. otherwise the phone's position at the moment of logging.
+- `Draft` keeps `loggedAt` (now for a new expense; the expense's `createdAt` when editing), `loggedFix`, `fixFromPlace`, `settled`;
+  `settlePosition(visits:)` applies the rule and sets `settled`; `isLater` is the check above. It runs when the place or the time is
+  changed on the sheet and at save. `Expense.apply` writes a new position (latitude, longitude, accuracy) only when `settled`.
+- Entered later: the app no longer fills in a place by itself (the "auto · N m away" suggestion is skipped). A place chosen by hand
+  works as above.
+- Check sheet, under the small map: caption "Position of <place>" when `fixFromPlace`; otherwise the usual caption (town, ±N m).
+  Entered later with no position: no map; instead a grey line `entry-map-later`: "Entered later: no position kept — the phone is
+  somewhere else now. Choose a place to use its position."
+- An expense with no position has no pin on the maps and no distance in the place list (unchanged).
+- Test: Core `PlacesTests` (the rule, the 30-minute edge, place without position).
+
+### Home Screen actions (`Shortcuts.swift`, `Info.plist`)
+- `UIApplicationShortcutItems` in Info.plist: `dictate` "Dictate expense", `type` "Type expense", `map` "On the map". The fourth,
+  `same-again`, is dynamic: title "Same again", subtitle = the description of the latest expense; set by `QuickActions.update(latest:)`
+  whenever the app leaves the screen; none (empty list) when there is no expense. Not set in tests and picture mode.
+- `QuickActionDelegate` (`@UIApplicationDelegateAdaptor`) and `QuickActionSceneDelegate` hand the chosen item to
+  `QuickActions.shared.pending` at a cold start and while the app runs. `ContentView` takes it: `dictate` = start listening
+  (as the Action button, §2); `type` = the typing field gets focus; `map` = opens the map of Today (§14); `same-again` = opens the
+  check sheet for the latest expense at now (as "Same again, now").
+- "Dictate expense" from the Action button / Shortcuts app is unchanged.
+
+### How it works as a picture guide (`GuideViews.swift`, `Releases.swift`)
+- `Guide.parts` (`GuidePart`: title, picture name, numbered marks, lines) replaces the long list; `Guide.sections` stays as plain text.
+  Settings › How it works is `GuidePage`.
+- Pictures: `Assets.xcassets/Guide-<name>-day|night.imageset` (JPEG, 804 x 1748 = a 402 x 874 pt screen at 2x), made from picture mode
+  with invented values: `home` (Say it), `week` (the cards, This week open), `map`, `stats`. Marks are in points of the picture.
+- A tap on a picture (`guidePicture-<name>`) opens `GuideViewerView` (sheet; Done, Escape; pinch or double-tap to zoom, up to 3x) with
+  the lines. Under each picture: "Tap the picture to see it bigger".
+- New part "Home Screen actions and Action button"; "Place visited" tells the photo and position rules; "Signs in this app" has two
+  new signs (small round picture beside a place's name; grey line "Entered later: no position kept").
+- Rule (his, 27 Nov 2026): a part is read in a minute — one picture and a few lines of one sentence each; every detail is here instead.
+
+### Texts and tests
+- What's new 1.35. Version 1.35.
+- Tests: Core data test for the position rule; one screen test each for the place photo buttons and the entered-later line (by the
+  identifiers above).

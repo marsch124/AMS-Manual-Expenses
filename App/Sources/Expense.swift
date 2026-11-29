@@ -72,6 +72,12 @@ extension Expense {
         category = d.category
         consumer = d.consumer
         visitedPlace = d.visitedPlace
+        // 1.35: a new position only when the place or the time was changed on the sheet.
+        if d.settled {
+            latitude = d.fix?.latitude
+            longitude = d.fix?.longitude
+            locationAccuracy = d.fix?.accuracy
+        }
         photo = d.photo
         photoThumb = d.photoThumb
     }
@@ -123,6 +129,24 @@ struct Draft: Identifiable {
     /// 1.13: the photo and its small copy (see `Photos`).
     var photo: Data?
     var photoThumb: Data?
+    /// 1.35: when it was logged (now for a new one), and the phone's position then.
+    var loggedAt: Date = Date()
+    var loggedFix: Fix?
+    /// 1.35: the position is the place's own (caption "Position of …").
+    var fixFromPlace = false
+    /// 1.35: the position was worked out again on the sheet (place or time changed).
+    var settled = false
+
+    /// 1.35 (his ask): a place with a position gives its own; entered later without one = none.
+    mutating func settlePosition(visits: [Visit]) {
+        let p = Places.position(place: visitedPlace, date: date, loggedAt: loggedAt, loggedFix: loggedFix, history: visits)
+        fix = p.fix
+        fixFromPlace = p.fromPlace
+        settled = true
+    }
+
+    /// 1.35: entered more than 30 minutes after the time it happened.
+    var isLater: Bool { Places.isLater(date: date, loggedAt: loggedAt) }
 
     var amount: Double? {
         let value = Double(amountText.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces))
@@ -139,7 +163,8 @@ extension Draft {
     init(editing e: Expense) {
         self.init(expense: e, title: e.title, amountText: Draft.format(e.amount),
                   currency: e.currency, date: e.date, heard: e.heard, category: e.category, consumer: e.consumer,
-                  visitedPlace: e.visitedPlace, fix: e.fix, area: e.place, photo: e.photo, photoThumb: e.photoThumb)
+                  visitedPlace: e.visitedPlace, fix: e.fix, area: e.place, photo: e.photo, photoThumb: e.photoThumb,
+                  loggedAt: e.createdAt, loggedFix: e.fix)
     }
 }
 
@@ -166,4 +191,20 @@ enum Consumers {
         let seeded = WhoNames.seed(from: expenses.map(\.consumer))
         UserDefaults.standard.set(WhoNames.encode(seeded), forKey: key)
     }
+}
+
+/// 1.35 (his ask): one photo per place, kept by the place's name (lowercased, trimmed).
+@Model
+final class PlacePhoto {
+    var key: String = ""
+    @Attribute(.externalStorage) var photo: Data?
+    var thumb: Data?
+
+    init(key: String, photo: Data?, thumb: Data?) {
+        self.key = key
+        self.photo = photo
+        self.thumb = thumb
+    }
+
+    static func key(_ name: String) -> String { name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
 }

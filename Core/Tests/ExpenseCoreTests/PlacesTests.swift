@@ -99,4 +99,20 @@ final class PlacesTests: XCTestCase {
         XCTAssertEqual(s["ica odenplan"], ica)
         XCTAssertNil(s["hotel"])
     }
+
+    /// 1.35: a place with a position always gives its own; entered later without one = none.
+    func testThePlacesPositionWinsAndEnteredLaterKeepsNone() {
+        let history = [Visit(place: "ICA Odenplan", fix: ica, date: date(1))]
+        let now = date(10)
+        let p = Places.position(place: "ica odenplan ", date: now, loggedAt: now, loggedFix: gamlaStan, history: history)
+        XCTAssertEqual(p.fix, ica)
+        XCTAssertTrue(p.fromPlace)
+        let yesterday = now.addingTimeInterval(-86_400)
+        XCTAssertNil(Places.position(place: "", date: yesterday, loggedAt: now, loggedFix: gamlaStan, history: history).fix)
+        XCTAssertNil(Places.position(place: "New bar", date: yesterday, loggedAt: now, loggedFix: gamlaStan, history: history).fix)
+        XCTAssertEqual(Places.position(place: "", date: now.addingTimeInterval(-20 * 60), loggedAt: now,
+                                       loggedFix: gamlaStan, history: history).fix, gamlaStan)
+        XCTAssertEqual(Places.position(place: "ICA Odenplan", date: yesterday, loggedAt: now, loggedFix: gamlaStan,
+                                       history: history).fix, ica)
+    }
 }

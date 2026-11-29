@@ -35,6 +35,8 @@ enum Photos {
 struct PhotoSection: View {
     @Binding var photo: Data?
     @Binding var thumb: Data?
+    /// 1.35: the identifier start — "entry-photo" on the check sheet, "place-photo" on a place.
+    var id = "entry-photo"
     @State private var libraryItem: PhotosPickerItem?
     @State private var showLibrary = false
     @State private var showCamera = false
@@ -56,7 +58,7 @@ struct PhotoSection: View {
                 .buttonStyle(.plain)
                 .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
                 .accessibilityLabel("Photo")
-                .accessibilityIdentifier("entry-photo")
+                .accessibilityIdentifier(id)
                 .sheet(isPresented: $showBig) {
                     PhotoViewer(image: image)
                 }
@@ -64,7 +66,7 @@ struct PhotoSection: View {
                     self.photo = nil
                     thumb = nil
                 }
-                .accessibilityIdentifier("entry-photo-remove")
+                .accessibilityIdentifier(id + "-remove")
             } else {
                 // 1.14 (his ask): small buttons with hand-drawn icons (AMS Icon Library style).
                 // 1.20 (his mark check, 19 Nov): each with its word — a symbol alone is not enough.
@@ -83,7 +85,7 @@ struct PhotoSection: View {
                             .background(Capsule().fill(Color.accentColor))
                         }
                         .buttonStyle(.borderless)
-                        .accessibilityIdentifier("entry-photo-camera")
+                        .accessibilityIdentifier(id + "-camera")
                     }
                     Button {
                         if ExpensesApp.uiTesting { set(Photos.testImage) } else { showLibrary = true }
@@ -98,7 +100,7 @@ struct PhotoSection: View {
                         .background(Capsule().fill(Color.accentColor.opacity(0.15)))
                     }
                     .buttonStyle(.borderless)
-                    .accessibilityIdentifier("entry-photo-choose")
+                    .accessibilityIdentifier(id + "-choose")
                 }
                 .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
                 .photosPicker(isPresented: $showLibrary, selection: $libraryItem, matching: .images)
@@ -269,6 +271,23 @@ struct PictureGlyph: Shape {
             p.addLine(to: CGPoint(x: 16, y: 13))
             p.addLine(to: CGPoint(x: 20.5, y: 17.5))
             p.addEllipse(in: CGRect(x: 14, y: 7.5, width: 3.2, height: 3.2))
+        }
+    }
+}
+
+/// 1.35 (his ask): a place's photo, small and round, beside its name; nothing without one.
+struct PlaceThumb: View {
+    let data: Data?
+    var size: CGFloat = 26
+
+    var body: some View {
+        if let data, let image = UIImage(data: data) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: size, height: size)
+                .clipShape(Circle())
+                .accessibilityLabel("Place photo")
         }
     }
 }

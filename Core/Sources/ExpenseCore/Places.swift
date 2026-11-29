@@ -98,6 +98,25 @@ public enum Places {
         return out.mapValues(\.fix)
     }
 
+    /// 1.35 (his ask): an expense counts as "entered later" when its time is more than this
+    /// before the moment it was logged — the phone is then somewhere else.
+    public static let later: TimeInterval = 30 * 60
+
+    public static func isLater(date: Date, loggedAt: Date) -> Bool {
+        loggedAt.timeIntervalSince(date) > later
+    }
+
+    /// 1.35 (his ask, 29 Nov 2026): the position kept with an expense. A place that has a
+    /// position (`spots`) always gives its own; otherwise the phone's position when it was
+    /// logged — but not for an expense entered later, where the phone's position is wrong.
+    public static func position(place: String, date: Date, loggedAt: Date, loggedFix: Fix?,
+                                history: [Visit]) -> (fix: Fix?, fromPlace: Bool) {
+        let key = place.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if !key.isEmpty, let spot = spots(history: history)[key] { return (spot, true) }
+        if isLater(date: date, loggedAt: loggedAt) { return (nil, false) }
+        return (loggedFix, false)
+    }
+
     /// 1.16 (his pick): "Nearest first" — the names by distance, nearest first; names
     /// without a distance keep their order at the end.
     public static func byDistance(_ names: [String], distances: [String: Double]) -> [String] {

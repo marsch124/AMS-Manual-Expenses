@@ -94,15 +94,6 @@ struct WhatsNewScreen: View {
 }
 
 struct GuideScreen: View {
-    var body: some View {
-        List {
-            ForEach(Guide.sections, id: \.title) { section in
-                Section(section.title) {
-                    ForEach(section.lines, id: \.self) { Text($0) }
-                }
-            }
-        }
-        .navigationTitle("How it works")
-        .navigationBarTitleDisplayMode(.inline)
-    }
+    /// 1.35: the picture guide (`GuidePage` in GuideViews.swift).
+    var body: some View { GuidePage() }
 }

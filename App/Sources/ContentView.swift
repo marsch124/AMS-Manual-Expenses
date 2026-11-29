@@ -18,6 +18,8 @@ struct ContentView: View {
     @State private var draft: Draft?
     @State private var showSettings = false
     @ObservedObject private var dictationRequest = DictationRequest.shared
+    @ObservedObject private var quickAction = QuickActions.shared
+    @FocusState private var typingFocused: Bool
     /// UI tests cannot use the microphone: there a request is only counted (`home-dictate` value).
     @State private var testRequests = 0
     /// 1.9: counts saves, for the little vibration and the "Saved" check mark.
@@ -337,14 +339,23 @@ struct ContentView: View {
                     if ExpensesApp.picture.screen == .map { pictureMap = true } else { pictureStats = true }
                 }
             }
+            // 1.35: a UI test stands in for the long press on the app icon.
+            let args = ProcessInfo.processInfo.arguments
+            if ExpensesApp.uiTesting, let i = args.firstIndex(of: "-uiTestingQuickAction"), i + 1 < args.count {
+                quickAction.pending = QuickActions.Kind(rawValue: args[i + 1])
+            }
             if ExpensesApp.uiTesting && ProcessInfo.processInfo.arguments.contains("-uiTestingDictateRequest") {
                 dictationRequest.pending = true
             }
             takeDictationRequest()
         }
         .onChange(of: dictationRequest.pending) { _, _ in takeDictationRequest() }
+        // 1.35 (his ask): the Home Screen actions (long press on the app icon).
+        .onAppear { takeQuickAction() }
+        .onChange(of: quickAction.pending) { _, _ in takeQuickAction() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active && !ExpensesApp.isolated { location.refresh() }
+            if phase != .active { QuickActions.update(latest: latestExpense?.title) }
         }
         .task(id: expenses.count) {
             await rates.update(for: expenses.map(\.spend))
@@ -427,6 +438,7 @@ struct ContentView: View {
                         .textFieldStyle(.roundedBorder)
                         .submitLabel(.done)
                         .onSubmit { handle(typed) }
+                        .focused($typingFocused)
                         .accessibilityIdentifier("home-type-field")
                     Button("Go") { handle(typed) }
                         .buttonStyle(.borderless)
@@ -499,6 +511,31 @@ struct ContentView: View {
         return lines.joined(separator: "\n")
     }
 
+    /// 1.35: the latest expense logged, for the "Same again" Home Screen action.
+    private var latestExpense: Expense? { expenses.max { $0.createdAt < $1.createdAt } }
+
+    /// 1.35 (his ask): a Home Screen action was chosen — do it once the main screen is up.
+    private func takeQuickAction() {
+        guard let kind = quickAction.pending else { return }
+        quickAction.pending = nil
+        showSettings = false
+        switch kind {
+        case .dictate:
+            dictationRequest.pending = true
+        case .type:
+            draft = nil
+            Task {
+                try? await Task.sleep(for: .milliseconds(500))
+                typingFocused = true
+            }
+        case .map:
+            draft = nil
+            pictureMap = true
+        case .sameAgain:
+            if let e = latestExpense { sameAgain(e) }
+        }
+    }
+
     /// The Shortcuts action (or the Action button) asked to dictate: start listening at once.
     private func takeDictationRequest() {
         guard dictationRequest.pending else { return }
@@ -521,23 +558,31 @@ struct ContentView: View {
         guard !sentence.isEmpty else { return }
         let parsed = ExpenseParser.parse(sentence, defaultCurrency: defaultCurrency)
         let fix = location.fix
-        let near = Places.nearest(at: fix, history: expenses.map(\.visit))
-        draft = Draft(title: parsed.title, amountText: parsed.amount.map(Draft.format) ?? "",
+        // 1.35 (his ask): entered later, the phone is somewhere else — no place is filled in by itself.
+        let later = Places.isLater(date: parsed.date, loggedAt: Date())
+        let near = later ? nil : Places.nearest(at: fix, history: expenses.map(\.visit))
+        var d = Draft(title: parsed.title, amountText: parsed.amount.map(Draft.format) ?? "",
                       currency: parsed.currency, date: parsed.date, heard: sentence,
                       category: Categories.initial(for: parsed.title, history: expenses.map(\.spend),
                                                    default: defaultCategory),
                       visitedPlace: near?.place ?? "",
                       fix: fix, area: location.placeName ?? "",
                       autoPlace: near?.place ?? "", autoPlaceMetres: near?.metres)
+        d.loggedFix = fix
+        d.settlePosition(visits: expenses.map(\.visit))
+        draft = d
         typed = ""
     }
 
     /// 1.9: the same expense again, now and here — opened for checking like any new one.
     private func sameAgain(_ e: Expense) {
         let fix = location.fix
-        draft = Draft(title: e.title, amountText: Draft.format(e.amount), currency: e.currency, date: Date(),
+        var d = Draft(title: e.title, amountText: Draft.format(e.amount), currency: e.currency, date: Date(),
                       heard: "", category: e.category, consumer: e.consumer, visitedPlace: e.visitedPlace,
                       fix: fix, area: location.placeName ?? "")
+        d.loggedFix = fix
+        d.settlePosition(visits: expenses.map(\.visit))
+        draft = d
     }
 
     private func save(_ d: Draft) {
@@ -642,6 +687,8 @@ struct EntryEditor: View {
     private let onDelete: (() -> Void)?
     /// 1.9: an existing expense can be logged again now (main screen only: it needs the location).
     private let onSameAgain: (() -> Void)?
+    /// 1.35: the places' small photos.
+    @Query private var placePhotos: [PlacePhoto]
 
     init(draft: Draft, currencies: [String], visits: [Visit], onSave: @escaping (Draft) -> Void, onDelete: (() -> Void)?,
          onSameAgain: (() -> Void)? = nil) {
@@ -765,6 +812,11 @@ struct EntryEditor: View {
                     // this expense's GPS fix come first in the chooser.
                     NavigationLink { PlaceChooser(selection: $draft.visitedPlace, fix: draft.fix, visits: visits) } label: {
                         HStack {
+                            if !draft.visitedPlace.isEmpty,
+                               let thumb = placePhotos.first(where: { $0.key == PlacePhoto.key(draft.visitedPlace) })?.thumb {
+                                PlaceThumb(data: thumb, size: 28)
+                                    .accessibilityIdentifier("entry-place-photo")
+                            }
                             pill(draft.visitedPlace.isEmpty ? "No place" : draft.visitedPlace, filled: !draft.visitedPlace.isEmpty)
                                 .accessibilityIdentifier("entry-place-value")
                             Spacer()
@@ -786,7 +838,9 @@ struct EntryEditor: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 6) {
                                 FixPreview(fix: fix)
-                                Label([draft.area, fix.accuracyText ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
+                                // 1.35: says when the position is the place's own, not the phone's.
+                                Label(draft.fixFromPlace ? "Position of \(draft.visitedPlace)"
+                                          : [draft.area, fix.accuracyText ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
                                           .ifEmpty("Where it was logged"), systemImage: "mappin.and.ellipse")
                                     .font(.footnote)
                                     .foregroundStyle(.secondary)
@@ -795,6 +849,12 @@ struct EntryEditor: View {
                             .padding(.vertical, 4)
                         }
                         .accessibilityIdentifier("entry-map")
+                    } else if draft.isLater {
+                        // 1.35 (his ask): entered later, the phone's position would be wrong.
+                        Text("Entered later: no position kept — the phone is somewhere else now. Choose a place to use its position.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("entry-map-later")
                     }
                 }
                 // 1.13 (his ask): one photo — the receipt or what was bought.
@@ -819,6 +879,9 @@ struct EntryEditor: View {
             // Lets the Heard line be slimmer than a normal row, and the sections sit closer.
             .environment(\.defaultMinListRowHeight, 30)
             .listSectionSpacing(.compact)
+            // 1.35 (his ask): a chosen place's position wins; entered later keeps no phone position.
+            .onChange(of: draft.visitedPlace) { _, _ in draft.settlePosition(visits: visits) }
+            .onChange(of: draft.date) { _, _ in draft.settlePosition(visits: visits) }
             .navigationTitle(draft.expense == nil ? "New expense" : "Edit expense")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

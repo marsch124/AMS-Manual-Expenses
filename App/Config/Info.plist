@@ -36,6 +36,33 @@
 	<string>Photos you take in the app are also saved to your photo library.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Your dictation is turned into text to log the expense.</string>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>mic.fill</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Dictate expense</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>dictate</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>keyboard</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Type expense</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>type</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>map</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>On the map</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>map</string>
+		</dict>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>
