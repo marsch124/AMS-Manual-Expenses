@@ -289,6 +289,8 @@ struct ConsumerButtons: View {
 /// Card indigo (colours no other part of the check sheet uses).
 struct PaymentButtons: View {
     @Binding var selection: String
+    /// 1.36: small, beside the place on one line (his ask), instead of the whole width.
+    var compact = false
 
     private static func colour(_ p: Payment) -> Color { p == .cash ? .brown : .indigo }
 
@@ -303,7 +305,8 @@ struct PaymentButtons: View {
                     Text(p.rawValue)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(chosen ? Color.white : colour)
-                        .frame(maxWidth: .infinity)
+                        .frame(maxWidth: compact ? nil : .infinity)
+                        .padding(.horizontal, compact ? 12 : 0)
                         .padding(.vertical, 6)
                         .background(Capsule().fill(chosen ? colour : colour.opacity(0.15)))
                         .contentShape(Capsule())
@@ -314,6 +317,7 @@ struct PaymentButtons: View {
             }
         }
         .padding(.vertical, 2)
+        .fixedSize(horizontal: compact, vertical: false)
     }
 }
 

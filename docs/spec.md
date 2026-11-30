@@ -899,7 +899,8 @@ For making screenshots without taps and without real data. Not a feature the own
 ### How it was paid (`Expense.payment`, check sheet, rows, CSV)
 - Model: `Expense.payment: String`. "" or "Cash" = cash; "Card" = card. Default "" in the model; every expense from before 1.36 has "" and
   counts as Cash (a light SwiftData migration with a default value; nothing is rewritten). A new expense is saved as "Cash".
-- Check sheet (§5): a new line under the "who was it for" buttons (above the place), two buttons on one line, one tap chooses, the sheet
+- Check sheet (§5): two small buttons (`PaymentButtons(compact: true)`) on the place line, right of the place (his ask; the place is
+  the `entry-place` NavigationLink in the same HStack — a Button + navigationDestination there froze the sheet). One tap chooses, the sheet
   stays open. Ids `payment-choice-cash` ("Cash") and `payment-choice-card` ("Card"); the chosen one has accessibilityValue "Chosen".
   Chosen Cash = full brown button; chosen Card = full indigo button; the other one is light in its own colour. A new expense starts
   with Cash. Editing an old expense shows "" as Cash chosen. `Draft.payment` carries the choice; `Expense.apply` writes it.

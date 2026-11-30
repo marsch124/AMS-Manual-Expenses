@@ -819,30 +819,38 @@ struct EntryEditor: View {
                     // 1.6 (his ask): who it was for, under the category. 1.31 (his ask): four buttons on
                     // one line, one tap chooses — no list to open any more.
                     ConsumerButtons(selection: $draft.consumer)
-                    // 1.36 (his ask): how it was paid, Cash (the start) or Card, one tap chooses.
-                    PaymentButtons(selection: $draft.payment)
                     // 1.7 (his ask): the place visited, a pill like the others; the places near
                     // this expense's GPS fix come first in the chooser.
-                    NavigationLink { PlaceChooser(selection: $draft.visitedPlace, fix: draft.fix, visits: visits) } label: {
-                        HStack {
-                            if !draft.visitedPlace.isEmpty,
-                               let thumb = placePhotos.first(where: { $0.key == PlacePhoto.key(draft.visitedPlace) })?.thumb {
-                                PlaceThumb(data: thumb, size: 28)
-                                    .accessibilityIdentifier("entry-place-photo")
+                    // 1.36 (his ask): Cash / Card on the same line, to the right of the place.
+                    HStack(spacing: 8) {
+                        NavigationLink { PlaceChooser(selection: $draft.visitedPlace, fix: draft.fix, visits: visits) } label: {
+                            HStack(spacing: 6) {
+                                if !draft.visitedPlace.isEmpty,
+                                   let thumb = placePhotos.first(where: { $0.key == PlacePhoto.key(draft.visitedPlace) })?.thumb {
+                                    PlaceThumb(data: thumb, size: 28)
+                                        .accessibilityIdentifier("entry-place-photo")
+                                }
+                                VStack(alignment: .leading, spacing: 2) {
+                                    pill(draft.visitedPlace.isEmpty ? "No place" : draft.visitedPlace, filled: !draft.visitedPlace.isEmpty)
+                                        .lineLimit(1)
+                                        .accessibilityIdentifier("entry-place-value")
+                                    // 1.8: says when the app filled the place in by itself, and how near.
+                                    if !draft.autoPlace.isEmpty, draft.visitedPlace == draft.autoPlace, let m = draft.autoPlaceMetres {
+                                        Text("auto · \(Int(m.rounded())) m away")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                            .accessibilityIdentifier("entry-place-auto")
+                                    }
+                                }
+                                Spacer(minLength: 0)
                             }
-                            pill(draft.visitedPlace.isEmpty ? "No place" : draft.visitedPlace, filled: !draft.visitedPlace.isEmpty)
-                                .accessibilityIdentifier("entry-place-value")
-                            Spacer()
-                            // 1.8: says when the app filled the place in by itself, and how near.
-                            if !draft.autoPlace.isEmpty, draft.visitedPlace == draft.autoPlace, let m = draft.autoPlaceMetres {
-                                Text("auto · \(Int(m.rounded())) m away")
-                                    .font(.footnote)
-                                    .foregroundStyle(.secondary)
-                                    .accessibilityIdentifier("entry-place-auto")
-                            }
+                            .contentShape(Rectangle())
                         }
+                        // Each button takes its own tap (a plain row would pass every tap to all of them).
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("entry-place")
+                        PaymentButtons(selection: $draft.payment, compact: true)
                     }
-                    .accessibilityIdentifier("entry-place")
                     // 1.8 (concept A): a small map of where it was logged; a tap opens the big one (C).
                     if let fix = draft.fix {
                         NavigationLink {

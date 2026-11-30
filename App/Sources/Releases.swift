@@ -13,7 +13,7 @@ enum Releases {
             "The app’s name, changed: before (1.35) the app was called “Expenses” on the Home Screen and at the top of the main screen. Now it is “AMS Manual Expenses” in both places. The iPhone may cut the long name on the Home Screen, for example “AMS Manual Expe…”; that is how iPhone shows long names.",
             "The same name in the texts: before (1.35) the texts said “Expenses”. Now Settings says “Settings › AMS Manual Expenses” where the microphone or speech is turned off. The Shortcuts app says “Opens AMS Manual Expenses…”. How it works says the same for the Action button and Siri.",
             "The files carry the name too: before (1.35) the CSV was “Expenses.csv” and the monthly report “Expenses 2026-11.pdf”, with the heading “Expenses — November 2026”. Now they are “AMS Manual Expenses.csv”, “AMS Manual Expenses 2026-11.pdf” and “AMS Manual Expenses — November 2026”.",
-            "How it was paid, new: before (1.35) the app did not know. Now the check sheet has a new line under the “who was it for” buttons, with two buttons on one line: “Cash” and “Card”. One tap chooses; you stay on the sheet. The chosen one is full colour: “Cash” brown, “Card” indigo. The other one is light.",
+            "How it was paid, new: before (1.35) the app did not know. Now the check sheet has two small buttons, “Cash” and “Card”, on the same line as the place, to the right of it (your ask). One tap chooses; you stay on the sheet. The chosen one is full colour: “Cash” brown, “Card” indigo. The other one is light.",
             "A new expense starts with Cash. All expenses from before 1.36 count as Cash.",
             "In the lists, an expense paid by card shows a small word “Card” in the grey line under its description. Cash shows nothing, because cash is the usual.",
             "“Same again” and the favourites keep how the expense they copy was paid. Undo after delete keeps it too.",
@@ -271,7 +271,7 @@ enum Guide {
         GuidePart(title: "Check it", lines: [
             .plain("Every expense opens for checking before it is saved."),
             .plain("You see the description, amount, currency, time, category, for whom and place."),
-            .plain("Under the names, “Cash” or “Card” says how you paid; a new expense starts with Cash."),
+            .plain("Right of the place, “Cash” or “Card” says how you paid; a new expense starts with Cash."),
             .plain("Save keeps it; Cancel throws it away."),
             .plain("The time is now, or say one: “at 7 pm”, “3 hours ago”, “yesterday”."),
             .plain("The currency is the one you say, or that of the country you are in."),
