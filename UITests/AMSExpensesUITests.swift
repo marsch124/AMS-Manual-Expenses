@@ -332,7 +332,8 @@ final class AMSExpensesUITests: XCTestCase {
         app.buttons["home-type-go"].tap()
 
         let value = app.staticTexts["entry-place-value"]
-        XCTAssertTrue(value.waitForExistence(timeout: 10), "the check sheet has no place")
+        // 1.36: the Cash/Card line pushes the place lower; scroll to it.
+        reveal(app, value)
         XCTAssertEqual(value.label, "No place", "a first expense has no place yet")
         app.buttons["entry-place"].tap()
         let name = app.textFields["place-new-name"]
@@ -349,7 +350,7 @@ final class AMSExpensesUITests: XCTestCase {
         field.tap()
         field.typeText("Bread 30 kronor")
         app.buttons["home-type-go"].tap()
-        XCTAssertTrue(app.staticTexts["entry-place-value"].waitForExistence(timeout: 10))
+        reveal(app, app.staticTexts["entry-place-value"])
         XCTAssertEqual(app.staticTexts["entry-place-value"].label, "ICA Odenplan",
                        "the place used at this GPS fix was not offered")
         // 1.8: and the sheet says it was filled in by itself, from the same spot.
@@ -385,7 +386,7 @@ final class AMSExpensesUITests: XCTestCase {
         field.typeText("Milk 25 kronor")
         app.buttons["home-type-go"].tap()
         let place = app.buttons["entry-place"]
-        XCTAssertTrue(place.waitForExistence(timeout: 10), "the check sheet has no place")
+        reveal(app, place) // 1.36: below the Cash/Card line
         place.tap()
         let name = app.textFields["place-new-name"]
         XCTAssertTrue(name.waitForExistence(timeout: 10))
@@ -420,7 +421,7 @@ final class AMSExpensesUITests: XCTestCase {
         XCTAssertTrue(expense.waitForExistence(timeout: 10))
         expense.tap()
         let value = app.staticTexts["entry-place-value"]
-        XCTAssertTrue(value.waitForExistence(timeout: 10))
+        reveal(app, value) // 1.36: below the Cash/Card line
         XCTAssertEqual(value.label, "Ica Odenplan")
     }
 
@@ -764,7 +765,7 @@ final class AMSExpensesUITests: XCTestCase {
         field.typeText("Milk 25 kronor")
         app.buttons["home-type-go"].tap()
         let place = app.buttons["entry-place"]
-        XCTAssertTrue(place.waitForExistence(timeout: 10), "the check sheet has no place")
+        reveal(app, place) // 1.36: below the Cash/Card line
         place.tap()
         let name = app.textFields["place-new-name"]
         XCTAssertTrue(name.waitForExistence(timeout: 10))
