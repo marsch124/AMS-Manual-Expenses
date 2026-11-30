@@ -20,7 +20,7 @@ struct SettingsScreen: View {
                         .accessibilityIdentifier("settings-who")
                     NavigationLink { PlacesScreen() } label: { Text("Places") }
                         .accessibilityIdentifier("settings-places")
-                    ShareLink(item: CSVExport(csv: csv), preview: SharePreview("Expenses.csv")) {
+                    ShareLink(item: CSVExport(csv: csv), preview: SharePreview("AMS Manual Expenses.csv")) {
                         Label("Export all as CSV", systemImage: "square.and.arrow.up")
                     }
                     .accessibilityIdentifier("settings-export")

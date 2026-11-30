@@ -19,6 +19,8 @@ final class Expense {
     var category: String = ""
     /// Since 1.6: who the expense was for — one of the owner's own names (see `Consumers`) or Others.
     var consumer: String = ""
+    /// Since 1.36: how it was paid, "Cash" or "Card"; "" (older expenses) counts as cash (see `Payment`).
+    var payment: String = "Cash"
     /// Since 1.7: the GPS fix when it was logged (nil: none known, or logged before 1.7).
     var latitude: Double?
     var longitude: Double?
@@ -32,8 +34,10 @@ final class Expense {
     var photoThumb: Data?
 
     init(title: String, amount: Double, currency: String, date: Date, place: String, heard: String,
-         category: String = "", consumer: String = Consumers.initial, fix: Fix? = nil, visitedPlace: String = "") {
+         category: String = "", consumer: String = Consumers.initial, payment: String = Payment.initial.rawValue,
+         fix: Fix? = nil, visitedPlace: String = "") {
         self.category = category
+        self.payment = payment
         self.consumer = consumer
         self.latitude = fix?.latitude
         self.longitude = fix?.longitude
@@ -52,6 +56,9 @@ final class Expense {
 
 extension Expense {
     /// What the statistics count.
+    /// 1.36: how it was paid ("" from before 1.36 = cash).
+    var paidBy: Payment { Payment(stored: payment) }
+
     var spend: Spend { Spend(title: title, amount: amount, currency: currency, date: date, category: category) }
 
     var fix: Fix? {
@@ -71,6 +78,7 @@ extension Expense {
         date = d.date
         category = d.category
         consumer = d.consumer
+        payment = d.payment
         visitedPlace = d.visitedPlace
         // 1.35: a new position only when the place or the time was changed on the sheet.
         if d.settled {
@@ -88,17 +96,19 @@ struct DeletedExpense {
     let id = UUID()
     let title: String, amount: Double, currency: String, date: Date, timeZoneID: String
     let place: String, heard: String, createdAt: Date, category: String, consumer: String
+    let payment: String
     let fix: Fix?, visitedPlace: String, photo: Data?, photoThumb: Data?
 
     init(_ e: Expense) {
         title = e.title; amount = e.amount; currency = e.currency; date = e.date; timeZoneID = e.timeZoneID
         place = e.place; heard = e.heard; createdAt = e.createdAt; category = e.category; consumer = e.consumer
+        payment = e.payment
         fix = e.fix; visitedPlace = e.visitedPlace; photo = e.photo; photoThumb = e.photoThumb
     }
 
     func restored() -> Expense {
         let e = Expense(title: title, amount: amount, currency: currency, date: date, place: place, heard: heard,
-                        category: category, consumer: consumer, fix: fix, visitedPlace: visitedPlace)
+                        category: category, consumer: consumer, payment: payment, fix: fix, visitedPlace: visitedPlace)
         e.timeZoneID = timeZoneID
         e.createdAt = createdAt
         e.photo = photo
@@ -118,6 +128,8 @@ struct Draft: Identifiable {
     var heard: String
     var category: String = ""
     var consumer: String = Consumers.initial
+    /// 1.36: "Cash" (a new expense) or "Card".
+    var payment: String = Payment.initial.rawValue
     var visitedPlace: String = ""
     /// Where it was logged: for a new expense the fix when the check sheet opened.
     var fix: Fix?
@@ -163,6 +175,7 @@ extension Draft {
     init(editing e: Expense) {
         self.init(expense: e, title: e.title, amountText: Draft.format(e.amount),
                   currency: e.currency, date: e.date, heard: e.heard, category: e.category, consumer: e.consumer,
+                  payment: Payment(stored: e.payment).rawValue,
                   visitedPlace: e.visitedPlace, fix: e.fix, area: e.place, photo: e.photo, photoThumb: e.photoThumb,
                   loggedAt: e.createdAt, loggedFix: e.fix)
     }

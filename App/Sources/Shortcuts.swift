@@ -6,7 +6,7 @@ import UIKit
 /// app and starts listening at once.
 struct DictateExpenseIntent: AppIntent {
     static var title: LocalizedStringResource = "Dictate expense"
-    static var description = IntentDescription("Opens Expenses and starts listening straight away.")
+    static var description = IntentDescription("Opens AMS Manual Expenses and starts listening straight away.")
     static var openAppWhenRun = true
 
     @MainActor

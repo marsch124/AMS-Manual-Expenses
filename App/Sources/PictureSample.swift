@@ -50,7 +50,8 @@ enum PictureSample {
             }
             let fix: Fix? = (r.7 != nil && r.8 != nil) ? Fix(latitude: r.7 ?? 0, longitude: r.8 ?? 0, accuracy: 10) : nil
             context.insert(Expense(title: r.0, amount: r.1, currency: "SEK", date: date, place: "Stockholm, Sweden",
-                                   heard: "\(r.0) \(Int(r.1)) kronor", category: r.2, consumer: r.3, fix: fix,
+                                   heard: "\(r.0) \(Int(r.1)) kronor", category: r.2, consumer: r.3,
+                                   payment: index % 3 == 1 ? "Card" : "Cash", fix: fix,
                                    visitedPlace: r.6))
         }
         try? context.save()

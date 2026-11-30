@@ -227,9 +227,17 @@ struct ContentView: View {
             // 1.11 (his ask): less space between the parts of the screen and between rows.
             .listSectionSpacing(.compact)
             .environment(\.defaultMinListRowHeight, 34)
-            .navigationTitle("Expenses")
+            .navigationTitle("AMS Manual Expenses")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                // 1.36: the full name "AMS Manual Expenses" shrinks a little to fit, never cut off.
+                ToolbarItem(placement: .principal) {
+                    Text("AMS Manual Expenses")
+                        .font(.headline)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .accessibilityAddTraits(.isHeader)
+                }
                 ToolbarItem(placement: .topBarLeading) {
                     Menu {
                         Picker("Dictation language", selection: $language) {
@@ -499,12 +507,12 @@ struct ContentView: View {
         timeFormat.dateFormat = "HH:mm"
         func quote(_ s: String) -> String { "\"" + s.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
         func coordinate(_ value: Double?) -> String { value.map { String(format: "%.6f", $0) } ?? "" }
-        var lines = ["Date,Time,Description,Category,Consumer,Place visited,Amount,Currency,Place,Time zone,Latitude,Longitude"]
+        var lines = ["Date,Time,Description,Category,Consumer,Paid,Place visited,Amount,Currency,Place,Time zone,Latitude,Longitude"]
         for e in expenses.reversed() {
             let tz = TimeZone(identifier: e.timeZoneID) ?? .current
             dateFormat.timeZone = tz
             timeFormat.timeZone = tz
-            lines.append([dateFormat.string(from: e.date), timeFormat.string(from: e.date), e.title, e.category, e.consumer, e.visitedPlace,
+            lines.append([dateFormat.string(from: e.date), timeFormat.string(from: e.date), e.title, e.category, e.consumer, e.paidBy.rawValue, e.visitedPlace,
                           String(format: "%.2f", e.amount), e.currency, e.place, e.timeZoneID,
                           coordinate(e.latitude), coordinate(e.longitude)].map(quote).joined(separator: ","))
         }
@@ -578,7 +586,8 @@ struct ContentView: View {
     private func sameAgain(_ e: Expense) {
         let fix = location.fix
         var d = Draft(title: e.title, amountText: Draft.format(e.amount), currency: e.currency, date: Date(),
-                      heard: "", category: e.category, consumer: e.consumer, visitedPlace: e.visitedPlace,
+                      heard: "", category: e.category, consumer: e.consumer,
+                      payment: e.paidBy.rawValue, visitedPlace: e.visitedPlace,
                       fix: fix, area: location.placeName ?? "")
         d.loggedFix = fix
         d.settlePosition(visits: expenses.map(\.visit))
@@ -601,7 +610,7 @@ struct ContentView: View {
         } else {
             let e = Expense(title: title, amount: amount, currency: d.currency, date: d.date,
                             place: location.placeName ?? "", heard: d.heard, category: d.category, consumer: d.consumer,
-                            fix: d.fix, visitedPlace: d.visitedPlace)
+                            payment: d.payment, fix: d.fix, visitedPlace: d.visitedPlace)
             e.photo = d.photo
             e.photoThumb = d.photoThumb
             context.insert(e)
@@ -639,7 +648,9 @@ struct ExpenseRow: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(expense.title)
                 HStack(spacing: 6) {
-                    Text(expense.category.isEmpty ? when : when + " · " + expense.category)
+                    // 1.36: "Card" when paid by card; cash, the usual, says nothing.
+                    Text([when, expense.category, expense.paidBy == .card ? "Card" : ""]
+                            .filter { !$0.isEmpty }.joined(separator: " · "))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     ConsumerTag(name: expense.consumer)
@@ -808,6 +819,8 @@ struct EntryEditor: View {
                     // 1.6 (his ask): who it was for, under the category. 1.31 (his ask): four buttons on
                     // one line, one tap chooses — no list to open any more.
                     ConsumerButtons(selection: $draft.consumer)
+                    // 1.36 (his ask): how it was paid, Cash (the start) or Card, one tap chooses.
+                    PaymentButtons(selection: $draft.payment)
                     // 1.7 (his ask): the place visited, a pill like the others; the places near
                     // this expense's GPS fix come first in the chooser.
                     NavigationLink { PlaceChooser(selection: $draft.visitedPlace, fix: draft.fix, visits: visits) } label: {
@@ -908,7 +921,7 @@ struct CSVExport: Transferable {
 
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(exportedContentType: .commaSeparatedText) { item in
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("Expenses.csv")
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("AMS Manual Expenses.csv")
             try item.csv.write(to: url, atomically: true, encoding: .utf8)
             return SentTransferredFile(url)
         }

@@ -9,6 +9,17 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.36", date: "30 November 2026", lines: [
+            "The app’s name, changed: before (1.35) the app was called “Expenses” on the Home Screen and at the top of the main screen. Now it is “AMS Manual Expenses” in both places. The iPhone may cut the long name on the Home Screen, for example “AMS Manual Expe…”; that is how iPhone shows long names.",
+            "The same name in the texts: before (1.35) the texts said “Expenses”. Now Settings says “Settings › AMS Manual Expenses” where the microphone or speech is turned off. The Shortcuts app says “Opens AMS Manual Expenses…”. How it works says the same for the Action button and Siri.",
+            "The files carry the name too: before (1.35) the CSV was “Expenses.csv” and the monthly report “Expenses 2026-11.pdf”, with the heading “Expenses — November 2026”. Now they are “AMS Manual Expenses.csv”, “AMS Manual Expenses 2026-11.pdf” and “AMS Manual Expenses — November 2026”.",
+            "How it was paid, new: before (1.35) the app did not know. Now the check sheet has a new line under the “who was it for” buttons, with two buttons on one line: “Cash” and “Card”. One tap chooses; you stay on the sheet. The chosen one is full colour: “Cash” brown, “Card” indigo. The other one is light.",
+            "A new expense starts with Cash. All expenses from before 1.36 count as Cash.",
+            "In the lists, an expense paid by card shows a small word “Card” in the grey line under its description. Cash shows nothing, because cash is the usual.",
+            "“Same again” and the favourites keep how the expense they copy was paid. Undo after delete keeps it too.",
+            "The CSV export has a new column “Paid” (Cash or Card), after “Consumer”. Nothing else changes: totals, statistics, search and the monthly report are as before.",
+            "Signs in this app, new: the brown “Cash” and the indigo “Card” buttons on the check sheet show how it was paid (the full-colour one is chosen); the small grey word “Card” in a row means that expense was paid by card.",
+        ]),
         Release(version: "1.35", date: "29 November 2026", lines: [
             "A note first: version 1.34 never reached TestFlight, because GitHub had no Mac free. So 1.35 is the first build that brings picture mode (from 1.34) to your phone, together with everything below.",
             "A photo for a place, new: before (1.34) a place had only a name. Now, in Settings › Places, tap a place and the page has a new part, Photo, with “Take photo”, “Choose photo” and “Remove photo”, as for an expense. Save keeps the photo; Cancel drops it. Now the photo shows as a small round picture beside the place’s name in the place list of the check sheet, and beside the place button on the check sheet. If you rename a place, it keeps its photo. If you delete a place, its photo is deleted too.",
@@ -255,11 +266,12 @@ enum Guide {
             .plain("“Type expense” opens the app with the typing field ready."),
             .plain("“On the map” opens the map of today."),
             .plain("“Same again” shows the latest expense’s name and opens its check sheet at now; it is there only when you have an expense."),
-            .plain("Action button: iPhone Settings › Action Button › Shortcut › Expenses › Dictate expense."),
+            .plain("Action button: iPhone Settings › Action Button › Shortcut › AMS Manual Expenses › Dictate expense."),
         ]),
         GuidePart(title: "Check it", lines: [
             .plain("Every expense opens for checking before it is saved."),
             .plain("You see the description, amount, currency, time, category, for whom and place."),
+            .plain("Under the names, “Cash” or “Card” says how you paid; a new expense starts with Cash."),
             .plain("Save keeps it; Cancel throws it away."),
             .plain("The time is now, or say one: “at 7 pm”, “3 hours ago”, “yesterday”."),
             .plain("The currency is the one you say, or that of the country you are in."),
@@ -322,6 +334,8 @@ enum Guide {
             .plain("Amber, teal, indigo card: Yesterday, This week, Last week; full colour is the open one."),
             .plain("Blue, yellow, green and grey tags: who it was for (first, second, third name, Others)."),
             .plain("The four buttons on the check sheet: the full-colour one is chosen."),
+            .plain("Brown “Cash” and indigo “Card” buttons: how it was paid; the full-colour one is chosen."),
+            .plain("A small grey word “Card” under a description: that expense was paid by card."),
             .plain("Orange “· SEK 120 over”: this week is above your weekly budget."),
             .plain("A round coloured icon at the left of a row: the category."),
             .plain("A small square picture on the right of a row: the expense has a photo."),

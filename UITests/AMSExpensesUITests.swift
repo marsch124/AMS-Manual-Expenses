@@ -240,6 +240,32 @@ final class AMSExpensesUITests: XCTestCase {
         XCTAssertEqual(saved.value as? String, "Chosen", "the second name was not kept")
     }
 
+    /// 1.36 (his ask): a new expense is paid in cash; choosing Card is kept and the row says "Card".
+    func testCashIsTheStartAndCardIsKept() {
+        let app = launch()
+        let field = app.textFields["home-type-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("Lunch 120 kronor")
+        app.buttons["home-type-go"].tap()
+
+        let cash = app.buttons["payment-choice-cash"]
+        reveal(app, cash)
+        XCTAssertEqual(cash.value as? String, "Chosen", "a new expense does not start as cash")
+        let card = app.buttons["payment-choice-card"]
+        card.tap()
+        XCTAssertEqual(card.value as? String, "Chosen")
+        app.buttons["entry-save"].tap()
+
+        let row = app.buttons["expense-row-0"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.label.contains("Card"), "the row does not say Card: \(row.label)")
+        row.tap()
+        let saved = app.buttons["payment-choice-card"]
+        reveal(app, saved)
+        XCTAssertEqual(saved.value as? String, "Chosen", "Card was not kept")
+    }
+
     /// 1.31 (his ask): who it was for is four buttons on one line of the check sheet — three
     /// names (a new install: Me, Work, Partner) and Others. One tap chooses; no list opens; only one is chosen at a time.
     func testWhoItWasForIsOneTapOnOneLine() {

@@ -88,7 +88,7 @@ struct ReportScreen: View {
         guard r.count > 0 else { pdfURL = nil; return }
         let c = calendar
         let comps = c.dateComponents([.year, .month], from: r.interval.start)
-        let name = String(format: "Expenses %04d-%02d.pdf", comps.year ?? 0, comps.month ?? 0)
+        let name = String(format: "AMS Manual Expenses %04d-%02d.pdf", comps.year ?? 0, comps.month ?? 0)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
         let data = ReportPDF.data(report: r, expenses: Array(expenses), calendar: c)
         do {
@@ -160,7 +160,7 @@ enum ReportPDF {
             }
 
             newPage()
-            line("Expenses — " + ReportScreen.title(report.interval.start, calendar: calendar),
+            line("AMS Manual Expenses — " + ReportScreen.title(report.interval.start, calendar: calendar),
                  size: 22, bold: true, gap: 4)
             line("Total \(totalText(report.total)) · \(report.count == 1 ? "1 expense" : "\(report.count) expenses")",
                  size: 13, gap: 14)

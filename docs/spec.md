@@ -1,6 +1,6 @@
 # AMS Manual Expenses — specification
 
-What the app does, rule by rule, written from the code (version 1.35, 29 Nov 2026).
+What the app does, rule by rule, written from the code (version 1.36, 30 Nov 2026).
 Change this file in the same commit as the behaviour it describes.
 
 ## 1. The main screen (`ContentView.swift`)
@@ -35,7 +35,7 @@ Svenska (sv-SE), Deutsch (de-DE); stored as `dictationLanguage`. The chart
 ## 2. Dictation (`SpeechRecognizer.swift`)
 
 - First use asks for speech recognition, then the microphone. A refusal shows
-  "… is turned off. Allow it in Settings › Expenses." in the status line.
+  "… is turned off. Allow it in Settings › AMS Manual Expenses." in the status line.
 - Recording stops by itself 1.8 s after the last new word, or after 6 s if nothing
   is heard; a second tap stops it at once.
 - Nothing heard: "Nothing heard. Tap the microphone and try again."
@@ -102,7 +102,7 @@ time, else the default category (§11).
 - **Who it was for** (`settings-who`, 1.33): the three names on the check sheet's buttons; see §1.33 at the end.
 - **Places** (`settings-places`, 1.7): §13.
 - **Export all as CSV** (`settings-export`): every expense, oldest first, columns
-  Date, Time, Description, Category (1.3), Consumer (1.6), Place visited (1.7), Amount,
+  Date, Time, Description, Category (1.3), Consumer (1.6), Paid (1.36, "Cash" or "Card"), Place visited (1.7), Amount,
   Currency, Place, Time zone, Latitude, Longitude (1.7, six decimals; empty without a fix); date and time in the
   time zone where it was logged; every field quoted.
 - **What's new** (`settings-whatsnew`): `Releases.all`, newest first; the top version
@@ -117,7 +117,7 @@ SwiftData, on the iPhone only. An expense: title, amount, currency, date, time-z
 and place at the moment it was logged, the sentence heard, created-at, category (1.3, a
 name; "" = none), consumer (1.6), latitude and longitude (1.7, the GPS fix; nil = none) and
 the place visited (1.7, `visitedPlace`; "" = none), and the fix's accuracy in metres (1.8,
-`locationAccuracy`; nil = not known). The category list is UserDefaults `categories`, one name per line.
+`locationAccuracy`; nil = not known), and (1.36) `payment: String` ("" or "Cash" = cash, "Card" = card; default ""). The category list is UserDefaults `categories`, one name per line.
 
 ## 8. Test hooks
 
@@ -189,7 +189,7 @@ Asked for on 22 Oct 2026: "coffee and café were in different statistics".
 the main screen takes it when it appears or when it changes: closes an open check sheet or
 Settings and, 0.4 s later, starts dictation (if not already listening). `ExpenseShortcuts`
 (App Shortcuts) lists it in Shortcuts, the Action button's Shortcut choice and Siri
-("Dictate an expense in Expenses", "Log an expense in Expenses"). UI tests:
+("Dictate an expense in AMS Manual Expenses", "Log an expense in AMS Manual Expenses"). UI tests:
 `-uiTestingDictateRequest` plays the action; the microphone is not used, the request is
 counted in `home-dictate`'s value ("requests 1").
 
@@ -885,3 +885,32 @@ For making screenshots without taps and without real data. Not a feature the own
 - What's new 1.35. Version 1.35.
 - Tests: Core data test for the position rule; one screen test each for the place photo buttons and the entered-later line (by the
   identifiers above).
+
+## 1.36 · App name "AMS Manual Expenses", paid by Cash or Card (his asks, 30 Nov 2026)
+
+### App name
+- Display name (Home Screen) and the main screen's navigation title: "AMS Manual Expenses" (before: "Expenses"). The iPhone may cut a long
+  name on the Home Screen ("AMS Manual Expe…"); that is iOS, not the app.
+- Texts: "Allow it in Settings › AMS Manual Expenses." (mic/speech status, §2); the Shortcuts description "Opens AMS Manual Expenses…" and the
+  Siri phrases (§12); the Guide's Action button path "Shortcut › AMS Manual Expenses › Dictate expense".
+- Files: CSV "AMS Manual Expenses.csv"; monthly PDF "AMS Manual Expenses 2026-11.pdf" (year-month), its heading
+  "AMS Manual Expenses — November 2026". Old What's new entries keep the old name (history).
+
+### How it was paid (`Expense.payment`, check sheet, rows, CSV)
+- Model: `Expense.payment: String`. "" or "Cash" = cash; "Card" = card. Default "" in the model; every expense from before 1.36 has "" and
+  counts as Cash (a light SwiftData migration with a default value; nothing is rewritten). A new expense is saved as "Cash".
+- Check sheet (§5): a new line under the "who was it for" buttons (above the place), two buttons on one line, one tap chooses, the sheet
+  stays open. Ids `payment-choice-cash` ("Cash") and `payment-choice-card` ("Card"); the chosen one has accessibilityValue "Chosen".
+  Chosen Cash = full brown button; chosen Card = full indigo button; the other one is light in its own colour. A new expense starts
+  with Cash. Editing an old expense shows "" as Cash chosen. `Draft.payment` carries the choice; `Expense.apply` writes it.
+- List rows (`ExpenseRow`, Today, Yesterday, week lists, day lists, search, category lists): when the expense is paid by card the grey
+  line under the description shows the small word "Card" (with the time / category parts as before); cash shows nothing.
+- "Same again" (swipe, Home Screen action, favourites row) copies `payment` with the rest. Undo after delete restores it.
+- CSV (§6): new column "Paid" after "Consumer": "Cash" (for "" too) or "Card". Total column order: Date, Time, Description, Category,
+  Consumer, Paid, Place visited, Amount, Currency, Place, Time zone, Latitude, Longitude.
+- Unchanged: totals, statistics, search, monthly report, budget, maps. Payment is not a filter and not a total.
+
+### Texts and tests
+- What's new 1.36; How it works: the check-sheet part has the Cash/Card line; "Signs in this app" has two new signs (brown "Cash" /
+  indigo "Card" buttons; grey word "Card" in a row). Version 1.36.
+- Tests: Core data test for the CSV "Paid" column and cash for ""; one screen test for the two buttons (by the ids above).

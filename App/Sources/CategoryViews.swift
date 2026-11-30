@@ -285,6 +285,38 @@ struct ConsumerButtons: View {
     }
 }
 
+/// 1.36 (his ask): how it was paid — two buttons on one line, one tap chooses. Cash is brown,
+/// Card indigo (colours no other part of the check sheet uses).
+struct PaymentButtons: View {
+    @Binding var selection: String
+
+    private static func colour(_ p: Payment) -> Color { p == .cash ? .brown : .indigo }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(Payment.allCases, id: \.self) { p in
+                let chosen = Payment(stored: selection) == p
+                let colour = Self.colour(p)
+                Button {
+                    withAnimation(.easeOut(duration: 0.15)) { selection = p.rawValue }
+                } label: {
+                    Text(p.rawValue)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(chosen ? Color.white : colour)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
+                        .background(Capsule().fill(chosen ? colour : colour.opacity(0.15)))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityValue(chosen ? "Chosen" : "")
+                .accessibilityIdentifier("payment-choice-\(p.rawValue.lowercased())")
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}
+
 /// Choosing the place visited (1.7): a line to type a new place, None, the places near this
 /// expense's GPS fix (nearest first), then every other place used before (latest first).
 /// No pop-up for the new name: a typing line at the top, which the UI tests can reach.
