@@ -9,6 +9,18 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.39", date: "2 December 2026", lines: [
+            "Backup in iCloud, new: before (1.38) your expenses lived on this iPhone only, and saving them was a button you tapped yourself. Now your expenses, their photos, the place photos and your settings are kept in your own private iCloud, and they show on your other iPhones and iPads that are signed in to the same iCloud. There is nothing to do. This is a backup: if the iPhone is lost, your expenses are not.",
+            "Your settings travel too: the category list and the default category, the category icons, the names under “Who it was for”, the weekly budget and the order of the places (nearest first or not).",
+            "First start after this update: expenses you already have are sent to iCloud the first time you open the app while signed in to iCloud. It can take a little while for them to show on the other devices.",
+            "Settings › Backup, changed: before (1.38) this part began with “Back up now”. Now its top line is “Backup in iCloud”: a green “On” when this iPhone is signed in to iCloud, an orange “Off” when it is not. Under “Off” a note says: sign in to iCloud in the iPhone’s Settings app; until then your expenses stay on this iPhone only.",
+            "The file buttons are still there, unchanged, in a part now called “An extra copy as a file”: “Back up now”, “Last backup” and “Restore from a backup” work as in 1.38.",
+            "If iCloud cannot be used, the app keeps working on this iPhone only, with the same expenses. Nothing is lost and nothing is hidden.",
+            "If you change a setting on two devices at the same moment, the later change wins, as a whole: all settings come from the device that changed last.",
+            "Not shared between devices, because each device has its own: the saved exchange rates, the language for dictation, the currency you chose by hand, and the “Last backup” time.",
+            "Signs in this app, new: a green “On” next to “Backup in iCloud” means this iPhone is signed in to iCloud and your expenses are kept there; an orange “Off” means it is not, and the expenses stay on this iPhone only.",
+            "Guide: How it works has new lines about the Backup in iCloud in “Your data”.",
+        ]),
         Release(version: "1.38", date: "2 December 2026", lines: [
             "Category colours in the 30-day chart, new: before (1.37) the chart in Statistics showed one light teal bar per day. Now each bar is split in the colours of the categories, the same colours as the round icons in the lists. A small note under the chart says so. “Today” is still marked above today’s bar.",
             "Pin colours on the map, new: before (1.37) all pins on the map of Today and Month were teal. Now each pin has the colour of its expense’s category. A line under the map says: “Pin colours show the category, as in the lists.” The maps of This week and Last week stay as they were: pins coloured by weekday.",
@@ -359,6 +371,7 @@ enum Guide {
             .plain("A grey “≈ SEK 125” under an amount: its value in kronor."),
             .plain("An amount like “€10” in the week lists is rounded; elsewhere it shows cents."),
             .plain("Orange arrow up on “This month”: you spend more than last month; green arrow down: less."),
+            .plain("Green “On” next to “Backup in iCloud”: your expenses are kept in iCloud; orange “Off”: only on this iPhone."),
             .plain("Orange “Last backup”: 14 days or more ago, or never."),
             .plain("A pin’s colour: the category on Today and Month; the weekday on the week maps."),
             .plain("The colours in a bar of the 30-day chart: the categories."),
@@ -375,8 +388,11 @@ enum Guide {
             .plain("A full teal button is the main action; a light teal button is the second choice."),
         ]),
         GuidePart(title: "Your data", lines: [
-            .plain("Your expenses and place photos stay on this iPhone."),
-            .plain("Settings › Your expenses › Backup: “Back up now” saves everything as one file; choose iCloud Drive in the list."),
+            .plain("Your expenses, photos, place photos and settings are kept in your private iCloud (Settings › Backup › Backup in iCloud: On)."),
+            .plain("They show on your other iPhones and iPads with the same iCloud. You do nothing."),
+            .plain("If it says Off, sign in to iCloud in the iPhone’s Settings app; until then everything stays on this iPhone."),
+            .plain("The exchange rates, dictation language, chosen currency and “Last backup” are per device."),
+            .plain("“An extra copy as a file”: “Back up now” saves everything as one file; choose iCloud Drive in the list."),
             .plain("“Restore from a backup” adds only what is missing; nothing is changed or removed."),
             .plain("Settings › Export all as CSV gives every expense as a file for Numbers or Excel."),
             .plain("The GPS position is never sent anywhere."),

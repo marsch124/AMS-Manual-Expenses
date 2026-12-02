@@ -950,3 +950,35 @@ White hand-drawn wallet with a round coin at the lower left on flat orange-brown
   arrow, orange "Last backup", pin colour, chart bar colour. No new pictures. Version 1.38.
 - Identifiers: month-card, month-card-total, month-card-change, backup-now, backup-restore, backup-last, backup-message,
   settings-backup, stats-chart-note, todaymap-category-note.
+
+## 1.39 — Backup in iCloud
+
+Before (1.38): expenses lived on the iPhone only; Settings › Backup was a manual file save/restore. Now: expenses, their photos, place
+photos and the settings are kept in the owner's private iCloud and show on his other devices signed in to the same iCloud. Called
+"Backup" in the app (his words: "it IS a backup").
+
+### Data (SwiftData + CloudKit)
+- `ModelConfiguration` with `cloudKitDatabase: .private("iCloud.com.schabbauer.AMSManualExpenses")` for `Expense` and `PlacePhoto`.
+  If the cloud store cannot be made, fall back to local-only (`.none`) on the same store: same data, iPhone only.
+- UI tests and picture mode use a memory store with `cloudKitDatabase: .none` (no iCloud, as in 1.34).
+- Existing expenses go to iCloud the first time the update is opened while signed in.
+- Entitlements `App/Config/App.entitlements`: icloud-container-identifiers, icloud-services CloudKit, ubiquity-kvstore-identifier,
+  `aps-environment` development (Apple's signing replaces it for TestFlight). Info.plist `UIBackgroundModes`: remote-notification.
+- `CloudSync`: the container name and `signedIn` = `FileManager.default.ubiquityIdentityToken != nil`.
+
+### Settings (NSUbiquitousKeyValueStore)
+- `SettingsSync`: keys `settings.v1` (a dictionary of texts) and `settings.stamp`; the local stamp is `settingsStamp`.
+- Synced keys: categories, defaultCategory, categoryIcons, consumerNames, weeklyBudget, placesNearestFirst.
+- Sync runs on start, on an external change, and 1.5 s after any UserDefaults change.
+- Core `SettingsMerge.decide`: iCloud empty -> push if local has any; cloud stamp newer -> pull unless equal; else push unless equal.
+- Newest change wins as a whole (one stamp): two devices changed at the same moment, the later one wins.
+- Not synced (per device): exchange-rate cache, dictation language, manual currency choice, "Last backup" time.
+
+### Settings screen
+- Top line "Backup in iCloud" (`backup-icloud`): green "On" when signed in, orange "Off" with a footer (sign in to iCloud in the iPhone's
+  Settings app; until then expenses stay on this iPhone only). The file save/restore is now the section "An extra copy as a file" (unchanged).
+
+### Texts
+- What's new 1.39; How it works: "Your data" rewritten (iCloud, Off, per-device items, extra copy as a file); "Signs in this app": green
+  "On" / orange "Off" next to "Backup in iCloud". No new pictures. Version 1.39.
+- Identifier: backup-icloud.

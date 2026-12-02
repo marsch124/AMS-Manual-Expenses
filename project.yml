@@ -12,7 +12,7 @@ settings:
     DEVELOPMENT_TEAM: D24ENP83QQ
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.38"
+    MARKETING_VERSION: "1.39"
     CURRENT_PROJECT_VERSION: "1"
 packages:
   # The parser — everything the app knows about reading a sentence, with no screen in it.
@@ -39,6 +39,14 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         INFOPLIST_FILE: App/Config/Info.plist
         GENERATE_INFOPLIST_FILE: NO
+    entitlements:
+      path: App/Config/App.entitlements
+      properties:
+        # 1.39: the backup in iCloud (container made 2 Dec 2026 and attached to this App ID in the portal).
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.schabbauer.AMSManualExpenses]
+        com.apple.developer.icloud-services: [CloudKit]
+        com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(CFBundleIdentifier)
+        aps-environment: development
     info:
       path: App/Config/Info.plist
       properties:
@@ -47,6 +55,7 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleIconName: AppIcon
+        UIBackgroundModes: [remote-notification]
         LSApplicationCategoryType: public.app-category.finance
         ITSAppUsesNonExemptEncryption: false
         NSCameraUsageDescription: The camera takes a photo of a receipt or of what you bought, kept with the expense on this iPhone only.

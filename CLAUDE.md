@@ -28,6 +28,8 @@ The full rules: `docs/spec.md`.
 - Branch `main`. The app was started on 22 Oct 2026 in a cloud session from his phone on
   `claude/expense-dictation-app`; the Mac session merged it into main. A later cloud session
   gets its own `claude/…` branch: merge it into main before shipping.
+- The iCloud container `iCloud.com.schabbauer.AMSManualExpenses` was registered and attached to App ID
+  `com.schabbauer.amsmanualexpenses` in the Apple developer portal on 2 Dec 2026 (the App ID has iCloud with CloudKit). Never remove it.
 - Version in `project.yml` (`MARKETING_VERSION`); the build number is set by the TestFlight
   workflow (one above the highest App Store Connect has).
 

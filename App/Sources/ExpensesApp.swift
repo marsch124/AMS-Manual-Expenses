@@ -29,8 +29,9 @@ struct ExpensesApp: App {
         }
         // 1.33: the "who was it for" names are filled once from the stored expenses, before any
         // screen shows (a screen's own query may not have loaded yet and would see no expenses).
-        let made = try? ModelContainer(for: Expense.self, PlacePhoto.self,
-                                       configurations: ModelConfiguration(isStoredInMemoryOnly: Self.isolated))
+        // 1.39: the store lives in his iCloud (CloudKit) when the iPhone is signed in; his settings follow too.
+        if !Self.isolated { SettingsSync.shared.start() }
+        let made = CloudSync.makeContainer(isolated: Self.isolated)
         container = made
         if Self.picture.sample {
             // Picture mode: invented names held in memory, sample expenses in the memory store.
@@ -47,6 +48,7 @@ struct ExpensesApp: App {
             ContentView()
                 .environmentObject(rates)
         }
-        .modelContainer(container ?? (try! ModelContainer(for: Expense.self, PlacePhoto.self)))
+        .modelContainer(container ?? (try! ModelContainer(for: Expense.self, PlacePhoto.self,
+                                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))))
     }
 }

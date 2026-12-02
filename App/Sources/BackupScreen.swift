@@ -60,6 +60,21 @@ struct BackupScreen: View {
 
     var body: some View {
         List {
+            // 1.39 (his yes): the backup in iCloud — expenses, photos and settings follow him to his devices.
+            Section {
+                HStack {
+                    Label("Backup in iCloud", systemImage: "icloud")
+                    Spacer()
+                    Text(CloudSync.signedIn ? "On" : "Off")
+                        .fontWeight(.semibold)
+                        .foregroundStyle(CloudSync.signedIn ? Color.green : Color.orange)
+                        .accessibilityIdentifier("backup-icloud")
+                }
+            } footer: {
+                Text(CloudSync.signedIn
+                     ? "Every expense, photo and setting is kept in your iCloud, and shows on your other iPhones and iPads signed in to the same iCloud. Nothing to do."
+                     : "Sign in to iCloud in the iPhone’s Settings app to turn this on. Until then the expenses stay on this iPhone only.")
+            }
             Section {
                 HStack {
                     Text("Last backup")
@@ -79,6 +94,8 @@ struct BackupScreen: View {
                         .fontWeight(.semibold)
                 }
                 .accessibilityIdentifier("backup-now")
+            } header: {
+                Text("An extra copy as a file")
             } footer: {
                 Text("Saves every expense, with its photo, as one file. In the list that opens, choose iCloud Drive. Orange means 14 days or more without a backup, or none yet.")
             }
