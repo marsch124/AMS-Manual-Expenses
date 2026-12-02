@@ -9,6 +9,11 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.37", date: "2 December 2026", lines: [
+            "The app icon, new: before (1.36) it was a white microphone on a teal background, which spoke about dictating. Now it is a white wallet on a warm orange-brown background, with a small round coin at the lower left. It fills more of the square than the microphone did, and its lines are thinner.",
+            "At night (dark mode) the icon is a copper-coloured wallet and coin on a dark brown background. In the tinted look of iPhone it is a white wallet and coin on black.",
+            "Nothing else changes: the screens, the totals and your expenses are as in 1.36.",
+        ]),
         Release(version: "1.36", date: "30 November 2026", lines: [
             "The app’s name, changed: before (1.35) the app was called “Expenses” on the Home Screen and at the top of the main screen. Now it is “AMS Manual Expenses” in both places. The iPhone may cut the long name on the Home Screen, for example “AMS Manual Expe…”; that is how iPhone shows long names.",
             "The same name in the texts: before (1.35) the texts said “Expenses”. Now Settings says “Settings › AMS Manual Expenses” where the microphone or speech is turned off. The Shortcuts app says “Opens AMS Manual Expenses…”. How it works says the same for the Action button and Siri.",

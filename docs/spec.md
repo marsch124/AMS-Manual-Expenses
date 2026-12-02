@@ -915,3 +915,7 @@ For making screenshots without taps and without real data. Not a feature the own
 - What's new 1.36; How it works: the check-sheet part has the Cash/Card line; "Signs in this app" has two new signs (brown "Cash" /
   indigo "Card" buttons; grey word "Card" in a row). Version 1.36.
 - Tests: Core data test for the CSV "Paid" column and cash for ""; one screen test for the two buttons (by the ids above).
+
+## 1.37 — App icon
+
+White hand-drawn wallet with a round coin at the lower left on flat orange-brown (#D2693A); dark look: copper on dark brown; tinted look: white on black. Opaque, 1024 px, line 1.3 on the library's 24-point wallet. Nothing else changed.

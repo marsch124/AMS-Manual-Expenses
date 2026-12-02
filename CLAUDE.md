@@ -57,7 +57,7 @@ The full rules: `docs/spec.md`.
   the owner's own one (named after them).
 - A green upload does not reach his phone unless the build is released to the group —
   `tools/release-to-testers.py` does that in the workflow.
-- The icon must be opaque (it is: flat teal, white microphone).
+- The icon must be opaque (it is: flat orange-brown, white wallet with a coin, 1.37).
 - GitHub's simulator has an on-screen keyboard; his Mac's has not. A control under the
   keyboard takes no tap on CI.
 - CI's Xcode can be older than the Mac's: keep long arithmetic expressions typed and split.
