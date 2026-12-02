@@ -181,6 +181,15 @@ struct ContentView: View {
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: 2, leading: 0, bottom: 2, trailing: 0))
                 }
+                // 1.38 (his yes): this month so far against the same days of last month.
+                let monthCompare = Statistics.monthCompare(expenses.map(\.spend), now: Date(), rates: rates.table, calendar: .current)
+                if monthCompare.percent != nil {
+                    Section {
+                        MonthCard(compare: monthCompare)
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets(top: 2, leading: 0, bottom: 2, trailing: 0))
+                    }
+                }
                 if let open = openTile {
                     Section {
                         if open != .yesterday {

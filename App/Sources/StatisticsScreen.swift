@@ -35,6 +35,19 @@ struct StatisticsScreen: View {
     private var daily: [DayKronor] {
         Statistics.daily(spends, days: 30, now: Date(), rates: rates.table, calendar: calendar)
     }
+    private var dailyCategories: [DayCategoryKronor] {
+        Statistics.dailyByCategory(spends, days: 30, now: Date(), rates: rates.table, calendar: calendar)
+    }
+    /// The categories in the chart, dearest first, and each one's colour.
+    private var chartNames: [String] {
+        var total: [String: Double] = [:]
+        for p in dailyCategories { total[p.category.isEmpty ? "No category" : p.category, default: 0] += p.kronor }
+        return total.sorted { ($0.value, $1.key) > ($1.value, $0.key) }.map(\.key)
+    }
+    private var chartColours: [Color] {
+        let custom = CategoryLooks.decode(iconsText)
+        return chartNames.map { Looks.color(CategoryLooks.look(for: $0 == "No category" ? "" : $0, custom: custom).color) }
+    }
     private var favourites: [Statistics.Favourite] {
         Statistics.favourites(spends, limit: 5, rates: rates.table, calendar: calendar)
     }
@@ -91,21 +104,27 @@ struct StatisticsScreen: View {
                 }
             }
             Section("Last 30 days") {
-                Chart(daily) { d in
-                    // 1.24 (his yes): every bar light, like the week bars; today is marked by a
-                    // teal "Today" above its bar (1.9–1.23: today's bar was full colour).
-                    BarMark(x: .value("Day", d.day, unit: .day), y: .value("Kronor", d.kronor))
-                        .foregroundStyle(Color.accentColor.opacity(0.35))
-                        .annotation(position: .top, spacing: 2,
-                                    overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
-                            if calendar.isDateInToday(d.day) {
+                // 1.38 (his yes): each bar is split in the colours of the categories (as the icons in the
+                // lists); "Today" stays marked above today's bar (1.24).
+                Chart {
+                    ForEach(dailyCategories) { piece in
+                        BarMark(x: .value("Day", piece.day, unit: .day), y: .value("Kronor", piece.kronor))
+                            .foregroundStyle(by: .value("Category", piece.category.isEmpty ? "No category" : piece.category))
+                    }
+                    if let today = daily.last {
+                        PointMark(x: .value("Day", today.day, unit: .day), y: .value("Kronor", today.kronor))
+                            .symbolSize(0)
+                            .annotation(position: .top, spacing: 2,
+                                        overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
                                 Text("Today")
                                     .font(.caption2.bold())
                                     .foregroundStyle(Color.accentColor)
                                     .accessibilityIdentifier("stats-chart-today")
                             }
-                        }
+                    }
                 }
+                .chartForegroundStyleScale(domain: chartNames, range: chartColours)
+                .chartLegend(.hidden)
                 .chartXAxis {
                     AxisMarks(values: .stride(by: .day, count: 7)) { _ in
                         AxisGridLine()
@@ -115,6 +134,10 @@ struct StatisticsScreen: View {
                 .frame(height: 160)
                 .padding(.vertical, 6)
                 .accessibilityIdentifier("stats-chart")
+                Text("The colours are the categories, as on the icons in the lists.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("stats-chart-note")
             }
             Section("What you spend most on") {
                 if favourites.isEmpty {

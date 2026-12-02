@@ -9,6 +9,16 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.38", date: "2 December 2026", lines: [
+            "Category colours in the 30-day chart, new: before (1.37) the chart in Statistics showed one light teal bar per day. Now each bar is split in the colours of the categories, the same colours as the round icons in the lists. A small note under the chart says so. “Today” is still marked above today’s bar.",
+            "Pin colours on the map, new: before (1.37) all pins on the map of Today and Month were teal. Now each pin has the colour of its expense’s category. A line under the map says: “Pin colours show the category, as in the lists.” The maps of This week and Last week stay as they were: pins coloured by weekday.",
+            "Backup, new: before (1.37) there was no way to save all your expenses in one go. Now Settings › Your expenses › Backup has two buttons. “Back up now” saves every expense, with its photo, as one file. A list opens and you choose where to keep it; choose iCloud Drive to have it safe. It is not automatic: you tap the button.",
+            "“Last backup” says Never, Today, Yesterday or, for example, 5 days ago. It is orange when there is no backup yet or the last one is 14 days old or more.",
+            "“Restore from a backup” adds only the expenses that are not on the phone. Nothing that is already there is changed or removed.",
+            "This month card, new: before (1.37) the main screen showed three small day cards. Now under them is a card “This month” with the total so far. Next to it an arrow and “N % more” (orange, arrow up) or “N % less” (green, arrow down) than the same days of last month, with last month’s amount. The card is hidden when last month had nothing on those days.",
+            "Signs in this app, new: an orange arrow means you spend more than last month, a green arrow less; an orange “Last backup” means 14 days or more, or none; the colour of a pin is the category on Today and Month and the weekday on the week maps; the colour of a bar in the 30-day chart is the category.",
+            "Guide: How it works has a short line about the This month card and about Backup.",
+        ]),
         Release(version: "1.37", date: "2 December 2026", lines: [
             "The app icon, new: before (1.36) it was a white microphone on a teal background, which spoke about dictating. Now it is a white wallet on a warm orange-brown background, with a small round coin at the lower left. It fills more of the square than the microphone did, and its lines are thinner.",
             "At night (dark mode) the icon is a copper-coloured wallet and coin on a dark brown background. In the tinted look of iPhone it is a white wallet and coin on black.",
@@ -299,6 +309,7 @@ enum Guide {
             .n(2, "Under it the number of expenses, and what is left of your weekly budget."),
             .n(3, "The light teal square: the five highest expenses of the week."),
             .plain("Tap an expense to change it."),
+            .plain("On the main screen, under the day cards, “This month” shows the total so far and whether you spend more or less than in the same days of last month."),
         ]),
         GuidePart(title: "On the map", picture: "map", marks: [
             GuideMark(1, 105, 168), GuideMark(2, 190, 335), GuideMark(3, 185, 645), GuideMark(4, 375, 739),
@@ -347,6 +358,10 @@ enum Guide {
             .plain("A small round picture beside a place’s name: that place’s photo."),
             .plain("A grey “≈ SEK 125” under an amount: its value in kronor."),
             .plain("An amount like “€10” in the week lists is rounded; elsewhere it shows cents."),
+            .plain("Orange arrow up on “This month”: you spend more than last month; green arrow down: less."),
+            .plain("Orange “Last backup”: 14 days or more ago, or never."),
+            .plain("A pin’s colour: the category on Today and Month; the weekday on the week maps."),
+            .plain("The colours in a bar of the 30-day chart: the categories."),
             .plain("Small bars: one per day, Monday to Sunday; the bold teal letter is today."),
             .plain("A light teal row in a week list: one of that week’s five highest expenses."),
             .plain("“EUR · auto”: the currency is chosen by itself; “auto” is gone when you fix one."),
@@ -361,6 +376,8 @@ enum Guide {
         ]),
         GuidePart(title: "Your data", lines: [
             .plain("Your expenses and place photos stay on this iPhone."),
+            .plain("Settings › Your expenses › Backup: “Back up now” saves everything as one file; choose iCloud Drive in the list."),
+            .plain("“Restore from a backup” adds only what is missing; nothing is changed or removed."),
             .plain("Settings › Export all as CSV gives every expense as a file for Numbers or Excel."),
             .plain("The GPS position is never sent anywhere."),
         ]),

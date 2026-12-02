@@ -20,6 +20,8 @@ struct SettingsScreen: View {
                         .accessibilityIdentifier("settings-who")
                     NavigationLink { PlacesScreen() } label: { Text("Places") }
                         .accessibilityIdentifier("settings-places")
+                    NavigationLink { BackupScreen() } label: { Label("Backup", systemImage: "icloud.and.arrow.up") }
+                        .accessibilityIdentifier("settings-backup")
                     ShareLink(item: CSVExport(csv: csv), preview: SharePreview("AMS Manual Expenses.csv")) {
                         Label("Export all as CSV", systemImage: "square.and.arrow.up")
                     }

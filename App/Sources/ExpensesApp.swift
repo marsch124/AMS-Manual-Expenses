@@ -25,6 +25,7 @@ struct ExpensesApp: App {
             UserDefaults.standard.removeObject(forKey: CategoryList.defaultKey)
             UserDefaults.standard.removeObject(forKey: Looks.iconsKey)
             UserDefaults.standard.removeObject(forKey: Consumers.key)
+            UserDefaults.standard.removeObject(forKey: "lastBackup")
         }
         // 1.33: the "who was it for" names are filled once from the stored expenses, before any
         // screen shows (a screen's own query may not have loaded yet and would see no expenses).

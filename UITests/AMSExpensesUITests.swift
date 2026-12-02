@@ -719,6 +719,21 @@ final class AMSExpensesUITests: XCTestCase {
         waitForExpectations(timeout: 10)
     }
 
+    /// 1.38: Settings › Backup — a new install has no backup ("Never") and offers both buttons;
+    /// and the "This month" card is not there when last month has nothing to compare with.
+    func testTheBackupScreenStartsWithNever() {
+        let app = launch()
+        XCTAssertFalse(app.otherElements["month-card"].exists, "the month card shows with nothing to compare")
+        app.buttons["home-settings"].tap()
+        let row = app.buttons["settings-backup"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        row.tap()
+        XCTAssertTrue(app.staticTexts["backup-last"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.staticTexts["backup-last"].label, "Never")
+        XCTAssertTrue(app.buttons["backup-now"].exists)
+        XCTAssertTrue(app.buttons["backup-restore"].exists)
+    }
+
     /// 1.33: Settings › Who it was for — the three names can be renamed (Cancel leaves them,
     /// Save keeps the new one), and the check sheet's button shows it.
     func testTheWhoNamesCanBeRenamedInSettings() {

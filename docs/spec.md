@@ -919,3 +919,34 @@ For making screenshots without taps and without real data. Not a feature the own
 ## 1.37 — App icon
 
 White hand-drawn wallet with a round coin at the lower left on flat orange-brown (#D2693A); dark look: copper on dark brown; tinted look: white on black. Opaque, 1024 px, line 1.3 on the library's 24-point wallet. Nothing else changed.
+
+## 1.38 — Category colours, Backup, This month
+
+### Category colours (Statistics, maps)
+- Statistics, "Last 30 days" chart: each day's bar is stacked in the category colours (the same colours as the round category icons in the
+  lists), one segment per category of that day. Before (1.37) it was one light teal bar per day. Core: `Statistics.dailyByCategory`.
+  A small grey note under the chart (`stats-chart-note`) says that the colours are the categories. "Today" stays marked above today's bar.
+- Maps: on Today and Month each pin has the colour of its expense's category (before: all teal). The footer line (`todaymap-category-note`):
+  "Pin colours show the category, as in the lists." This week and Last week are unchanged: pins coloured by weekday.
+
+### Backup (Settings › Your expenses › Backup, id `settings-backup`)
+- "Back up now" (`backup-now`) writes every expense with its photo as one file and opens the Files save list; the owner chooses where
+  (iCloud Drive). It is a Files save, not automatic. `backup-message` shows the result.
+- "Last backup" (`backup-last`): Never / Today / Yesterday / "N days ago". Orange when there is none or the age is 14 days or more
+  (`Backup`: age >= 14 days = overdue).
+- "Restore from a backup" (`backup-restore`) adds only the expenses that are not on the phone; nothing present is changed or removed.
+- Core `Backup`: JSON, format 1, dates in milliseconds. Key of an expense = createdAt ms | title | amount | currency. Restore adds only
+  expenses whose key is missing. Photos travel inside the file.
+
+### This month card (main screen)
+- Under the three small day cards: card "This month" (`month-card`) with the total so far (`month-card-total`) and the change
+  (`month-card-change`): arrow up, orange, "N % more", or arrow down, green, "N % less", than the same days of last month, with last
+  month's amount.
+- Core `Statistics.monthCompare`: this month from the 1st to now against last month from the 1st to the same day number, clipped to the
+  length of last month; the percent is rounded. Hidden when last month had nothing on those days.
+
+### Texts
+- What's new 1.38; How it works: a line about This month (week part) and two about Backup (Your data); "Signs in this app": orange/green
+  arrow, orange "Last backup", pin colour, chart bar colour. No new pictures. Version 1.38.
+- Identifiers: month-card, month-card-total, month-card-change, backup-now, backup-restore, backup-last, backup-message,
+  settings-backup, stats-chart-note, todaymap-category-note.

@@ -229,6 +229,7 @@ struct ExpenseMapScreen: View {
 /// 1.25 (his ask): it opens on Today; a row at the top switches to This week, Last week or
 /// this Month — the map, the numbers and the list follow.
 struct TodayMapScreen: View {
+    @AppStorage(Looks.iconsKey) private var iconsText = ""
     enum Span: String, CaseIterable, Identifiable {
         case today = "Today", thisWeek = "This week", lastWeek = "Last week", month = "Month"
         var id: String { rawValue }
@@ -347,6 +348,10 @@ struct TodayMapScreen: View {
                                               : "Routes: \(RouteShape.lengthText(routeLength)) in all")
                             .accessibilityIdentifier("todaymap-route-length")
                     }
+                    if !byDay && !onMap.isEmpty {
+                        Text("Pin colours show the category, as in the lists.")
+                            .accessibilityIdentifier("todaymap-category-note")
+                    }
                     if byDay && !weekOnMap.isEmpty {
                         Text(chosen.map { "Only \(dayName($0, in: weekRows)) · tap it again for the whole week." } ?? "Tap a day to show only that day.")
                             .accessibilityIdentifier("todaymap-day-hint")
@@ -381,11 +386,13 @@ struct TodayMapScreen: View {
     }
 
     /// 1.26 (his ask): This week and Last week colour each pin, and its row's number, by its
-    /// weekday (`DayColours`: Monday blue … Sunday brown). Today and Month stay teal.
+    /// weekday (`DayColours`: Monday blue … Sunday brown). 1.38: Today and Month colour them by
+    /// the expense's category, like the icons in the lists (they were teal).
     private var byDay: Bool { span == .thisWeek || span == .lastWeek }
 
     private func pinColour(_ e: Expense) -> Color {
-        byDay ? Looks.color(DayColours.name(for: e.date, calendar: .current)) : Color.accentColor
+        byDay ? Looks.color(DayColours.name(for: e.date, calendar: .current))
+              : Looks.color(CategoryLooks.look(for: e.category, custom: CategoryLooks.decode(iconsText)).color)
     }
 
     /// "Fri" — the short name of a weekday (0 = Monday) that has rows.
