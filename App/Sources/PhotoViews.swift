@@ -37,6 +37,10 @@ struct PhotoSection: View {
     @Binding var thumb: Data?
     /// 1.35: the identifier start — "entry-photo" on the check sheet, "place-photo" on a place.
     var id = "entry-photo"
+    /// 1.41: on the check sheet a photo can be read as a receipt; `note` says what came of it.
+    var onRead: (() -> Void)? = nil
+    var reading = false
+    var note: String? = nil
     @State private var libraryItem: PhotosPickerItem?
     @State private var showLibrary = false
     @State private var showCamera = false
@@ -61,6 +65,20 @@ struct PhotoSection: View {
                 .accessibilityIdentifier(id)
                 .sheet(isPresented: $showBig) {
                     PhotoViewer(image: image)
+                }
+                if let onRead {
+                    Button { onRead() } label: {
+                        Label(reading ? "Reading…" : "Read the receipt", systemImage: "text.viewfinder")
+                            .fontWeight(.semibold)
+                    }
+                    .disabled(reading)
+                    .accessibilityIdentifier("entry-receipt-read")
+                    if let note {
+                        Text(note)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("entry-receipt-note")
+                    }
                 }
                 Button("Remove photo", role: .destructive) {
                     self.photo = nil

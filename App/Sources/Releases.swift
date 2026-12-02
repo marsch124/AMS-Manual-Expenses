@@ -9,6 +9,22 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.41", date: "2 December 2026", lines: [
+            "Tags, new: before (1.40) an expense had a category, a person and a place, but no word of your own. Now the check sheet has a row under the category with a small purple tag symbol and a field “Tags, like birthday or garden”. Write words with commas or spaces; capitals and # are cleaned away, and the words are kept in lower case.",
+            "Under the field, the words you used most show as small purple buttons, for example “#birthday”. Tap one to add it. There are up to 8, and never one that is already typed.",
+            "Search finds tags too. Statistics has a new part “By tag”: each tag with the number of expenses and the kronor in all (the 10 dearest tags). Tap a tag to see its expenses. An expense with two tags counts in both.",
+            "Tags are kept in the backup file and in iCloud. An older backup file still restores; its expenses just have no tags.",
+            "Read the receipt, new: before (1.40) you typed the amount from the receipt yourself. Now, when an expense has a photo, the check sheet shows a button “Read the receipt”. The iPhone reads the text of the photo itself; nothing leaves the phone.",
+            "It puts the total in Amount, the date in the date, the currency (SEK, EUR or USD, when it sees one) and the shop name in Description, but only when the description is empty or “Expense”.",
+            "A line under the photo says what it found, for example “Read from the receipt: SEK 1,234.50 · Coop Konsum · 28 Nov. Please check the amount.” If it finds no total it says “Could not read a total. Try a brighter, straighter photo.” It is a guess: always check the amount.",
+            "Excel sheet for the month, new: before (1.40) the monthly report could be shared only as a PDF. Now Statistics › Monthly report has a second green button, “Share Excel sheet”, next to “Share PDF”. Both buttons have the same size; “Share PDF” now has a document symbol.",
+            "The file is called “AMS Manual Expenses 2026-11.xlsx” and has two sheets. “Summary”: the month, the total in kronor and the number of expenses (both are formulas), the categories with kronor and share, and a bar chart “By category” in orange-brown. “Expenses”: every expense with date, description, category, for, paid, place, tags, amount, currency, time and kronor; the top row stays fixed and has a filter. It opens in Excel, Numbers and Google Sheets.",
+            "Your year, new: Statistics › Your year is a page for one year (a picker when there are several years). It shows the total in big numbers; how many expenses on how many days, and the kronor on such a day; a bar for each of the 12 months (the dearest month in full colour).",
+            "Highlights, each with its own coloured round symbol: the dearest day, the weekday with most expenses, the place you went to most (at least 2 visits) and the dearest single expense.",
+            "“Where it went”: one coloured bar and the top 6 categories with percent and kronor, in the category colours as everywhere. “Your tags”: the top 5. The headings are in the orange-brown of the app icon.",
+            "Signs in this app, new: a purple tag symbol or #word is a tag you wrote; the green “Share Excel sheet” button is the month as a spreadsheet; each coloured round symbol on Your year is one highlight, not a status.",
+            "Guide: How it works (Check it, Statistics) tells about tags, reading the receipt, the Excel sheet and Your year.",
+        ]),
         Release(version: "1.40", date: "2 December 2026", lines: [
             "The monthly report in colour, as you asked: before (1.39) the report was plain text lines, in the preview and in the PDF. Now it has colours. A colour in the report is always a category, the same colour as its round icon in the lists.",
             "On the screen (Statistics › Monthly report): under the total of the month there is one rounded bar split in the colours of the categories. Each category row has its coloured icon, its name, the number of expenses and the kronor, a thin coloured bar and its share in percent, for example “42 %”. A very small share shows “<1 %”.",
@@ -312,6 +328,8 @@ enum Guide {
             .plain("The time is now, or say one: “at 7 pm”, “3 hours ago”, “yesterday”."),
             .plain("The currency is the one you say, or that of the country you are in."),
             .plain("A photo: tap “Take photo” or “Choose photo”; “Remove photo” takes it away."),
+            .plain("With a photo, “Read the receipt” fills amount, date, currency and shop; check the amount."),
+            .plain("Tags: write words like birthday or garden under the category, or tap a purple #word you used before."),
         ]),
         GuidePart(title: "Place visited", lines: [
             .plain("The last line of the check sheet is the place; tap it, choose one or add a new one."),
@@ -344,11 +362,11 @@ enum Guide {
         GuidePart(title: "Statistics", picture: "stats", marks: [
             GuideMark(1, 340, 177), GuideMark(2, 150, 330), GuideMark(3, 388, 606), GuideMark(4, 125, 700),
         ], lines: [
-            .n(1, "Search expenses and the Monthly report: a coloured bar and rows per category, and a PDF to share."),
+            .n(1, "Search expenses, Your year and the Monthly report: a coloured bar and rows per category, and a PDF or Excel sheet to share."),
             .n(2, "Totals for this week, this month and last month, with the average per day."),
             .n(3, "Choose Week, Month, Last month or All for the ring."),
             .n(4, "The ring shows your categories; tap one to see its expenses."),
-            .plain("Further down: the last 30 days, what you spend most on and earlier days."),
+            .plain("Further down: the last 30 days, By tag (tap a tag to see its expenses), what you spend most on and earlier days."),
         ]),
         GuidePart(title: "Categories and for whom", lines: [
             .plain("The category is the last line of the check sheet; “New category…” adds one."),
@@ -383,6 +401,9 @@ enum Guide {
             .plain("Green “On” next to “Backup in iCloud”: your expenses are kept in iCloud; orange “Off”: only on this iPhone."),
             .plain("Orange “Last backup”: 14 days or more ago, or never."),
             .plain("In the monthly report, a colour is always a category (the same as its icon); the small coloured label is who it was for."),
+            .plain("A purple tag symbol or #word: a tag you wrote."),
+            .plain("Green “Share Excel sheet”: the month as a spreadsheet."),
+            .plain("A coloured round symbol on Your year: one highlight, not a status."),
             .plain("A pin’s colour: the category on Today and Month; the weekday on the week maps."),
             .plain("The colours in a bar of the 30-day chart: the categories."),
             .plain("Small bars: one per day, Monday to Sunday; the bold teal letter is today."),

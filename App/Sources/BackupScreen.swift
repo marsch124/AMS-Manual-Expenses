@@ -20,7 +20,7 @@ extension BackupExpense {
         self.init(title: e.title, amount: e.amount, currency: e.currency, date: e.date, timeZoneID: e.timeZoneID,
                   place: e.place, heard: e.heard, createdAt: e.createdAt, category: e.category, consumer: e.consumer,
                   payment: e.payment, latitude: e.latitude, longitude: e.longitude, locationAccuracy: e.locationAccuracy,
-                  visitedPlace: e.visitedPlace, photo: e.photo, photoThumb: e.photoThumb)
+                  visitedPlace: e.visitedPlace, photo: e.photo, photoThumb: e.photoThumb, tags: e.tags)
     }
 
     func made() -> Expense {
@@ -31,6 +31,7 @@ extension BackupExpense {
         e.createdAt = createdAt
         e.photo = photo
         e.photoThumb = photoThumb
+        e.tags = tags ?? ""
         return e
     }
 }

@@ -12,13 +12,19 @@ public struct Spend: Equatable, Sendable {
     public var date: Date
     /// "" = no category.
     public var category: String
+    /// 1.41: the place visited ("" = none) and his own tags (see `Tags`).
+    public var place: String
+    public var tags: [String]
 
-    public init(title: String, amount: Double, currency: String, date: Date, category: String = "") {
+    public init(title: String, amount: Double, currency: String, date: Date, category: String = "",
+                place: String = "", tags: [String] = []) {
         self.title = title
         self.amount = amount
         self.currency = currency
         self.date = date
         self.category = category
+        self.place = place
+        self.tags = tags
     }
 }
 

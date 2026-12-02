@@ -598,6 +598,7 @@ struct ContentView: View {
                       heard: "", category: e.category, consumer: e.consumer,
                       payment: e.paidBy.rawValue, visitedPlace: e.visitedPlace,
                       fix: fix, area: location.placeName ?? "")
+        d.tagsText = Tags.shown(e.tags)
         d.loggedFix = fix
         d.settlePosition(visits: expenses.map(\.visit))
         draft = d
@@ -622,6 +623,7 @@ struct ContentView: View {
                             payment: d.payment, fix: d.fix, visitedPlace: d.visitedPlace)
             e.photo = d.photo
             e.photoThumb = d.photoThumb
+            e.tags = Tags.stored(Tags.parse(d.tagsText))
             context.insert(e)
         }
     }
@@ -701,6 +703,9 @@ struct EntryEditor: View {
     @State private var draft: Draft
     @State private var showWhen = false
     @State private var pickedDate = Date()
+    /// 1.41: reading a receipt photo.
+    @State private var readingReceipt = false
+    @State private var receiptNote: String?
     private let currencies: [String]
     private let visits: [Visit]
     private let onSave: (Draft) -> Void
@@ -709,6 +714,8 @@ struct EntryEditor: View {
     private let onSameAgain: (() -> Void)?
     /// 1.35: the places' small photos.
     @Query private var placePhotos: [PlacePhoto]
+    /// 1.41: every expense, for the tag suggestions (the words he used most).
+    @Query private var everyExpense: [Expense]
 
     init(draft: Draft, currencies: [String], visits: [Visit], onSave: @escaping (Draft) -> Void, onDelete: (() -> Void)?,
          onSameAgain: (() -> Void)? = nil) {
@@ -732,6 +739,74 @@ struct EntryEditor: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 5)
             .background(Capsule().fill(filled ? color.opacity(0.15) : Color.secondary.opacity(0.12)))
+    }
+
+    /// 1.41 (his pick): the photo is read on the iPhone; what it found is put on the sheet and said below the
+    /// photo, so he can check it. Nothing found = nothing changed.
+    private func readReceipt() {
+        guard let data = draft.photo, !readingReceipt else { return }
+        readingReceipt = true
+        receiptNote = nil
+        Task {
+            let lines = await ReceiptReader.lines(in: data)
+            let guess = ReceiptParser.parse(lines: lines, now: Date(), calendar: .current)
+            var said: [String] = []
+            if let total = guess.total {
+                draft.amountText = Draft.format(total)
+                said.append(total.formatted(.currency(code: guess.currency ?? draft.currency)))
+            }
+            if let code = guess.currency, options.contains(code) { draft.currency = code }
+            if let shop = guess.shop {
+                let t = draft.title.trimmingCharacters(in: .whitespaces)
+                if t.isEmpty || t == "Expense" { draft.title = shop }
+                said.append(shop)
+            }
+            if let date = guess.date {
+                draft.date = date
+                said.append(date.formatted(.dateTime.day().month(.abbreviated)))
+            }
+            receiptNote = said.isEmpty
+                ? "Could not read a total. Try a brighter, straighter photo."
+                : "Read from the receipt: \(said.joined(separator: " · ")). Please check the amount."
+            readingReceipt = false
+        }
+    }
+
+    private var tagSuggestions: [String] {
+        let typed = Tags.parse(draft.tagsText)
+        return Tags.popular(everyExpense.map(\.tags), limit: 8).filter { !typed.contains($0) }
+    }
+
+    private var tagsRow: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Image(systemName: "tag.fill").foregroundStyle(.purple)
+                TextField("Tags, like birthday or garden", text: $draft.tagsText)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .accessibilityIdentifier("entry-tags")
+            }
+            if !tagSuggestions.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        ForEach(tagSuggestions, id: \.self) { tag in
+                            Button {
+                                draft.tagsText = (Tags.parse(draft.tagsText) + [tag]).joined(separator: ", ")
+                            } label: {
+                                Text("#\(tag)")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(Color.purple)
+                                    .padding(.horizontal, 9)
+                                    .padding(.vertical, 3)
+                                    .background(Capsule().fill(Color.purple.opacity(0.15)))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("entry-tag-suggestion-\(tag)")
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private var mapAmount: String {
@@ -825,6 +900,8 @@ struct EntryEditor: View {
                         }
                     }
                     .accessibilityIdentifier("entry-category")
+                    // 1.41 (his pick): his own tags, with the words he used most as small buttons to tap.
+                    tagsRow
                     // 1.6 (his ask): who it was for, under the category. 1.31 (his ask): four buttons on
                     // one line, one tap chooses — no list to open any more.
                     ConsumerButtons(selection: $draft.consumer)
@@ -888,7 +965,8 @@ struct EntryEditor: View {
                     }
                 }
                 // 1.13 (his ask): one photo — the receipt or what was bought.
-                PhotoSection(photo: $draft.photo, thumb: $draft.photoThumb)
+                PhotoSection(photo: $draft.photo, thumb: $draft.photoThumb,
+                             onRead: { readReceipt() }, reading: readingReceipt, note: receiptNote)
                 if let onDelete {
                     Section {
                         if let onSameAgain {
@@ -910,6 +988,7 @@ struct EntryEditor: View {
             .environment(\.defaultMinListRowHeight, 30)
             .listSectionSpacing(.compact)
             // 1.35 (his ask): a chosen place's position wins; entered later keeps no phone position.
+            .onChange(of: draft.photo) { _, photo in if photo == nil { receiptNote = nil } }
             .onChange(of: draft.visitedPlace) { _, _ in draft.settlePosition(visits: visits) }
             .onChange(of: draft.date) { _, _ in draft.settlePosition(visits: visits) }
             .navigationTitle(draft.expense == nil ? "New expense" : "Edit expense")

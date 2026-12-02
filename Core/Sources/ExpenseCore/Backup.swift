@@ -19,16 +19,18 @@ public struct BackupExpense: Codable, Equatable, Sendable {
     public var visitedPlace: String
     public var photo: Data?
     public var photoThumb: Data?
+    /// 1.41: his tags ("birthday,garden"); nil in a backup made before 1.41.
+    public var tags: String?
 
     public init(title: String, amount: Double, currency: String, date: Date, timeZoneID: String, place: String,
                 heard: String, createdAt: Date, category: String, consumer: String, payment: String,
                 latitude: Double?, longitude: Double?, locationAccuracy: Double?, visitedPlace: String,
-                photo: Data?, photoThumb: Data?) {
+                photo: Data?, photoThumb: Data?, tags: String? = nil) {
         self.title = title; self.amount = amount; self.currency = currency; self.date = date
         self.timeZoneID = timeZoneID; self.place = place; self.heard = heard; self.createdAt = createdAt
         self.category = category; self.consumer = consumer; self.payment = payment
         self.latitude = latitude; self.longitude = longitude; self.locationAccuracy = locationAccuracy
-        self.visitedPlace = visitedPlace; self.photo = photo; self.photoThumb = photoThumb
+        self.visitedPlace = visitedPlace; self.photo = photo; self.photoThumb = photoThumb; self.tags = tags
     }
 
     /// Two copies of one expense have the same key: when it was logged (to the millisecond),

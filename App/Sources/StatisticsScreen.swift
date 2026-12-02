@@ -35,6 +35,9 @@ struct StatisticsScreen: View {
     private var daily: [DayKronor] {
         Statistics.daily(spends, days: 30, now: Date(), rates: rates.table, calendar: calendar)
     }
+    private var tagTotals: [TagTotal] {
+        Statistics.byTag(spends, rates: rates.table, calendar: calendar)
+    }
     private var dailyCategories: [DayCategoryKronor] {
         Statistics.dailyByCategory(spends, days: 30, now: Date(), rates: rates.table, calendar: calendar)
     }
@@ -67,6 +70,9 @@ struct StatisticsScreen: View {
                     .accessibilityIdentifier("stats-search")
                 NavigationLink { ReportScreen() } label: { Text("Monthly report") }
                     .accessibilityIdentifier("stats-report")
+                // 1.41 (his pick): the year in one page.
+                NavigationLink { YearScreen() } label: { Text("Your year") }
+                    .accessibilityIdentifier("stats-year")
             }
             Section("Totals") {
                 periodRow("This week", .thisWeek, id: "stats-week")
@@ -101,6 +107,26 @@ struct StatisticsScreen: View {
                         }
                     }
                     .accessibilityIdentifier("stats-category-\(index)")
+                }
+            }
+            // 1.41 (his pick): his own tags, with what each one cost in all.
+            if !tagTotals.isEmpty {
+                Section("By tag") {
+                    ForEach(Array(tagTotals.prefix(10).enumerated()), id: \.element.id) { index, t in
+                        NavigationLink {
+                            ExpenseListScreen(title: "#\(t.name)", showsDate: true) { e in Tags.parse(e.tags).contains(t.name) }
+                        } label: {
+                            HStack(spacing: 10) {
+                                Image(systemName: "tag.fill").foregroundStyle(.purple)
+                                Text("#\(t.name)")
+                                Spacer()
+                                Text("\(t.count)× · \(Money.kronor(t.kronor))")
+                                    .monospacedDigit()
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .accessibilityIdentifier("stats-tag-\(index)")
+                    }
                 }
             }
             Section("Last 30 days") {

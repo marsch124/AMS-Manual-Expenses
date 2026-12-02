@@ -9,6 +9,8 @@ struct ReportScreen: View {
     @EnvironmentObject private var rates: ExchangeRates
     @State private var choice: Choice = .thisMonth
     @State private var pdfURL: URL?
+    /// 1.41 (his pick): the same month as an Excel sheet.
+    @State private var xlsxURL: URL?
 
     enum Choice: String, CaseIterable, Identifiable {
         case thisMonth = "This month", lastMonth = "Last month"
@@ -85,12 +87,23 @@ struct ReportScreen: View {
             }
 
             if r.count > 0, let url = pdfURL {
-                ShareLink(item: url) {
-                    Text("Share PDF").frame(maxWidth: .infinity)
+                HStack(spacing: 10) {
+                    ShareLink(item: url) {
+                        Label("Share PDF", systemImage: "doc.richtext").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .accessibilityIdentifier("report-share")
+                    if let sheet = xlsxURL {
+                        ShareLink(item: sheet) {
+                            Label("Share Excel sheet", systemImage: "tablecells").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(.green)
+                        .controlSize(.large)
+                        .accessibilityIdentifier("report-share-excel")
+                    }
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .accessibilityIdentifier("report-share")
                 .padding()
             }
         }
@@ -106,7 +119,7 @@ struct ReportScreen: View {
 
     private func writeFile() {
         let r = report
-        guard r.count > 0 else { pdfURL = nil; return }
+        guard r.count > 0 else { pdfURL = nil; xlsxURL = nil; return }
         let c = calendar
         let comps = c.dateComponents([.year, .month], from: r.interval.start)
         let name = String(format: "AMS Manual Expenses %04d-%02d.pdf", comps.year ?? 0, comps.month ?? 0)
@@ -117,6 +130,28 @@ struct ReportScreen: View {
             pdfURL = url
         } catch {
             pdfURL = nil
+        }
+        // 1.41: the Excel sheet of the same month (every expense, and the month by category with a chart).
+        let sheetName = String(format: "AMS Manual Expenses %04d-%02d.xlsx", comps.year ?? 0, comps.month ?? 0)
+        let sheetURL = FileManager.default.temporaryDirectory.appendingPathComponent(sheetName)
+        let inMonth = expenses.filter { $0.date >= r.interval.start && $0.date < r.interval.end }.sorted { $0.date < $1.date }
+        var rows: [SheetRow] = []
+        for e in inMonth {
+            let kronor: Double? = rates.table.kronor(e.spend, calendar: c)
+            rows.append(SheetRow(date: e.date, title: e.title, category: e.category, consumer: e.consumer,
+                                 payment: e.paidBy.rawValue, place: e.visitedPlace, tags: Tags.shown(e.tags),
+                                 amount: e.amount, currency: e.currency, kronor: kronor))
+        }
+        var cats: [SheetCategory] = []
+        for cat in r.categories { cats.append(SheetCategory(name: cat.name.isEmpty ? "No category" : cat.name, kronor: cat.kronor)) }
+        let parts = MonthSheet.parts(monthTitle: Self.title(r.interval.start, calendar: c), rows: rows, categories: cats, calendar: c)
+        var entries: [(path: String, data: Data)] = []
+        for part in parts { entries.append((part.path, part.data)) }
+        do {
+            try ZipArchive.data(entries: entries).write(to: sheetURL, options: .atomic)
+            xlsxURL = sheetURL
+        } catch {
+            xlsxURL = nil
         }
     }
 

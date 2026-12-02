@@ -1008,3 +1008,43 @@ category's icon, from Looks via the user's icon choices).
 - What's new 1.40; How it works (Statistics) names the colours; "Signs in this app": in the report a colour is a category, the small
   coloured label is who it was for. No new pictures. Version 1.40.
 - Identifiers: report-stacked-bar, report-category-N.
+
+## 1.41 — Tags, receipt reading, Excel sheet, Your year
+
+Before (1.40): no tags, the amount from a receipt photo was typed by hand, the monthly report was a PDF only, no yearly page.
+
+### Tags
+- `Expense.tags`: stored text, for example "birthday,garden". Core `Tags`: `parse` (words split at commas and spaces, capitals and # removed, lower case),
+  `stored`, `shown` ("#birthday"), `popular` (most used, up to 8, not those already typed). `Statistics.byTag`: count and kronor per tag; an expense with
+  two tags counts in both.
+- `Spend.place` and `Spend.tags` added. Search also looks in tags.
+- Check sheet, under the category: purple tag symbol, field "Tags, like birthday or garden" (`entry-tags`), purple buttons "#word"
+  (`entry-tag-suggestion-<tag>`).
+- Statistics › "By tag": the 10 dearest tags, count and kronor; a tap lists the expenses (`stats-tag-N`).
+- `BackupExpense.tags` is optional; backup format stays 1; an older file restores with no tags.
+- iCloud: `CD_Expense` gets the field `CD_tags`. The schema must be deployed to Production before shipping.
+
+### Receipt reading
+- `ReceiptReader`: Vision `VNRecognizeTextRequest`, accurate, languages en/sv/de, lines joined per row. On the phone only.
+- `ReceiptParser.parse(lines:now:calendar:)`: total from a line with total words ("att betala", "total", "summa"), else the biggest amount with 2 decimals;
+  date patterns yyyy-mm-dd, dd.mm.yyyy, yy-mm-dd, never in the future; shop = first line that looks like a name; currency SEK/EUR/USD when seen.
+- Check sheet, with a photo: button "Read the receipt" (text.viewfinder, `entry-receipt-read`). Fills Amount, date, currency; the shop name goes in
+  Description only when it is empty or "Expense". Line under the photo (`entry-receipt-note`): "Read from the receipt: SEK 1,234.50 · Coop Konsum · 28 Nov.
+  Please check the amount." or "Could not read a total. Try a brighter, straighter photo."
+
+### Excel monthly sheet
+- Statistics › Monthly report: second green button "Share Excel sheet" (tablecells, `report-share-excel`) beside "Share PDF" (now with a document symbol, same size).
+- `MonthSheet.parts` builds the xlsx parts; `ZipArchive` writes a plain zip (files stored). File "AMS Manual Expenses 2026-11.xlsx".
+- Sheet "Summary": month title, total kronor and expense count as formulas, categories with kronor and share, bar chart "By category" in orange-brown.
+- Sheet "Expenses": date, description, category, for, paid, place, tags, amount, currency, time, kronor; header row fixed, filter on.
+
+### Your year
+- Statistics › Your year (`stats-year`); `YearReview.make/years`; `year-picker` when there are several years.
+- Total in big numbers (`year-total`); expenses on days and kronor per day (`year-summary`); a bar per month, dearest in full colour (`year-months`).
+- Highlights with coloured round symbols: dearest day, weekday with most expenses, place visited most (at least 2 visits), dearest single expense
+  (`year-dearest-day`, `year-weekday`, `year-place`, `year-biggest`).
+- "Where it went": `year-stacked-bar` and the top 6 categories with percent and kronor (`year-category-N`); "Your tags": top 5 (`year-tag-N`).
+  Headings in the icon's orange-brown.
+
+### Texts
+- What's new 1.41; How it works (Check it, Statistics); "Signs in this app": purple tag, green "Share Excel sheet", coloured round symbols on Your year. Version 1.41.

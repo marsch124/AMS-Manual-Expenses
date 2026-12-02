@@ -13,7 +13,7 @@ struct ExpenseSearchScreen: View {
     private var found: [Expense] {
         expenses.filter {
             ExpenseSearch.matches(query: query,
-                                  fields: [$0.title, $0.category, $0.visitedPlace, $0.place, $0.consumer, $0.heard])
+                                  fields: [$0.title, $0.category, $0.visitedPlace, $0.place, $0.consumer, $0.heard, $0.tags])
         }
     }
 
@@ -23,7 +23,7 @@ struct ExpenseSearchScreen: View {
         let results = found
         List {
             if isBlank {
-                Text("Type a word: what it was, a place, a category or who it was for.")
+                Text("Type a word: what it was, a place, a category, a tag or who it was for.")
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("search-hint")
             } else if results.isEmpty {

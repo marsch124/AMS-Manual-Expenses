@@ -702,6 +702,9 @@ final class AMSExpensesUITests: XCTestCase {
         // 1.40: the month as one coloured bar, and a coloured row for each category.
         XCTAssertTrue(app.descendants(matching: .any)["report-stacked-bar"].firstMatch.exists, "the report has no coloured bar")
         XCTAssertTrue(app.descendants(matching: .any)["report-category-0"].firstMatch.exists, "the report has no category row")
+        // 1.41: the same month as an Excel sheet.
+        XCTAssertTrue(app.descendants(matching: .any)["report-share-excel"].firstMatch.waitForExistence(timeout: 10),
+                      "the report has no Share Excel sheet button")
         app.buttons["BackButton"].firstMatch.tap()
         XCTAssertTrue(app.buttons["stats-search"].waitForExistence(timeout: 10))
         app.buttons["BackButton"].firstMatch.tap()   // Statistics is pushed from the main screen
@@ -720,6 +723,45 @@ final class AMSExpensesUITests: XCTestCase {
         if undo.exists { undo.tap() }
         expectation(for: NSPredicate(format: "label == '2 expenses'"), evaluatedWith: app.staticTexts["today-count"])
         waitForExpectations(timeout: 10)
+    }
+
+    /// 1.41: a tag typed on the check sheet is found by the search; a photo can be read as a receipt
+    /// (the test picture has no text: the note says so); "Your year" opens with its total.
+    func testTagsReceiptAndYear() {
+        let app = launch()
+        let field = app.textFields["home-type-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("Coffee 45 kronor")
+        app.buttons["home-type-go"].tap()
+        let tags = app.textFields["entry-tags"]
+        reveal(app, tags)
+        tags.tap()
+        tags.typeText("Birthday")
+        let choose = app.buttons["entry-photo-choose"]
+        reveal(app, choose)
+        choose.tap()
+        let read = app.buttons["entry-receipt-read"]
+        reveal(app, read)
+        read.tap()
+        XCTAssertTrue(app.staticTexts["entry-receipt-note"].waitForExistence(timeout: 30), "reading the receipt said nothing")
+        app.buttons["entry-save"].tap()
+        XCTAssertTrue(app.textFields["home-type-field"].waitForExistence(timeout: 10))
+
+        app.buttons["home-statistics"].tap()
+        XCTAssertTrue(app.buttons["stats-search"].waitForExistence(timeout: 10))
+        app.buttons["stats-search"].tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 10))
+        search.tap()
+        search.typeText("birthday")
+        XCTAssertTrue(app.buttons["search-row-0"].waitForExistence(timeout: 10), "the tag was not found by the search")
+        for name in ["Close", "Cancel"] where app.buttons[name].exists { app.buttons[name].tap(); break }
+        app.buttons["BackButton"].firstMatch.tap()
+
+        XCTAssertTrue(app.buttons["stats-year"].waitForExistence(timeout: 10), "no Your year in Statistics")
+        app.buttons["stats-year"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["year-total"].firstMatch.waitForExistence(timeout: 10), "Your year shows no total")
     }
 
     /// 1.38: Settings › Backup — a new install has no backup ("Never") and offers both buttons;

@@ -30,6 +30,8 @@ The full rules: `docs/spec.md`.
   gets its own `claude/…` branch: merge it into main before shipping.
 - The iCloud container `iCloud.com.schabbauer.AMSManualExpenses` was registered and attached to App ID
   `com.schabbauer.amsmanualexpenses` in the Apple developer portal on 2 Dec 2026 (the App ID has iCloud with CloudKit). Never remove it.
+- New Expense fields are synced through iCloud: a new field needs the iCloud schema re-published to Production
+  (CloudKit Console › Deploy Schema Changes) before it ships. 1.41 added `tags`.
 - Version in `project.yml` (`MARKETING_VERSION`); the build number is set by the TestFlight
   workflow (one above the highest App Store Connect has).
 
