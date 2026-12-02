@@ -47,3 +47,19 @@ final class Release138Tests: XCTestCase {
         XCTAssertEqual(Backup.age(of: day(11, 18), now: day(12, 2), calendar: calendar).days, 14)
     }
 }
+
+final class Release140Tests: XCTestCase {
+    // 1.40: the report's category shares add up to 1; a tiny share reads "<1 %".
+    func testTheReportSharesAddUpToOne() {
+        let cats = [CategoryTotal(name: "Groceries", count: 3, kronor: 750),
+                    CategoryTotal(name: "Café", count: 9, kronor: 249),
+                    CategoryTotal(name: "Other", count: 1, kronor: 1)]
+        let report = MonthReport(interval: DateInterval(start: Date(), duration: 1), count: 13, total: KronorTotal(),
+                                 categories: cats, days: [], items: [])
+        XCTAssertEqual(report.shares, [0.75, 0.249, 0.001])
+        XCTAssertEqual(report.shares.reduce(0, +), 1, accuracy: 0.0001)
+        XCTAssertEqual(MonthReport.percentText(0.75), "75 %")
+        XCTAssertEqual(MonthReport.percentText(0.001), "<1 %")
+        XCTAssertEqual(MonthReport.percentText(0), "0 %")
+    }
+}

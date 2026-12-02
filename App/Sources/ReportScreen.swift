@@ -53,16 +53,32 @@ struct ReportScreen: View {
                             .monospacedDigit()
                         Text(r.count == 1 ? "1 expense" : "\(r.count) expenses")
                             .foregroundStyle(.secondary)
+                        // 1.40 (his pick): the month as one bar in the category colours.
+                        StackedBar(colours: r.categories.map { categoryColour($0.name) }, shares: r.shares)
+                            .accessibilityIdentifier("report-stacked-bar")
                     }
                     Section("By category") {
-                        ForEach(r.categories) { c in
-                            HStack {
-                                Text(c.name.isEmpty ? "No category" : c.name)
-                                Spacer()
-                                Text("\(c.count)× · \(Money.kronor(c.kronor))")
-                                    .monospacedDigit()
-                                    .foregroundStyle(.secondary)
+                        ForEach(Array(r.categories.enumerated()), id: \.element.id) { index, c in
+                            HStack(spacing: 8) {
+                                CategoryIcon(name: c.name, size: 24)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    HStack {
+                                        Text(c.name.isEmpty ? "No category" : c.name)
+                                        Spacer()
+                                        Text("\(c.count)× · \(Money.kronor(c.kronor))")
+                                            .monospacedDigit()
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    HStack(spacing: 6) {
+                                        StackedBar(colours: [categoryColour(c.name)], shares: [r.shares[index]], track: true)
+                                        Text(MonthReport.percentText(r.shares[index]))
+                                            .font(.caption.monospacedDigit())
+                                            .foregroundStyle(.secondary)
+                                            .frame(width: 40, alignment: .trailing)
+                                    }
+                                }
                             }
+                            .accessibilityIdentifier("report-category-\(index)")
                         }
                     }
                 }
@@ -81,6 +97,11 @@ struct ReportScreen: View {
         .navigationTitle("Monthly report")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: fileKey) { writeFile() }
+    }
+
+    @AppStorage(Looks.iconsKey) private var iconsText = ""
+    private func categoryColour(_ name: String) -> Color {
+        Looks.color(CategoryLooks.look(for: name, custom: CategoryLooks.decode(iconsText)).color)
     }
 
     private func writeFile() {
@@ -109,7 +130,32 @@ struct ReportScreen: View {
     }
 }
 
-/// The A4 page drawing: plain black text on white, margins 40.
+/// 1.40: a rounded bar split in colours by share (or one colour on a light track for a single share).
+struct StackedBar: View {
+    let colours: [Color]
+    let shares: [Double]
+    var track = false
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                if track { Capsule().fill(Color.secondary.opacity(0.15)) }
+                HStack(spacing: 0) {
+                    ForEach(Array(shares.enumerated()), id: \.offset) { index, share in
+                        Rectangle()
+                            .fill(colours[index])
+                            .frame(width: geo.size.width * CGFloat(min(max(share, 0), 1)))
+                    }
+                }
+                .clipShape(Capsule())
+            }
+        }
+        .frame(height: track ? 6 : 12)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The A4 page drawing: white page, an orange-brown band on the first page, category colours (1.40), margins 40.
 enum ReportPDF {
     private static let pageSize = CGRect(x: 0, y: 0, width: 595, height: 842)
     private static let margin: CGFloat = 40
@@ -127,12 +173,19 @@ enum ReportPDF {
         timeFormat.locale = Locale(identifier: "en_US_POSIX"); timeFormat.dateFormat = "HH:mm"
 
         func attrs(_ size: CGFloat, bold: Bool = false, align: NSTextAlignment = .left,
-                   truncate: Bool = true) -> [NSAttributedString.Key: Any] {
+                   truncate: Bool = true, color: UIColor = .black) -> [NSAttributedString.Key: Any] {
             let p = NSMutableParagraphStyle()
             p.alignment = align
             p.lineBreakMode = truncate ? .byTruncatingTail : .byWordWrapping
             return [.font: bold ? UIFont.boldSystemFont(ofSize: size) : UIFont.systemFont(ofSize: size),
-                    .foregroundColor: UIColor.black, .paragraphStyle: p]
+                    .foregroundColor: color, .paragraphStyle: p]
+        }
+
+        // 1.40: the colours — the app icon's orange-brown, each category's own colour, each "for" label's colour.
+        let brand = UIColor(red: 0.824, green: 0.412, blue: 0.227, alpha: 1)
+        let custom = CategoryLooks.decode(UserDefaults.standard.string(forKey: Looks.iconsKey) ?? "")
+        func categoryColour(_ name: String) -> UIColor {
+            UIColor(Looks.color(CategoryLooks.look(for: name, custom: custom).color))
         }
 
         let width = pageSize.width - 2 * margin
@@ -159,18 +212,47 @@ enum ReportPDF {
                 y += size + 4 + gap
             }
 
+            func fill(_ color: UIColor, _ rect: CGRect, radius: CGFloat = 0) {
+                color.setFill()
+                UIBezierPath(roundedRect: rect, cornerRadius: radius).fill()
+            }
+
             newPage()
-            line("AMS Manual Expenses — " + ReportScreen.title(report.interval.start, calendar: calendar),
-                 size: 22, bold: true, gap: 4)
-            line("Total \(totalText(report.total)) · \(report.count == 1 ? "1 expense" : "\(report.count) expenses")",
-                 size: 13, gap: 14)
+            // The band on the first page: title and total in white.
+            fill(brand, CGRect(x: 0, y: 0, width: pageSize.width, height: 84))
+            ("AMS Manual Expenses — " + ReportScreen.title(report.interval.start, calendar: calendar) as NSString)
+                .draw(in: CGRect(x: margin, y: 22, width: width, height: 28),
+                      withAttributes: attrs(22, bold: true, color: .white))
+            ("Total \(totalText(report.total)) · \(report.count == 1 ? "1 expense" : "\(report.count) expenses")" as NSString)
+                .draw(in: CGRect(x: margin, y: 52, width: width, height: 18),
+                      withAttributes: attrs(13, color: .white))
+            y = 106
+
+            // The month as one bar in the category colours.
+            let shares = report.shares
+            fill(UIColor(white: 0.92, alpha: 1), CGRect(x: margin, y: y, width: width, height: 14), radius: 7)
+            ctx.cgContext.saveGState()
+            UIBezierPath(roundedRect: CGRect(x: margin, y: y, width: width, height: 14), cornerRadius: 7).addClip()
+            var x = margin
+            for (index, c) in report.categories.enumerated() {
+                let w = width * CGFloat(shares[index])
+                fill(categoryColour(c.name), CGRect(x: x, y: y, width: w, height: 14))
+                x += w
+            }
+            ctx.cgContext.restoreGState()
+            y += 30
 
             line("By category", size: 15, bold: true, gap: 4)
-            for c in report.categories {
+            for (index, c) in report.categories.enumerated() {
                 if y + 16 > bottom { newPage() }
-                text(c.name.isEmpty ? "No category" : c.name, margin, 300, attrs(11))
-                text("\(c.count)×", margin + 300, 50, attrs(11, align: .right))
-                text(Money.kronor(c.kronor), margin + 360, width - 360, attrs(11, align: .right))
+                let colour = categoryColour(c.name)
+                fill(colour, CGRect(x: margin, y: y + 3, width: 9, height: 9), radius: 4.5)
+                text(c.name.isEmpty ? "No category" : c.name, margin + 16, 150, attrs(11))
+                fill(UIColor(white: 0.92, alpha: 1), CGRect(x: margin + 176, y: y + 5, width: 150, height: 6), radius: 3)
+                fill(colour, CGRect(x: margin + 176, y: y + 5, width: max(0, 150 * CGFloat(shares[index])), height: 6), radius: 3)
+                text("\(c.count)×", margin + 332, 36, attrs(11, align: .right))
+                text(MonthReport.percentText(shares[index]), margin + 372, 40, attrs(11, align: .right, color: .darkGray))
+                text(Money.kronor(c.kronor), margin + 420, width - 420, attrs(11, bold: true, align: .right))
                 y += 16
             }
             y += 12
@@ -185,8 +267,16 @@ enum ReportPDF {
                 text(dayFormat.string(from: e.date), xs[0], ws[0], small)
                 text(timeFormat.string(from: e.date), xs[1], ws[1], small)
                 text(e.title, xs[2], ws[2], small)
-                text(e.category, xs[3], ws[3], small)
-                text(e.consumer, xs[4], ws[4], small)
+                if !e.category.isEmpty {
+                    fill(categoryColour(e.category), CGRect(x: xs[3], y: y + 3, width: 7, height: 7), radius: 3.5)
+                }
+                text(e.category, xs[3] + 10, ws[3] - 10, small)
+                if !e.consumer.isEmpty {
+                    let look = Looks.consumer(e.consumer)
+                    fill(UIColor(look.fill), CGRect(x: xs[4], y: y + 1, width: ws[4], height: 12), radius: 6)
+                    (e.consumer as NSString).draw(in: CGRect(x: xs[4], y: y + 2, width: ws[4], height: 12),
+                                                  withAttributes: attrs(8, bold: true, align: .center, color: UIColor(look.text)))
+                }
                 text(e.visitedPlace, xs[5], ws[5], small)
                 text(e.amount.formatted(.currency(code: e.currency)), xs[6], ws[6], attrs(10, align: .right))
                 y += 15

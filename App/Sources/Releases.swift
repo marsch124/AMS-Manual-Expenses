@@ -9,6 +9,15 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.40", date: "2 December 2026", lines: [
+            "The monthly report in colour, as you asked: before (1.39) the report was plain text lines, in the preview and in the PDF. Now it has colours. A colour in the report is always a category, the same colour as its round icon in the lists.",
+            "On the screen (Statistics › Monthly report): under the total of the month there is one rounded bar split in the colours of the categories. Each category row has its coloured icon, its name, the number of expenses and the kronor, a thin coloured bar and its share in percent, for example “42 %”. A very small share shows “<1 %”.",
+            "In the PDF (Share PDF): before it was black text on white. Now the first page has an orange-brown band, the colour of the app icon, with the title and the total in white. Under it the month is one coloured bar. In “By category” each row has a coloured dot, the name, a thin coloured bar, the number of expenses, the percent and the kronor (the kronor in bold).",
+            "In “Every expense” each row has a small dot in its category colour, and the name of who it was for is a small coloured label in that person’s colour (blue, yellow, green or grey, as in the lists). The pages after the first are plain white.",
+            "Nothing else changes: the totals, the numbers, the file name and the columns are as before.",
+            "Signs in this app, new: in the report, a colour is always a category (the same colour as its icon); the small coloured label is who it was for.",
+            "Guide: How it works (Statistics) now tells about the colours in the monthly report.",
+        ]),
         Release(version: "1.39", date: "2 December 2026", lines: [
             "Backup in iCloud, new: before (1.38) your expenses lived on this iPhone only, and saving them was a button you tapped yourself. Now your expenses, their photos, the place photos and your settings are kept in your own private iCloud, and they show on your other iPhones and iPads that are signed in to the same iCloud. There is nothing to do. This is a backup: if the iPhone is lost, your expenses are not.",
             "Your settings travel too: the category list and the default category, the category icons, the names under “Who it was for”, the weekly budget and the order of the places (nearest first or not).",
@@ -335,7 +344,7 @@ enum Guide {
         GuidePart(title: "Statistics", picture: "stats", marks: [
             GuideMark(1, 340, 177), GuideMark(2, 150, 330), GuideMark(3, 388, 606), GuideMark(4, 125, 700),
         ], lines: [
-            .n(1, "Search expenses and the Monthly report (a PDF to share)."),
+            .n(1, "Search expenses and the Monthly report: a coloured bar and rows per category, and a PDF to share."),
             .n(2, "Totals for this week, this month and last month, with the average per day."),
             .n(3, "Choose Week, Month, Last month or All for the ring."),
             .n(4, "The ring shows your categories; tap one to see its expenses."),
@@ -373,6 +382,7 @@ enum Guide {
             .plain("Orange arrow up on “This month”: you spend more than last month; green arrow down: less."),
             .plain("Green “On” next to “Backup in iCloud”: your expenses are kept in iCloud; orange “Off”: only on this iPhone."),
             .plain("Orange “Last backup”: 14 days or more ago, or never."),
+            .plain("In the monthly report, a colour is always a category (the same as its icon); the small coloured label is who it was for."),
             .plain("A pin’s colour: the category on Today and Month; the weekday on the week maps."),
             .plain("The colours in a bar of the 30-day chart: the categories."),
             .plain("Small bars: one per day, Monday to Sunday; the bold teal letter is today."),

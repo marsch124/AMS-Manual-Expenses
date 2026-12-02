@@ -982,3 +982,29 @@ photos and the settings are kept in the owner's private iCloud and show on his o
 - What's new 1.39; How it works: "Your data" rewritten (iCloud, Off, per-device items, extra copy as a file); "Signs in this app": green
   "On" / orange "Off" next to "Backup in iCloud". No new pictures. Version 1.39.
 - Identifier: backup-icloud.
+
+## 1.40 — The monthly report in colour
+
+Before (1.39): the report (preview and PDF) was plain text lines. Now: colour, always meaning the category (the colour of the
+category's icon, from Looks via the user's icon choices).
+
+### Core
+- `MonthReport.shares`: each category's share of the kronor total (0...1). They add up to 1. All zeros when there is no kronor value.
+- `MonthReport.percentText`: "75 %", "<1 %" when tiny, "0 %" when zero.
+
+### Screen (Statistics › Monthly report)
+- Under the month's total: `StackedBar` (App/Sources/ReportScreen.swift), one rounded bar split in the category colours (`report-stacked-bar`).
+- Each category row (`report-category-N`): coloured icon, name, count and kronor, a thin coloured bar, share in percent.
+
+### PDF (Share PDF)
+- First page: band in the brand colour #D2693A (the app icon's colour), 84 pt high, with the title and the total in white; under it the
+  month as one coloured bar.
+- "By category": coloured dot, name, thin coloured bar, count, percent, kronor in bold.
+- "Every expense": a small dot in the category colour; the "for" name as a small label in that person's colour (blue, yellow, green,
+  grey, as in the lists). Later pages are plain white.
+- Unchanged: totals, numbers, file name, the columns.
+
+### Texts
+- What's new 1.40; How it works (Statistics) names the colours; "Signs in this app": in the report a colour is a category, the small
+  coloured label is who it was for. No new pictures. Version 1.40.
+- Identifiers: report-stacked-bar, report-category-N.

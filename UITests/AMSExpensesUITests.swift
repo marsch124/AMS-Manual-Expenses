@@ -699,6 +699,9 @@ final class AMSExpensesUITests: XCTestCase {
         app.buttons["stats-report"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["report-share"].firstMatch.waitForExistence(timeout: 10),
                       "the report has no Share PDF button")
+        // 1.40: the month as one coloured bar, and a coloured row for each category.
+        XCTAssertTrue(app.descendants(matching: .any)["report-stacked-bar"].firstMatch.exists, "the report has no coloured bar")
+        XCTAssertTrue(app.descendants(matching: .any)["report-category-0"].firstMatch.exists, "the report has no category row")
         app.buttons["BackButton"].firstMatch.tap()
         XCTAssertTrue(app.buttons["stats-search"].waitForExistence(timeout: 10))
         app.buttons["BackButton"].firstMatch.tap()   // Statistics is pushed from the main screen
