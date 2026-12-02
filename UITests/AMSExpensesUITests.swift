@@ -182,10 +182,14 @@ final class AMSExpensesUITests: XCTestCase {
         XCTAssertTrue(app.buttons["home-statistics"].waitForExistence(timeout: 10))
         app.buttons["home-statistics"].tap()
         let row = app.buttons["stats-category-0"]
+        // 1.41: "Your year" added a line above, so on a small screen By category starts below the fold.
+        _ = row.waitForExistence(timeout: 10)
+        for _ in 0..<4 where !row.exists { app.swipeUp() }
         XCTAssertTrue(row.waitForExistence(timeout: 10), "By category is empty")
         XCTAssertTrue(row.label.contains(chosen), "the first category reads '\(row.label)', not \(chosen)")
         XCTAssertTrue(row.label.contains("45"), "the category's total reads '\(row.label)'")
         // 1.9: and the span is drawn as a ring above the list.
+        for _ in 0..<4 where !app.descendants(matching: .any)["stats-category-ring"].firstMatch.exists { app.swipeDown() }
         XCTAssertTrue(app.descendants(matching: .any)["stats-category-ring"].firstMatch.exists, "no ring chart")
     }
 
