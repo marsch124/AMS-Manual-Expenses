@@ -1,4 +1,5 @@
 import ExpenseCore
+import PhotosUI
 import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
@@ -25,6 +26,12 @@ struct ContentView: View {
     /// 1.9: counts saves, for the little vibration and the "Saved" check mark.
     @State private var saves = 0
     @State private var showSaved = false
+    /// 1.42 (his ask): "Scan receipt" on the main screen — camera (or the photo library where there is no
+    /// camera), the receipt is read, the check sheet opens filled in.
+    @State private var showScanCamera = false
+    @State private var showScanLibrary = false
+    @State private var scanItem: PhotosPickerItem?
+    @State private var scanning = false
     /// 1.25: which small card is open below (one at a time); all closed when the app starts.
     @State private var openTile: DayTile.Kind? = DayTile.Kind(pictureScreen: ExpensesApp.picture.screen)
     /// 1.34: picture mode (`-show map` / `-show statistics`) opens those screens at the start.
@@ -462,6 +469,28 @@ struct ContentView: View {
                         .disabled(typed.trimmingCharacters(in: .whitespaces).isEmpty)
                         .accessibilityIdentifier("home-type-go")
                 }
+                // 1.42 (his ask): scan a receipt — the photo is read and the check sheet opens filled in.
+                HStack(spacing: 8) {
+                    if scanning {
+                        ProgressView().controlSize(.small)
+                        Text("Reading the receipt…")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("home-scan-reading")
+                    }
+                    Spacer(minLength: 0)
+                    Button { startScan() } label: {
+                        Label("Scan receipt", systemImage: "doc.text.viewfinder")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 12)
+                            .frame(height: 30)
+                            .background(Capsule().fill(Color.accentColor))
+                    }
+                    .buttonStyle(.borderless)
+                    .disabled(scanning)
+                    .accessibilityIdentifier("home-scan-receipt")
+                }
                 // 1.4 (his ask): no hint any more — the line is there only while listening or for an error.
                 if !statusText.isEmpty {
                     Text(statusText)
@@ -474,6 +503,59 @@ struct ContentView: View {
         }
         .frame(maxWidth: .infinity)
         .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+        .fullScreenCover(isPresented: $showScanCamera) {
+            CameraPicker { image in
+                // As with "Take photo" on the sheet: the picture also goes to Apple Photos.
+                UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil)
+                scanReceipt(image)
+            }
+            .ignoresSafeArea()
+        }
+        .photosPicker(isPresented: $showScanLibrary, selection: $scanItem, matching: .images)
+        .onChange(of: scanItem) { _, item in
+            guard let item else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
+                    scanReceipt(image)
+                }
+                scanItem = nil
+            }
+        }
+    }
+
+    /// 1.42: the camera where there is one (and a made-up picture in UI tests), else the photo library.
+    private func startScan() {
+        if ExpensesApp.uiTesting { scanReceipt(Photos.testImage) }
+        else if UIImagePickerController.isSourceTypeAvailable(.camera) { showScanCamera = true }
+        else { showScanLibrary = true }
+    }
+
+    private func scanReceipt(_ image: UIImage) {
+        let made = Photos.both(image)
+        guard let data = made.photo else { return }
+        scanning = true
+        Task {
+            let lines = await ReceiptReader.lines(in: data)
+            let guess = ReceiptParser.parse(lines: lines, now: Date(), calendar: .current)
+            let title: String = guess.shop ?? ""
+            let date: Date = guess.date ?? Date()
+            let currency: String = guess.currency ?? defaultCurrency
+            let fix = location.fix
+            let later = Places.isLater(date: date, loggedAt: Date())
+            let near = later ? nil : Places.nearest(at: fix, history: expenses.map(\.visit))
+            var d = Draft(title: title, amountText: guess.total.map(Draft.format) ?? "",
+                          currency: currency, date: date, heard: "",
+                          category: Categories.initial(for: title, history: expenses.map(\.spend), default: defaultCategory),
+                          visitedPlace: near?.place ?? "", fix: fix, area: location.placeName ?? "",
+                          autoPlace: near?.place ?? "", autoPlaceMetres: near?.metres)
+            d.photo = made.photo
+            d.photoThumb = made.thumb
+            d.receiptNote = ReceiptReader.note(for: guess, currency: currency)
+            d.loggedFix = fix
+            d.settlePosition(visits: expenses.map(\.visit))
+            draft = d
+            scanning = false
+        }
     }
 
     private var statusText: String {
@@ -721,6 +803,7 @@ struct EntryEditor: View {
          onSameAgain: (() -> Void)? = nil) {
         self.onSameAgain = onSameAgain
         _draft = State(initialValue: draft)
+        _receiptNote = State(initialValue: draft.receiptNote)
         self.currencies = currencies
         self.visits = visits
         self.onSave = onSave
@@ -750,24 +833,14 @@ struct EntryEditor: View {
         Task {
             let lines = await ReceiptReader.lines(in: data)
             let guess = ReceiptParser.parse(lines: lines, now: Date(), calendar: .current)
-            var said: [String] = []
-            if let total = guess.total {
-                draft.amountText = Draft.format(total)
-                said.append(total.formatted(.currency(code: guess.currency ?? draft.currency)))
-            }
+            if let total = guess.total { draft.amountText = Draft.format(total) }
             if let code = guess.currency, options.contains(code) { draft.currency = code }
             if let shop = guess.shop {
                 let t = draft.title.trimmingCharacters(in: .whitespaces)
                 if t.isEmpty || t == "Expense" { draft.title = shop }
-                said.append(shop)
             }
-            if let date = guess.date {
-                draft.date = date
-                said.append(date.formatted(.dateTime.day().month(.abbreviated)))
-            }
-            receiptNote = said.isEmpty
-                ? "Could not read a total. Try a brighter, straighter photo."
-                : "Read from the receipt: \(said.joined(separator: " · ")). Please check the amount."
+            if let date = guess.date { draft.date = date }
+            receiptNote = ReceiptReader.note(for: guess, currency: draft.currency)
             readingReceipt = false
         }
     }

@@ -1048,3 +1048,21 @@ Before (1.40): no tags, the amount from a receipt photo was typed by hand, the m
 
 ### Texts
 - What's new 1.41; How it works (Check it, Statistics); "Signs in this app": purple tag, green "Share Excel sheet", coloured round symbols on Your year. Version 1.41.
+
+## 1.42 — Scan receipt on the main screen
+
+Before (1.41): a receipt could be read only after starting an expense with a few words and adding a photo on the check sheet ("Read the receipt" there).
+
+### Main screen
+- `ContentView.dictation` row: button "Scan receipt" (`doc.text.viewfinder`, filled accent colour, white text, `home-scan-receipt`), right, under the typing field, beside the
+  microphone block. While reading: "Reading the receipt…" with a small spinner, left of the button (`home-scan-reading`).
+- `startScan()`: in UI tests it uses a made-up picture; otherwise the camera when there is one, else a `PhotosPicker` (iPad, Simulator). A camera photo also goes to Apple Photos, as "Take photo".
+- `scanReceipt(_:)` reads the photo on the phone (Vision, as in 1.41) and builds a `Draft`: title = shop or empty, amount, currency (SEK/EUR/USD if seen, else the usual one),
+  date, `photo`, `photoThumb`, `receiptNote`. Category and place as for any new expense. The usual check sheet opens; nothing is saved until Save.
+- `Draft.receiptNote` (new): the sentence shown under the photo when the sheet opens (`entry-receipt-note`).
+- `ReceiptReader.note(for:currency:)`: the one shared sentence ("Read from the receipt: SEK 1,234.50 · Coop Konsum · 28 Nov. Please check the amount." or
+  "Could not read a total. Try a brighter, straighter photo."). The check sheet's "Read the receipt" button uses it too and works as before.
+
+### Texts
+- What's new 1.42; How it works (Say it, Check it); "Signs in this app": the filled "Scan receipt" button starts an expense from a receipt photo. Version 1.42.
+- Identifiers: home-scan-receipt, home-scan-reading, entry-receipt-note.

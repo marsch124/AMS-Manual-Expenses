@@ -768,6 +768,22 @@ final class AMSExpensesUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["year-total"].firstMatch.waitForExistence(timeout: 10), "Your year shows no total")
     }
 
+    /// 1.42: "Scan receipt" on the main screen opens the check sheet with the photo and what was read
+    /// (the test picture has no text: the note says so); Cancel leaves nothing behind.
+    func testScanReceiptOpensTheCheckSheet() {
+        let app = launch()
+        let scan = app.buttons["home-scan-receipt"]
+        XCTAssertTrue(scan.waitForExistence(timeout: 10), "no Scan receipt on the main screen")
+        scan.tap()
+        XCTAssertTrue(app.buttons["entry-save"].waitForExistence(timeout: 30), "the check sheet did not open")
+        let note = app.staticTexts["entry-receipt-note"]
+        reveal(app, note)
+        XCTAssertTrue(note.label.contains("Could not read"), "the note reads '\(note.label)'")
+        XCTAssertTrue(app.descendants(matching: .any)["entry-photo"].firstMatch.exists, "the receipt photo is not on the sheet")
+        app.buttons["entry-cancel"].tap()
+        XCTAssertTrue(app.buttons["home-scan-receipt"].waitForExistence(timeout: 10))
+    }
+
     /// 1.38: Settings › Backup — a new install has no backup ("Never") and offers both buttons;
     /// and the "This month" card is not there when last month has nothing to compare with.
     func testTheBackupScreenStartsWithNever() {

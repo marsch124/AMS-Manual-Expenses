@@ -157,6 +157,8 @@ struct Draft: Identifiable {
     var settled = false
     /// 1.41: the tags as typed ("birthday, garden").
     var tagsText: String = ""
+    /// 1.42: what the receipt scan read, said under the photo when the sheet opens.
+    var receiptNote: String? = nil
 
     /// 1.35 (his ask): a place with a position gives its own; entered later without one = none.
     mutating func settlePosition(visits: [Visit]) {

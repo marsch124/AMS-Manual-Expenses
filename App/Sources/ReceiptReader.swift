@@ -27,3 +27,16 @@ enum ReceiptReader {
         }.value
     }
 }
+
+extension ReceiptReader {
+    /// 1.42: what was read, in a line under the photo; or that nothing could be read.
+    static func note(for guess: ReceiptGuess, currency: String) -> String {
+        var said: [String] = []
+        if let total = guess.total { said.append(total.formatted(.currency(code: guess.currency ?? currency))) }
+        if let shop = guess.shop { said.append(shop) }
+        if let date = guess.date { said.append(date.formatted(.dateTime.day().month(.abbreviated))) }
+        return said.isEmpty
+            ? "Could not read a total. Try a brighter, straighter photo."
+            : "Read from the receipt: \(said.joined(separator: " · ")). Please check the amount."
+    }
+}

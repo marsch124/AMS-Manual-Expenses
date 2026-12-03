@@ -9,6 +9,17 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.42", date: "3 December 2026", lines: [
+            "Scan receipt, new: before (1.41) a receipt could be read only after you started an expense with a few words and added a photo on the check sheet. Now the main screen has a button “Scan receipt” (a document symbol with a frame, full accent colour, white text). It is on the right, under the typing field, beside the microphone.",
+            "One tap opens the camera. On an iPhone without a camera (for example an iPad or the Simulator) it opens your photo library instead. The camera photo also goes to Apple Photos, as with “Take photo”.",
+            "The photo is read on the iPhone itself; nothing leaves it. While it is read, the line “Reading the receipt…” with a small spinner shows to the left of the button.",
+            "Then the check sheet opens already filled in: the amount, the date, the currency (SEK, EUR or USD when the receipt names one, else the usual one) and the shop name as Description. The receipt photo is attached. The category and the place are chosen as for any new expense.",
+            "A line under the photo says what was read, for example “Read from the receipt: SEK 1,234.50 · Coop Konsum · 28 Nov. Please check the amount.” or “Could not read a total. Try a brighter, straighter photo.” It is a guess: always check the amount.",
+            "The sheet is the usual one: you check it, change what is wrong and tap Save, or Cancel. Nothing is saved until you tap Save.",
+            "The button “Read the receipt” on the check sheet works as before. It now says its result with the same sentence.",
+            "Signs in this app, new: the full-colour “Scan receipt” button starts a new expense from a receipt photo (the microphone starts one by voice).",
+            "Guide: How it works (Say it, Check it) tells about “Scan receipt”.",
+        ]),
         Release(version: "1.41", date: "2 December 2026", lines: [
             "Tags, new: before (1.40) an expense had a category, a person and a place, but no word of your own. Now the check sheet has a row under the category with a small purple tag symbol and a field “Tags, like birthday or garden”. Write words with commas or spaces; capitals and # are cleaned away, and the words are kept in lower case.",
             "Under the field, the words you used most show as small purple buttons, for example “#birthday”. Tap one to add it. There are up to 8, and never one that is already typed.",
@@ -329,6 +340,7 @@ enum Guide {
             .plain("The currency is the one you say, or that of the country you are in."),
             .plain("A photo: tap “Take photo” or “Choose photo”; “Remove photo” takes it away."),
             .plain("With a photo, “Read the receipt” fills amount, date, currency and shop; check the amount."),
+            .plain("“Scan receipt” on the main screen does the same from the camera; nothing is saved until you tap Save."),
             .plain("Tags: write words like birthday or garden under the category, or tap a purple #word you used before."),
         ]),
         GuidePart(title: "Place visited", lines: [
@@ -402,6 +414,7 @@ enum Guide {
             .plain("Orange “Last backup”: 14 days or more ago, or never."),
             .plain("In the monthly report, a colour is always a category (the same as its icon); the small coloured label is who it was for."),
             .plain("A purple tag symbol or #word: a tag you wrote."),
+            .plain("Full-colour “Scan receipt” button: starts a new expense from a receipt photo (the microphone starts one by voice)."),
             .plain("Green “Share Excel sheet”: the month as a spreadsheet."),
             .plain("A coloured round symbol on Your year: one highlight, not a status."),
             .plain("A pin’s colour: the category on Today and Month; the weekday on the week maps."),
