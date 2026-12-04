@@ -480,13 +480,15 @@ struct ContentView: View {
                     }
                     Spacer(minLength: 0)
                     Button { startScan() } label: {
-                        Label("Scan receipt", systemImage: "doc.text.viewfinder")
+                        // 1.45 (his ask): the icon alone.
+                        Image(systemName: "doc.text.viewfinder")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.white)
-                            .padding(.horizontal, 12)
+                            .padding(.horizontal, 14)
                             .frame(height: 30)
                             .background(Capsule().fill(Color.accentColor))
                     }
+                    .accessibilityLabel("Scan receipt")
                     .buttonStyle(.borderless)
                     .disabled(scanning)
                     .accessibilityIdentifier("home-scan-receipt")
@@ -551,6 +553,7 @@ struct ContentView: View {
             d.photo = made.photo
             d.photoThumb = made.thumb
             d.receiptNote = ReceiptReader.note(for: guess, currency: currency)
+            d.itemsText = ReceiptItems.encode(ReceiptItems.parse(lines: lines))
             d.loggedFix = fix
             d.settlePosition(visits: expenses.map(\.visit))
             draft = d
@@ -706,6 +709,7 @@ struct ContentView: View {
             e.photo = d.photo
             e.photoThumb = d.photoThumb
             e.tags = Tags.stored(Tags.parse(d.tagsText))
+            e.itemsText = d.itemsText
             context.insert(e)
         }
     }
@@ -841,6 +845,8 @@ struct EntryEditor: View {
             }
             if let date = guess.date { draft.date = date }
             receiptNote = ReceiptReader.note(for: guess, currency: draft.currency)
+            let found = ReceiptItems.parse(lines: lines)
+            if !found.isEmpty { draft.itemsText = ReceiptItems.encode(found) }
             readingReceipt = false
         }
     }
@@ -1040,6 +1046,7 @@ struct EntryEditor: View {
                 // 1.13 (his ask): one photo — the receipt or what was bought.
                 PhotoSection(photo: $draft.photo, thumb: $draft.photoThumb,
                              onRead: { readReceipt() }, reading: readingReceipt, note: receiptNote)
+                ReceiptItemsSection(itemsText: $draft.itemsText)
                 if let onDelete {
                     Section {
                         if let onSameAgain {

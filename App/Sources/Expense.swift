@@ -34,6 +34,8 @@ final class Expense {
     var photoThumb: Data?
     /// Since 1.41: his own words on the expense, lower case, separated by commas ("birthday,garden"; see `Tags`).
     var tags: String = ""
+    /// Since 1.45: the receipt's items, one per line: name, price, English (see `ReceiptItems`); "" = none.
+    var itemsText: String = ""
 
     init(title: String, amount: Double, currency: String, date: Date, place: String, heard: String,
          category: String = "", consumer: String = Consumers.initial, payment: String = Payment.initial.rawValue,
@@ -94,6 +96,7 @@ extension Expense {
         photo = d.photo
         photoThumb = d.photoThumb
         tags = Tags.stored(Tags.parse(d.tagsText))
+        itemsText = d.itemsText
     }
 }
 
@@ -102,13 +105,13 @@ struct DeletedExpense {
     let id = UUID()
     let title: String, amount: Double, currency: String, date: Date, timeZoneID: String
     let place: String, heard: String, createdAt: Date, category: String, consumer: String
-    let payment: String, tags: String
+    let payment: String, tags: String, itemsText: String
     let fix: Fix?, visitedPlace: String, photo: Data?, photoThumb: Data?
 
     init(_ e: Expense) {
         title = e.title; amount = e.amount; currency = e.currency; date = e.date; timeZoneID = e.timeZoneID
         place = e.place; heard = e.heard; createdAt = e.createdAt; category = e.category; consumer = e.consumer
-        payment = e.payment; tags = e.tags
+        payment = e.payment; tags = e.tags; itemsText = e.itemsText
         fix = e.fix; visitedPlace = e.visitedPlace; photo = e.photo; photoThumb = e.photoThumb
     }
 
@@ -120,6 +123,7 @@ struct DeletedExpense {
         e.photo = photo
         e.photoThumb = photoThumb
         e.tags = tags
+        e.itemsText = itemsText
         return e
     }
 }
@@ -159,6 +163,8 @@ struct Draft: Identifiable {
     var tagsText: String = ""
     /// 1.42: what the receipt scan read, said under the photo when the sheet opens.
     var receiptNote: String? = nil
+    /// 1.45: the receipt's items as stored (see `ReceiptItems`). UI tests can start with two (`-itemsSample`).
+    var itemsText: String = ProcessInfo.processInfo.arguments.contains("-itemsSample") ? "Mjölk\t14.9\t\nBröd\t38.0\t" : ""
 
     /// 1.35 (his ask): a place with a position gives its own; entered later without one = none.
     mutating func settlePosition(visits: [Visit]) {
@@ -188,7 +194,7 @@ extension Draft {
                   currency: e.currency, date: e.date, heard: e.heard, category: e.category, consumer: e.consumer,
                   payment: Payment(stored: e.payment).rawValue,
                   visitedPlace: e.visitedPlace, fix: e.fix, area: e.place, photo: e.photo, photoThumb: e.photoThumb,
-                  loggedAt: e.createdAt, loggedFix: e.fix, tagsText: Tags.shown(e.tags))
+                  loggedAt: e.createdAt, loggedFix: e.fix, tagsText: Tags.shown(e.tags), itemsText: e.itemsText)
     }
 }
 

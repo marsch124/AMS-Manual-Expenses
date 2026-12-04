@@ -9,6 +9,13 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.45", date: "4 December 2026", lines: [
+            "The scan button now shows only the symbol (a document in a frame), without the words “Scan receipt”. Before (1.42 to 1.44) it said “Scan receipt”. It is in the same place and works the same; VoiceOver still says “Scan receipt”.",
+            "New on the check sheet, under the photo: “Items on the receipt”. Every line of the receipt that has a name and a price is listed, the name on the left and the price on the right. It fills when you scan a receipt or tap “Read the receipt”. The lines are read from the photo and can be wrong, so look at them. Swipe a line to remove it.",
+            "New: “Translate to English” under the items. It puts the English words in grey under each name (nothing is added when the name is already English). The translation is made by Apple on the iPhone itself; nothing leaves the phone. The first time, iOS may ask to download the language; allow it and tap the button again if needed. Needs iOS 18; on an older iOS the button is not shown. If it fails, a grey line says so.",
+            "The items are saved with the expense, kept in iCloud with the rest, and are in the backup file too. Before (1.44) nothing of the receipt was kept except the photo.",
+            "Guide: How it works (Check it, Signs in this app) says the same.",
+        ]),
         Release(version: "1.44", date: "4 December 2026", lines: [
             "New in Statistics: a line “Not assigned” with a small grey dot and a number. It shows only while some expenses carry a name that is none of Martin, AMS or Anna (the grey tags). Before (1.43) there was no way to see how many there are. When there are none, the line is not there.",
             "Tap it: the page “Not assigned” lists the old names, for example “Others” or “Work”, each with how many expenses carry it. Under each name are three buttons: Martin (blue), AMS (yellow), Anna (green). Tap one and the app asks, for example, “Set 12 expenses to Anna? Their old name is replaced.” Only after “Set to Anna” are those expenses changed. “Cancel” changes nothing.",
@@ -353,7 +360,8 @@ enum Guide {
             .plain("The currency is the one you say, or that of the country you are in."),
             .plain("A photo: tap “Take photo” or “Choose photo”; “Remove photo” takes it away."),
             .plain("With a photo, “Read the receipt” fills amount, date, currency and shop; check the amount."),
-            .plain("“Scan receipt” on the main screen does the same from the camera; nothing is saved until you tap Save."),
+            .plain("The scan symbol on the main screen does the same from the camera; nothing is saved until you tap Save."),
+            .plain("The items of the receipt are listed under the photo; “Translate to English” adds the English words."),
             .plain("Tags: write words like birthday or garden under the category, or tap a purple #word you used before."),
         ]),
         GuidePart(title: "Place visited", lines: [
@@ -428,7 +436,7 @@ enum Guide {
             .plain("Orange “Last backup”: 14 days or more ago, or never."),
             .plain("In the monthly report, a colour is always a category (the same as its icon); the small coloured label is who it was for."),
             .plain("A purple tag symbol or #word: a tag you wrote."),
-            .plain("Full-colour “Scan receipt” button: starts a new expense from a receipt photo (the microphone starts one by voice)."),
+            .plain("Full-colour scan symbol (a document in a frame): starts a new expense from a receipt photo (the microphone starts one by voice)."),
             .plain("Green “Share Excel sheet”: the month as a spreadsheet."),
             .plain("A coloured round symbol on Your year: one highlight, not a status."),
             .plain("A pin’s colour: the category on Today and Month; the weekday on the week maps."),

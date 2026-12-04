@@ -782,6 +782,23 @@ final class AMSExpensesUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["year-total"].firstMatch.waitForExistence(timeout: 10), "Your year shows no total")
     }
 
+    /// 1.45: the items of a receipt are listed on the check sheet, with a button to translate them to English
+    /// (the test adds two items by launch argument; a real scan needs a real receipt).
+    func testReceiptItemsAreListedWithTranslate() {
+        let app = launch(extra: ["-itemsSample"])
+        let field = app.textFields["home-type-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("Shop 52 kronor")
+        app.buttons["home-type-go"].tap()
+        let first = app.staticTexts["entry-item-0"]
+        XCTAssertTrue(app.buttons["entry-save"].waitForExistence(timeout: 10))
+        reveal(app, first)
+        XCTAssertTrue(first.exists, "no items on the sheet")
+        XCTAssertTrue(app.staticTexts["entry-item-1"].exists)
+        XCTAssertTrue(app.buttons["entry-items-translate"].exists, "no Translate to English")
+    }
+
     /// 1.42: "Scan receipt" on the main screen opens the check sheet with the photo and what was read
     /// (the test picture has no text: the note says so); Cancel leaves nothing behind.
     func testScanReceiptOpensTheCheckSheet() {

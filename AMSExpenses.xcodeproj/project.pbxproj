@@ -35,6 +35,7 @@
 		D1407705A8A65A4F544B3CC5 /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6454ED5BFE96BB09982E9A24 /* CloudSync.swift */; };
 		E2289CF54220194218652B94 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9C50AA0A85B3F8CB50C1D2F3 /* Assets.xcassets */; };
 		EB5B2EDE46DE584D88E54B91 /* YearScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50CB5F98E2A85DFB94B61D4E /* YearScreen.swift */; };
+		F3FFC426A6214496E2A83339 /* ReceiptItemsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88BAC27384172902FA1AE7F9 /* ReceiptItemsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -62,6 +63,7 @@
 		6454ED5BFE96BB09982E9A24 /* CloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSync.swift; sourceTree = "<group>"; };
 		646D9740096957C6131A10B8 /* StatisticsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatisticsScreen.swift; sourceTree = "<group>"; };
 		64F416F4742FEAE975470089 /* Expense.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Expense.swift; sourceTree = "<group>"; };
+		88BAC27384172902FA1AE7F9 /* ReceiptItemsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptItemsView.swift; sourceTree = "<group>"; };
 		93F6DA573B04858B4FE9C71C /* Shortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shortcuts.swift; sourceTree = "<group>"; };
 		9C50AA0A85B3F8CB50C1D2F3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		ABD7F1D6224C75AEEC9C8336 /* PhotoViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoViews.swift; sourceTree = "<group>"; };
@@ -109,6 +111,7 @@
 				CAC921C1FBD336C3401ADA2B /* MonthCard.swift */,
 				ABD7F1D6224C75AEEC9C8336 /* PhotoViews.swift */,
 				0AEFC08F7B4D8C3460DAD7F6 /* PictureSample.swift */,
+				88BAC27384172902FA1AE7F9 /* ReceiptItemsView.swift */,
 				D8D8899FC9F3207A2C4965D4 /* ReceiptReader.swift */,
 				2E79444E6EEA878603CAD76B /* Releases.swift */,
 				3FC1D1340C238BE2968D4211 /* ReportScreen.swift */,
@@ -291,6 +294,7 @@
 				1EEE4847E1D4313AE2A861A4 /* MonthCard.swift in Sources */,
 				933E9802E376C796786E4283 /* PhotoViews.swift in Sources */,
 				31CEC4E841CF6973D6153A7F /* PictureSample.swift in Sources */,
+				F3FFC426A6214496E2A83339 /* ReceiptItemsView.swift in Sources */,
 				5847A54CC018B2DB657D0D9E /* ReceiptReader.swift in Sources */,
 				15980AADF53195E959C82B55 /* Releases.swift in Sources */,
 				827FBE20AFF21170FD7AED05 /* ReportScreen.swift in Sources */,
@@ -378,7 +382,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.44;
+				MARKETING_VERSION = 1.45;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -511,7 +515,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.44;
+				MARKETING_VERSION = 1.45;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

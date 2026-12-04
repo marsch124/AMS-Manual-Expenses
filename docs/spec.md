@@ -1080,3 +1080,12 @@ Before (1.41): a receipt could be read only after starting an expense with a few
 - Page `UnassignedScreen`: one section per old name (biggest first; "" shows "(no name)") with its count and three person buttons `unassigned-<group>-<0…2>`; section "All" = `unassigned-all-<0…2>`. A tap asks (confirmation dialog, `unassigned-confirm`; Cancel changes nothing); then only the expenses of that group (or all grey ones) get the new name. Expenses for the three names are never touched. Empty: `unassigned-empty`.
 - Tests: Core `UnassignedTests`; UI `testNotAssignedMovesTheGreyOnes` (launch argument `-greySample`, UI tests only, adds two expenses named "Work").
 - Texts: What's new 1.44; How it works Signs. Version 1.44.
+
+## 1.45 · Scan icon only, receipt items, translation (his ask, 4 Dec 2026)
+- `home-scan-receipt`: the symbol `doc.text.viewfinder` only, in the full-colour capsule; VoiceOver label "Scan receipt".
+- New field `Expense.itemsText` (synced through iCloud; default ""; the iCloud schema must be re-published to Production before shipping, like `tags` in 1.41). One item per line: name, price, English, separated by tabs (`ReceiptItems.encode/decode`). Also `BackupExpense.items` (nil before 1.45) and the Undo copy.
+- `ReceiptItems.parse(lines:)`: a line that ends in an amount with two decimals and starts with a name of at least two letters; lines with total, VAT, card, cash, change, date, shop-detail words are left out; a leading quantity ("2 x") is cut off. Every line is a guess.
+- Check sheet: section "Items on the receipt" under Photo (`ReceiptItemsSection`), rows `entry-item-N` (name) with the price right and `entry-item-english-N` under it; swipe removes a line; shown only when there are items. Filled by Scan receipt and by Read the receipt (when it finds items; else left as it was).
+- `entry-items-translate` ("Translate to English", iOS 18+): Apple's `TranslationSession` on the phone, source detected, target English; sets each line's English. Failure: `entry-items-message`.
+- Tests: Core `ReceiptItemsTests`; UI `testReceiptItemsAreListedWithTranslate` (launch argument `-itemsSample`, UI tests only).
+- Texts: What's new 1.45; How it works (Check it, Signs in this app). Version 1.45.
