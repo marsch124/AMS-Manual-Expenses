@@ -254,8 +254,6 @@ struct CategoriesScreen: View {
 /// Equal widths, so the four always fit on one line (a long name shrinks a little first).
 struct ConsumerButtons: View {
     @Binding var selection: String
-    /// Read so the buttons follow a rename in Settings.
-    @AppStorage(Consumers.key) private var namesText = ""
 
     var body: some View {
         HStack(spacing: 6) {

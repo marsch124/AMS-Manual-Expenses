@@ -4,6 +4,19 @@ import Foundation
 /// names plus "Others" — not names written in the code. This is the rule that fills the list
 /// once, from the people already found in the stored expenses, and the checks for renaming.
 public enum WhoNames {
+    /// 1.43 (his ask, 4 Dec 2026): the three names are fixed — no list on the device, no renaming.
+    /// Place 1 blue, place 2 yellow, place 3 green.
+    public static let fixed = ["Martin", "AMS", "Anna"]
+
+    /// Moves what an older version stored onto the fixed names: the old list's place 1/2/3
+    /// becomes Martin/AMS/Anna (the colour he saw stays). Anything else — "Others", a name
+    /// outside the old list — is left exactly as it is, never guessed.
+    public static func migration(oldNames: [String]) -> [String: String] {
+        var map: [String: String] = [:]
+        for (old, new) in zip(oldNames, fixed) where old != new { map[old] = new }
+        return map
+    }
+
     /// The last button; always there, never renamed.
     public static let others = "Others"
     /// What a new install starts with, and what fills a place the data has no name for.

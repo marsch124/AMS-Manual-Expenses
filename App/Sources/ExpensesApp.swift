@@ -24,7 +24,7 @@ struct ExpensesApp: App {
             UserDefaults.standard.removeObject(forKey: CategoryList.key)
             UserDefaults.standard.removeObject(forKey: CategoryList.defaultKey)
             UserDefaults.standard.removeObject(forKey: Looks.iconsKey)
-            UserDefaults.standard.removeObject(forKey: Consumers.key)
+            UserDefaults.standard.removeObject(forKey: Consumers.legacyKey)
             UserDefaults.standard.removeObject(forKey: "lastBackup")
         }
         // 1.33: the "who was it for" names are filled once from the stored expenses, before any
@@ -38,8 +38,8 @@ struct ExpensesApp: App {
             // Nothing is written to the settings or to a file.
             Consumers.pictureNames = PictureSample.names
             if let made { PictureSample.fill(ModelContext(made)) }
-        } else if let made, let all = try? ModelContext(made).fetch(FetchDescriptor<Expense>(sortBy: [SortDescriptor(\.date)])) {
-            Consumers.seedIfNeeded(from: all)
+        } else if let made {
+            Consumers.migrateIfNeeded(in: ModelContext(made))
         }
     }
 

@@ -9,6 +9,13 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.43", date: "4 December 2026", lines: [
+            "Who it was for is now fixed: three buttons, Martin (blue), AMS (yellow) and Anna (green). Before (1.33 to 1.42) the names were your own list of three plus “Others”, kept in the settings and renamable. Now nothing is kept in the settings and nothing can be renamed.",
+            "Why: an expense stored only the name as text, and the list of names lived apart from the expenses. When the list and the expenses did not agree, for example after a rename or after a start on another device, a name could appear that you never chose, such as “Work”, and the totals per person could be split or mixed.",
+            "First start after this update, once: expenses are moved onto the new names by the place in your old list. Old place 1 becomes Martin (blue), place 2 becomes AMS (yellow), place 3 becomes Anna (green), so every expense keeps the colour you saw. An expense with “Others” or with any other name is not touched: it keeps its name and a grey tag, so nothing is guessed and nothing is lost.",
+            "Gone: Settings › Your expenses › Who it was for (the rename screen) and the fourth button “Others”. A new expense starts with Martin, as before it started with the first name.",
+            "Guide: How it works (Categories and for whom, Signs in this app) says the same.",
+        ]),
         Release(version: "1.42", date: "3 December 2026", lines: [
             "Scan receipt, new: before (1.41) a receipt could be read only after you started an expense with a few words and added a photo on the check sheet. Now the main screen has a button “Scan receipt” (a document symbol with a frame, full accent colour, white text). It is on the right, under the typing field, beside the microphone.",
             "One tap opens the camera. On an iPhone without a camera (for example an iPad or the Simulator) it opens your photo library instead. The camera photo also goes to Apple Photos, as with “Take photo”.",
@@ -384,8 +391,8 @@ enum Guide {
             .plain("The category is the last line of the check sheet; “New category…” adds one."),
             .plain("The same description gets its last category by itself."),
             .plain("Settings › Categories: rename, delete, reorder, and choose icon and colour."),
-            .plain("Four buttons say who it was for: your three names and Others."),
-            .plain("Rename the three names in Settings › Who it was for."),
+            .plain("Three buttons say who it was for: Martin (blue), AMS (yellow), Anna (green)."),
+            .plain("The three names are fixed; they cannot be renamed."),
         ]),
         GuidePart(title: "Kronor", lines: [
             .plain("Every total is in kronor."),
@@ -399,7 +406,7 @@ enum Guide {
         ]),
         GuidePart(title: "Signs in this app", lines: [
             .plain("Amber, teal, indigo card: Yesterday, This week, Last week; full colour is the open one."),
-            .plain("Blue, yellow, green and grey tags: who it was for (first, second, third name, Others)."),
+            .plain("Blue, yellow and green tags: who it was for (Martin, AMS, Anna). A grey tag is an older expense with another name, kept as it was."),
             .plain("The four buttons on the check sheet: the full-colour one is chosen."),
             .plain("Brown “Cash” and indigo “Card” buttons: how it was paid; the full-colour one is chosen."),
             .plain("A small grey word “Card” under a description: that expense was paid by card."),

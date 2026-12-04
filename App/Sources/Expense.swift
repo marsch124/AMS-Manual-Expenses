@@ -192,28 +192,34 @@ extension Draft {
     }
 }
 
-/// Who an expense was for. 1.33: the three names are the owner's own list, kept in the app's
-/// settings on the device (`consumerNames`), not in the code; "Others" is always the fourth.
-/// The first name is the one a new expense starts with. The value stored with an expense stays
-/// the plain name.
+/// Who an expense was for. 1.43 (his ask): three fixed names — Martin (blue), AMS (yellow),
+/// Anna (green). Nothing is kept in the settings any more, so nothing can drift between
+/// devices. The value stored with an expense is the plain name.
 enum Consumers {
-    static let key = "consumerNames"
+    /// What 1.33–1.42 kept in the settings: only read once, to move old expenses onto the fixed names.
+    static let legacyKey = "consumerNames"
     /// 1.34: in picture mode the three invented names, held in memory only (never stored).
     static var pictureNames: [String]?
 
-    /// The three names (the defaults of a new install until the list has been filled).
-    static var names: [String] {
-        if let pictureNames { return pictureNames }
-        return WhoNames.decode(UserDefaults.standard.string(forKey: key) ?? "") ?? WhoNames.defaults
-    }
-    static var all: [String] { names + [WhoNames.others] }
+    static var names: [String] { pictureNames ?? WhoNames.fixed }
+    static var all: [String] { names }
     static var initial: String { names[0] }
 
-    /// First start after the update: fill the list once from the stored expenses (oldest first).
-    static func seedIfNeeded(from expenses: [Expense]) {
-        guard WhoNames.decode(UserDefaults.standard.string(forKey: key) ?? "") == nil else { return }
-        let seeded = WhoNames.seed(from: expenses.map(\.consumer))
-        UserDefaults.standard.set(WhoNames.encode(seeded), forKey: key)
+    /// Moves expenses stored under the old list's names onto the fixed names. Runs once.
+    @MainActor
+    static func migrateIfNeeded(in context: ModelContext) {
+        guard pictureNames == nil else { return }
+        let old = WhoNames.decode(UserDefaults.standard.string(forKey: legacyKey) ?? "")
+        guard let old else { return }
+        let map = WhoNames.migration(oldNames: old)
+        if !map.isEmpty {
+            guard let all = try? context.fetch(FetchDescriptor<Expense>()) else { return }
+            // One look-up per expense, so a swap stays right.
+            for e in all { if let to = map[e.consumer] { e.consumer = to } }
+            guard (try? context.save()) != nil else { return }
+        }
+        // Done once: the old list is forgotten, so a second run can never move a name twice.
+        UserDefaults.standard.removeObject(forKey: legacyKey)
     }
 }
 

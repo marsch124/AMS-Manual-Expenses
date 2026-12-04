@@ -270,8 +270,7 @@ final class AMSExpensesUITests: XCTestCase {
         XCTAssertEqual(saved.value as? String, "Chosen", "Card was not kept")
     }
 
-    /// 1.31 (his ask): who it was for is four buttons on one line of the check sheet — three
-    /// names (a new install: Me, Work, Partner) and Others. One tap chooses; no list opens; only one is chosen at a time.
+    /// 1.31 (his ask): who it was for is three buttons on one line of the check sheet (1.43: Martin, AMS, Anna). One tap chooses; no list opens; only one is chosen at a time.
     func testWhoItWasForIsOneTapOnOneLine() {
         let app = launch()
         let field = app.textFields["home-type-field"]
@@ -280,8 +279,8 @@ final class AMSExpensesUITests: XCTestCase {
         field.typeText("Stamps 30 kronor")
         app.buttons["home-type-go"].tap()
 
-        let buttons = (0..<4).map { app.buttons["consumer-choice-\($0)"] }
-        reveal(app, buttons[3])
+        let buttons = (0..<3).map { app.buttons["consumer-choice-\($0)"] }
+        reveal(app, buttons[2])
         let width: CGFloat = app.windows.firstMatch.frame.width
         let line: CGFloat = buttons[0].frame.midY
         let half: CGFloat = buttons[0].frame.height / 2
@@ -296,8 +295,8 @@ final class AMSExpensesUITests: XCTestCase {
         XCTAssertTrue(app.buttons["entry-save"].exists, "a tap on the third name left the check sheet")
         XCTAssertEqual(buttons[2].value as? String, "Chosen", "the third name is not chosen after one tap")
         XCTAssertNotEqual(buttons[0].value as? String, "Chosen", "the first name is still chosen too")
-        buttons[3].tap()
-        XCTAssertEqual(buttons[3].value as? String, "Chosen", "Others is not chosen after one tap")
+        buttons[1].tap()
+        XCTAssertEqual(buttons[1].value as? String, "Chosen", "the second name is not chosen after one tap")
         XCTAssertNotEqual(buttons[2].value as? String, "Chosen", "the third name is still chosen too")
     }
 
@@ -317,7 +316,7 @@ final class AMSExpensesUITests: XCTestCase {
 
         let row = app.buttons["expense-row-0"]
         XCTAssertTrue(row.waitForExistence(timeout: 10))
-        XCTAssertTrue(row.label.contains("for Partner"), "the row reads '\(row.label)'")
+        XCTAssertTrue(row.label.contains("for Anna"), "the row reads '\(row.label)'")
     }
 
     /// 1.7 (his ask): a new place typed on the check sheet is kept, and the next expense at the
@@ -799,31 +798,13 @@ final class AMSExpensesUITests: XCTestCase {
         XCTAssertTrue(app.buttons["backup-restore"].exists)
     }
 
-    /// 1.33: Settings › Who it was for — the three names can be renamed (Cancel leaves them,
-    /// Save keeps the new one), and the check sheet's button shows it.
-    func testTheWhoNamesCanBeRenamedInSettings() {
+    /// 1.43: the three names are fixed — Martin, AMS, Anna — and Settings has no list to change.
+    func testTheWhoNamesAreFixed() {
         let app = launch()
         app.buttons["home-settings"].tap()
-        let row = app.buttons["settings-who"]
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
-        row.tap()
-        let first = app.textFields["who-name-0"]
-        XCTAssertTrue(first.waitForExistence(timeout: 10))
-        XCTAssertEqual(first.value as? String, "Me", "a new install starts with Me")
-        XCTAssertFalse(app.buttons["who-save"].isEnabled, "Save is on before anything changed")
-        first.tap()
-        first.typeText("Sam")
-        XCTAssertTrue(app.buttons["who-save"].isEnabled, "Save is off after a change")
-        app.buttons["who-cancel"].tap()
-        row.tap()
-        XCTAssertEqual(app.textFields["who-name-0"].value as? String, "Me", "Cancel did not leave the name")
-        let again = app.textFields["who-name-0"]
-        again.tap()
-        again.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 2) + "Sam")
-        app.buttons["who-save"].tap()
-        XCTAssertTrue(app.buttons["settings-who"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["settings-places"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["settings-who"].exists, "the rename screen is gone")
         app.buttons["settings-done"].tap()
-
         let field = app.textFields["home-type-field"]
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         field.tap()
@@ -831,7 +812,10 @@ final class AMSExpensesUITests: XCTestCase {
         app.buttons["home-type-go"].tap()
         let button = app.buttons["consumer-choice-0"]
         reveal(app, button)
-        XCTAssertEqual(button.label, "Sam", "the button does not show the new name")
+        XCTAssertEqual(button.label, "Martin")
+        XCTAssertEqual(app.buttons["consumer-choice-1"].label, "AMS")
+        XCTAssertEqual(app.buttons["consumer-choice-2"].label, "Anna")
+        XCTAssertFalse(app.buttons["consumer-choice-3"].exists, "no fourth button")
     }
 
     /// 1.35 (his ask): a place gets a photo in Settings › Places; it shows beside the place's

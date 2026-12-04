@@ -30,7 +30,7 @@ enum CloudSync {
 @MainActor
 final class SettingsSync {
     static let shared = SettingsSync()
-    private let keys = [CategoryList.key, CategoryList.defaultKey, Looks.iconsKey, Consumers.key,
+    private let keys = [CategoryList.key, CategoryList.defaultKey, Looks.iconsKey,
                         "weeklyBudget", "placesNearestFirst"]
     private let cloudKey = "settings.v1", cloudStampKey = "settings.stamp", localStampKey = "settingsStamp"
     private var pending: Task<Void, Never>?

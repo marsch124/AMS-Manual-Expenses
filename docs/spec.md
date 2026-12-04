@@ -1066,3 +1066,11 @@ Before (1.41): a receipt could be read only after starting an expense with a few
 ### Texts
 - What's new 1.42; How it works (Say it, Check it); "Signs in this app": the filled "Scan receipt" button starts an expense from a receipt photo. Version 1.42.
 - Identifiers: home-scan-receipt, home-scan-reading, entry-receipt-note.
+
+## 1.43 · Who it was for: three fixed names (his ask, 4 Dec 2026)
+- Fixed: `WhoNames.fixed` = Martin (blue), AMS (yellow), Anna (green), by place (`Looks.consumer` unchanged). No list in the settings, no renaming, no "Others" button: `Consumers.all` = three names, `consumer-choice-0…2`, no `consumer-choice-3`. A new expense starts with Martin.
+- Removed: `WhoScreen`, `settings-who`, the `consumerNames` key from iCloud settings sync, `seed`/`renames`/`isValid` rules.
+- Cause of the drift: the expense stores the name as text; the list was a separate setting (synced separately). A rename, or a list that did not match the data, showed names never chosen.
+- One-time move (`Consumers.migrateIfNeeded`, `WhoNames.migration`): the old list's place 1/2/3 → Martin/AMS/Anna, one look-up per expense; then the old key is removed so it cannot run twice. A value outside the old list ("Others", anything else) is not touched and shows a grey tag.
+- Texts: What's new 1.43; How it works (Categories and for whom, Signs in this app). Version 1.43.
+- Tests: Core `WhoNamesTests` (fixed names, the move, a swap); UI `testTheWhoNamesAreFixed`.

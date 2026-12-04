@@ -16,8 +16,6 @@ struct SettingsScreen: View {
                 Section("Your expenses") {
                     NavigationLink { CategoriesScreen() } label: { Text("Categories") }
                         .accessibilityIdentifier("settings-categories")
-                    NavigationLink { WhoScreen() } label: { Text("Who it was for") }
-                        .accessibilityIdentifier("settings-who")
                     NavigationLink { PlacesScreen() } label: { Text("Places") }
                         .accessibilityIdentifier("settings-places")
                     NavigationLink { BackupScreen() } label: { Label("Backup", systemImage: "icloud.and.arrow.up") }
