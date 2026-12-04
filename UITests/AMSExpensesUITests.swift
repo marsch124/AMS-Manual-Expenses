@@ -8,8 +8,9 @@ final class AMSExpensesUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func launch() -> XCUIApplication {
+    private func launch(extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
+        app.launchArguments += extra
         // -uiTesting: an empty store in memory and no location question. The rest fix what
         // the screens depend on: English, an English number format, SEK as the currency.
         app.launchArguments += ["-uiTesting",
@@ -674,6 +675,20 @@ final class AMSExpensesUITests: XCTestCase {
         XCTAssertTrue(week.waitForExistence(timeout: 10), "Statistics shows no week total")
         expectation(for: NSPredicate(format: "label CONTAINS '170'"), evaluatedWith: week)
         waitForExpectations(timeout: 10)
+    }
+
+    /// 1.44: Statistics shows the grey ones; one tap moves a whole group to a person, after a question.
+    func testNotAssignedMovesTheGreyOnes() {
+        let app = launch(extra: ["-greySample"])
+        app.buttons["home-statistics"].tap()
+        let row = app.buttons["stats-unassigned"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "no Not assigned row")
+        row.tap()
+        let anna = app.buttons["unassigned-0-2"]
+        XCTAssertTrue(anna.waitForExistence(timeout: 10))
+        anna.tap()
+        app.buttons.matching(identifier: "unassigned-confirm").firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["unassigned-empty"].waitForExistence(timeout: 10), "the grey ones are still there")
     }
 
     /// 1.19: search finds an expense, the monthly report offers its PDF, and a delete can be undone.

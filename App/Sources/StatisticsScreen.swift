@@ -26,6 +26,9 @@ struct StatisticsScreen: View {
         }
     }
 
+    private var unassignedCount: Int {
+        WhoNames.unassigned(expenses.map(\.consumer)).reduce(0) { $0 + $1.count }
+    }
     private var spends: [Spend] { expenses.map(\.spend) }
     private var categories: [CategoryTotal] {
         Statistics.byCategory(Statistics.inside(spends, categorySpan.period, now: Date(), calendar: calendar),
@@ -73,6 +76,20 @@ struct StatisticsScreen: View {
                 // 1.41 (his pick): the year in one page.
                 NavigationLink { YearScreen() } label: { Text("Your year") }
                     .accessibilityIdentifier("stats-year")
+            }
+            // 1.44 (his pick): the grey ones, only while there are any.
+            if unassignedCount > 0 {
+                Section {
+                    NavigationLink { UnassignedScreen() } label: {
+                        HStack {
+                            Circle().fill(Looks.consumer("").fill).frame(width: 10, height: 10)
+                            Text("Not assigned")
+                            Spacer()
+                            Text("\(unassignedCount)").foregroundStyle(.secondary)
+                        }
+                    }
+                    .accessibilityIdentifier("stats-unassigned")
+                }
             }
             Section("Totals") {
                 periodRow("This week", .thisWeek, id: "stats-week")

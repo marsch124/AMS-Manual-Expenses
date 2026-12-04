@@ -9,6 +9,12 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.44", date: "4 December 2026", lines: [
+            "New in Statistics: a line “Not assigned” with a small grey dot and a number. It shows only while some expenses carry a name that is none of Martin, AMS or Anna (the grey tags). Before (1.43) there was no way to see how many there are. When there are none, the line is not there.",
+            "Tap it: the page “Not assigned” lists the old names, for example “Others” or “Work”, each with how many expenses carry it. Under each name are three buttons: Martin (blue), AMS (yellow), Anna (green). Tap one and the app asks, for example, “Set 12 expenses to Anna? Their old name is replaced.” Only after “Set to Anna” are those expenses changed. “Cancel” changes nothing.",
+            "At the top, “All” with the same three buttons moves every grey expense at once. Only grey expenses are ever touched; expenses for Martin, AMS or Anna stay as they are.",
+            "Guide: How it works (Statistics, Signs in this app) says the same.",
+        ]),
         Release(version: "1.43", date: "4 December 2026", lines: [
             "Who it was for is now fixed: three buttons, Martin (blue), AMS (yellow) and Anna (green). Before (1.33 to 1.42) the names were your own list of three plus “Others”, kept in the settings and renamable. Now nothing is kept in the settings and nothing can be renamed.",
             "Why: an expense stored only the name as text, and the list of names lived apart from the expenses. When the list and the expenses did not agree, for example after a rename or after a start on another device, a name could appear that you never chose, such as “Work”, and the totals per person could be split or mixed.",
@@ -393,6 +399,7 @@ enum Guide {
             .plain("Settings › Categories: rename, delete, reorder, and choose icon and colour."),
             .plain("Three buttons say who it was for: Martin (blue), AMS (yellow), Anna (green)."),
             .plain("The three names are fixed; they cannot be renamed."),
+            .plain("Grey tags (an older name) are listed in Statistics › Not assigned; choose a person for them there."),
         ]),
         GuidePart(title: "Kronor", lines: [
             .plain("Every total is in kronor."),
@@ -406,7 +413,7 @@ enum Guide {
         ]),
         GuidePart(title: "Signs in this app", lines: [
             .plain("Amber, teal, indigo card: Yesterday, This week, Last week; full colour is the open one."),
-            .plain("Blue, yellow and green tags: who it was for (Martin, AMS, Anna). A grey tag is an older expense with another name, kept as it was."),
+            .plain("Blue, yellow and green tags: who it was for (Martin, AMS, Anna). A grey tag is an older expense with another name, kept as it was; Statistics › Not assigned changes them."),
             .plain("The four buttons on the check sheet: the full-colour one is chosen."),
             .plain("Brown “Cash” and indigo “Card” buttons: how it was paid; the full-colour one is chosen."),
             .plain("A small grey word “Card” under a description: that expense was paid by card."),

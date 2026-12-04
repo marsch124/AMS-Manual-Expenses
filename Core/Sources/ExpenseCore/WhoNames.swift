@@ -69,4 +69,13 @@ public enum WhoNames {
         }
         return map
     }
+
+    /// 1.44: the values that are none of the three names (the grey ones), each with how many
+    /// expenses have it; the biggest group first, then by name. An empty value counts as "(no name)".
+    public static func unassigned(_ whos: [String], names: [String] = fixed) -> [(name: String, count: Int)] {
+        var counts: [String: Int] = [:]
+        for w in whos where !names.contains(w) { counts[w, default: 0] += 1 }
+        return counts.map { (name: $0.key, count: $0.value) }
+            .sorted { ($0.count, $1.name) > ($1.count, $0.name) }
+    }
 }

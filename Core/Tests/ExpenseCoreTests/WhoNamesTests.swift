@@ -15,3 +15,12 @@ final class WhoNamesTests: XCTestCase {
         XCTAssertEqual(WhoNames.migration(oldNames: ["Anna", "Martin", "AMS"]), ["Anna": "Martin", "Martin": "AMS", "AMS": "Anna"])
     }
 }
+
+final class UnassignedTests: XCTestCase {
+    func testTheGreyOnesAreCountedBiggestFirst() {
+        let r = WhoNames.unassigned(["Martin", "Others", "Work", "Others", "AMS", "", "Others", "Work"])
+        XCTAssertEqual(r.map(\.name), ["Others", "Work", ""])
+        XCTAssertEqual(r.map(\.count), [3, 2, 1])
+        XCTAssertTrue(WhoNames.unassigned(["Martin", "AMS", "Anna"]).isEmpty)
+    }
+}

@@ -41,6 +41,14 @@ struct ExpensesApp: App {
         } else if let made {
             Consumers.migrateIfNeeded(in: ModelContext(made))
         }
+        // UI tests only: two expenses carrying an old name, for the "Not assigned" screen.
+        if Self.uiTesting, ProcessInfo.processInfo.arguments.contains("-greySample"), let made {
+            let c = ModelContext(made)
+            for t in ["Old one", "Old two"] {
+                c.insert(Expense(title: t, amount: 10, currency: "SEK", date: Date(), place: "", heard: "", consumer: "Work"))
+            }
+            try? c.save()
+        }
     }
 
     var body: some Scene {

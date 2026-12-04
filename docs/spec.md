@@ -1074,3 +1074,9 @@ Before (1.41): a receipt could be read only after starting an expense with a few
 - One-time move (`Consumers.migrateIfNeeded`, `WhoNames.migration`): the old list's place 1/2/3 → Martin/AMS/Anna, one look-up per expense; then the old key is removed so it cannot run twice. A value outside the old list ("Others", anything else) is not touched and shows a grey tag.
 - Texts: What's new 1.43; How it works (Categories and for whom, Signs in this app). Version 1.43.
 - Tests: Core `WhoNamesTests` (fixed names, the move, a swap); UI `testTheWhoNamesAreFixed`.
+
+## 1.44 · Not assigned (his pick, 4 Dec 2026)
+- Statistics: row `stats-unassigned` ("Not assigned", grey dot, count) above Totals, only when at least one expense has a name outside Martin/AMS/Anna (`WhoNames.unassigned`).
+- Page `UnassignedScreen`: one section per old name (biggest first; "" shows "(no name)") with its count and three person buttons `unassigned-<group>-<0…2>`; section "All" = `unassigned-all-<0…2>`. A tap asks (confirmation dialog, `unassigned-confirm`; Cancel changes nothing); then only the expenses of that group (or all grey ones) get the new name. Expenses for the three names are never touched. Empty: `unassigned-empty`.
+- Tests: Core `UnassignedTests`; UI `testNotAssignedMovesTheGreyOnes` (launch argument `-greySample`, UI tests only, adds two expenses named "Work").
+- Texts: What's new 1.44; How it works Signs. Version 1.44.
