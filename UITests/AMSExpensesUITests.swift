@@ -937,4 +937,32 @@ final class AMSExpensesUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.staticTexts["todaymap-count"].waitForExistence(timeout: 10), "the map did not open")
     }
+    /// 1.48: Steward's list (stood in for by a launch argument) replaces the categories; the
+    /// expenses of the old "Café" move to "Fika" and nothing is lost.
+    func testStewardCategoriesReplaceTheList() {
+        let app = launch(extra: ["-stewardCategoriesSample", "Fika|Gifts|Home"])
+        let field = app.textFields["home-type-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("Coffee 45")
+        app.buttons["home-type-go"].tap()
+        XCTAssertTrue(app.buttons["entry-save"].waitForExistence(timeout: 10))
+        app.buttons["entry-save"].tap()
+        XCTAssertTrue(app.buttons["expense-row-0"].waitForExistence(timeout: 10))
+
+        app.buttons["home-settings"].tap()
+        app.buttons["settings-categories"].tap()
+        let use = app.buttons["steward-use"]
+        XCTAssertTrue(use.waitForExistence(timeout: 10), "no card with the Steward button")
+        use.tap()
+        XCTAssertTrue(app.buttons["steward-old-0"].waitForExistence(timeout: 10), "the old Café is not listed")
+        XCTAssertTrue(app.buttons["steward-old-0"].label.contains("Fika"), "Café has no suggested home Fika")
+        app.buttons["steward-apply"].tap()
+
+        let row = app.buttons["categories-row-0"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "the list did not come back")
+        XCTAssertTrue(row.label.contains("Fika"), "the first category is not Fika")
+        XCTAssertTrue(row.label.contains("1"), "the coffee did not move to Fika")
+        XCTAssertFalse(app.buttons["steward-use"].exists, "the card is still there")
+    }
 }

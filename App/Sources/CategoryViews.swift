@@ -35,11 +35,17 @@ struct CategoryChooser: View {
     @AppStorage(CategoryList.key) private var categoriesText = CategoryList.initial
     @State private var adding = false
     @State private var newName = ""
+    /// 1.48: Steward's list when it differs from this one (nil = no folder, no file or the same).
+    @State private var stewardChanged: [String]?
+    @State private var stewardInUse = false
 
     private var names: [String] { CategoryList.decode(categoriesText) }
 
     var body: some View {
         List {
+            if let stewardChanged {
+                Section { StewardChangedLine(steward: stewardChanged) }
+            }
             Section {
                 choice("None", value: "", id: "category-choice-none")
                 ForEach(Array(names.enumerated()), id: \.element) { index, name in
@@ -52,10 +58,17 @@ struct CategoryChooser: View {
                     adding = true
                 }
                 .accessibilityIdentifier("category-new")
+            } footer: {
+                if stewardInUse {
+                    Text("Not in Steward yet — it will ask you when the cash page is read.")
+                        .accessibilityIdentifier("category-new-note")
+                }
             }
         }
         .navigationTitle("Category")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { refreshSteward() }
+        .onChange(of: categoriesText) { _, _ in refreshSteward() }
         .alert("New category", isPresented: $adding) {
             TextField("Name", text: $newName)
                 .accessibilityIdentifier("category-new-name")
@@ -73,6 +86,13 @@ struct CategoryChooser: View {
             }
             .accessibilityIdentifier("category-new-add")
         }
+    }
+
+    private func refreshSteward() {
+        let list = StewardList.read()
+        stewardChanged = list.flatMap { StewardCategories.differs(current: names, steward: $0) ? $0 : nil }
+        // His list is Steward's list (taken over here) while the file holds it, so a new name is his own.
+        stewardInUse = list != nil && UserDefaults.standard.string(forKey: StewardList.appliedKey) != nil
     }
 
     private func choice(_ label: String, value: String, id: String, icon: Bool = false) -> some View {
@@ -114,11 +134,19 @@ struct CategoriesScreen: View {
     @AppStorage(Looks.iconsKey) private var iconsText = ""
     /// 1.9: the category whose icon is being picked.
     @State private var picking: String?
+    /// 1.48: Steward's list when it differs from this one (nil = no folder, no file or the same).
+    @State private var stewardChanged: [String]?
 
     private var names: [String] { CategoryList.decode(categoriesText) }
+    private var stewardApplied: Bool { UserDefaults.standard.string(forKey: StewardList.appliedKey) != nil }
 
     var body: some View {
         List {
+            if let list = stewardChanged {
+                Section {
+                    if stewardApplied { StewardChangedLine(steward: list) } else { StewardCategoriesCard(steward: list) }
+                }
+            }
             Section {
                 ForEach(Array(names.enumerated()), id: \.element) { index, name in
                     HStack(spacing: 12) {
@@ -174,6 +202,8 @@ struct CategoriesScreen: View {
         }
         .navigationTitle("Categories")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { refreshSteward() }
+        .onChange(of: categoriesText) { _, _ in refreshSteward() }
         .sheet(item: Binding(get: { picking.map(Picking.init) }, set: { picking = $0?.id })) { p in
             CategoryIconPicker(category: p.id)
         }
@@ -214,6 +244,10 @@ struct CategoriesScreen: View {
         } message: {
             Text("\(used(deleting ?? "")) expenses will have no category. The expenses themselves stay.")
         }
+    }
+
+    private func refreshSteward() {
+        stewardChanged = StewardList.changed(app: names)
     }
 
     private func used(_ name: String) -> Int {

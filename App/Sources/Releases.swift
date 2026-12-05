@@ -9,6 +9,15 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.48", date: "5 December 2026", lines: [
+            "New: your categories can now be exactly the categories of AMS Financial Steward, so you never fix them by hand. Before (1.47) the two apps each had their own list, for example Café here and Fika in Steward. Steward now leaves its list in the same folder as “Send to Steward” (a file named “Steward categories.json”); this app only reads it.",
+            "New in Settings › Categories: when that file is there and the list is different, a card “Steward’s categories” shows at the top with the indigo button “Use Steward’s categories”. If no folder is chosen or there is no file, nothing is shown, and there is no error.",
+            "The button opens a page with Cancel and Use. At the top is the new list, in Steward’s order. Below, “Your old categories” shows each old name that expenses still use, with how many, and a menu to choose its Steward category. The best match is chosen for you: the same name in other letters (for example “home” becomes “Home”), and Café or Coffee becomes Fika. “Keep as it is” leaves the expenses with their old name.",
+            "Tap Use: the list becomes exactly Steward’s, in Steward’s order; every expense of an old name moves to the category you chose; the default category follows its old name, or becomes the first Steward category when its old name is gone. Cancel changes nothing. No expense is deleted. A new expense still starts with the category its description had last time, which moves along too.",
+            "New: when Steward changes its list later, a quiet orange line “Steward’s list changed · Update” shows in Settings › Categories and at the top of the category chooser on the check sheet. It opens the same page. Nothing changes until you tap Use.",
+            "In the category chooser, “New category…” is still there. After you have taken over Steward’s list, a grey line under it says “Not in Steward yet — it will ask you when the cash page is read.”",
+            "Guide: How it works (Categories and for whom, Signs in this app) says the same.",
+        ]),
         Release(version: "1.47", date: "5 December 2026", lines: [
             "New: “Send to Steward” in Statistics › Monthly report (a paper-plane symbol, indigo button above the PDF and Excel buttons). It writes one file for the month shown, “AMS Manual Expenses 2026-11.json”, with that month’s cash entries (date, description, amount, currency, category, for whom, tags, and whether there is a photo). Nothing is sent by itself; Steward reads the file later. Sending again replaces the file.",
             "New: Settings › Your expenses › “Steward handover folder”. Choose the folder in iCloud Drive once; it shows the folder name, or “Not chosen”. If no folder is chosen, “Send to Steward” asks for one first.",
@@ -417,6 +426,9 @@ enum Guide {
             .plain("The category is the last line of the check sheet; “New category…” adds one."),
             .plain("The same description gets its last category by itself."),
             .plain("Settings › Categories: rename, delete, reorder, and choose icon and colour."),
+            .plain("Steward’s categories: when Steward has left its list in the chosen folder, Settings › Categories offers “Use Steward’s categories”."),
+            .plain("On that page you choose where each old category goes (Café goes to Fika); then tap Use. Nothing is deleted."),
+            .plain("Later changes in Steward show as an orange line you can tap to update."),
             .plain("Three buttons say who it was for: Martin (blue), AMS (yellow), Anna (green)."),
             .plain("The three names are fixed; they cannot be renamed."),
             .plain("Grey tags (an older name) are listed in Statistics › Not assigned, each expense on its own line; tap Martin, AMS or Anna there, then “Set to …” right below."),
@@ -448,6 +460,7 @@ enum Guide {
             .plain("Orange “Last backup”: 14 days or more ago, or never."),
             .plain("In the monthly report, a colour is always a category (the same as its icon); the small coloured label is who it was for."),
             .plain("A purple tag symbol or #word: a tag you wrote."),
+            .plain("Orange “Steward’s list changed · Update”: Steward has other categories than this app; tap it to see and update. Nothing changes by itself."),
             .plain("Full-colour scan symbol (a document in a frame): starts a new expense from a receipt photo (the microphone starts one by voice)."),
             .plain("Green “Share Excel sheet”: the month as a spreadsheet."),
             .plain("A coloured round symbol on Your year: one highlight, not a status."),

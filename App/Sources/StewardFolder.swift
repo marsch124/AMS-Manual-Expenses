@@ -32,6 +32,41 @@ enum StewardFolder {
     }
 }
 
+/// 1.48: Steward's category list, read from "Steward categories.json" in the same folder.
+/// No folder, no file or a file that is not right: nil, and nothing is shown anywhere.
+enum StewardList {
+    /// Applied once on this iPhone: the list was taken over from Steward (it only tells the first
+    /// offer, a big card, from a later change, a quiet line). Not synced.
+    static let appliedKey = "stewardCategoriesApplied"
+
+    static func read() -> [String]? {
+        // UI tests: `-stewardCategoriesSample "Fika|Gifts"` stands in for the file.
+        if ExpensesApp.uiTesting, let sample = UserDefaults.standard.string(forKey: "stewardCategoriesSample") {
+            let names = sample.split(separator: "|").map(String.init)
+            return names.isEmpty ? nil : names
+        }
+        guard let folder = StewardFolder.resolve() else { return nil }
+        let scoped = folder.startAccessingSecurityScopedResource()
+        defer { if scoped { folder.stopAccessingSecurityScopedResource() } }
+        let file = folder.appendingPathComponent(StewardCategories.fileName)
+        // A file still in iCloud only: ask for it; it is read the next time the page opens.
+        try? FileManager.default.startDownloadingUbiquitousItem(at: file)
+        var data: Data?
+        var error: NSError?
+        NSFileCoordinator().coordinate(readingItemAt: file, options: [], error: &error) { url in
+            data = try? Data(contentsOf: url)
+        }
+        guard let data else { return nil }
+        return StewardCategories.parse(data)
+    }
+
+    /// Steward's list when it is there and the app's own list is not the same.
+    static func changed(app: [String]) -> [String]? {
+        guard let list = read(), StewardCategories.differs(current: app, steward: list) else { return nil }
+        return list
+    }
+}
+
 extension Expense {
     /// The expense as the handover file needs it.
     func handover(sek: Double?) -> HandoverExpense {

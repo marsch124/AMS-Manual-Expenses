@@ -15,6 +15,7 @@
 		2056EA4A4BA6F186793D6001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 637DAA36BE933F7D7D71B59E /* PrivacyInfo.xcprivacy */; };
 		2D52AAF737A8CA3924B15F0F /* SearchScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB35B3E2CA44CA1FC16F7654 /* SearchScreen.swift */; };
 		31CEC4E841CF6973D6153A7F /* PictureSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AEFC08F7B4D8C3460DAD7F6 /* PictureSample.swift */; };
+		3F2684BF5871B936843F9C88 /* StewardCategoriesViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38CC68B091498AAA4F511EBD /* StewardCategoriesViews.swift */; };
 		41B39D1B60BEC6D263215B07 /* ExchangeRates.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB7536A7483E6E5CAF55B141 /* ExchangeRates.swift */; };
 		4C31C1FB763EA6CF51DE387D /* AMSExpensesUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C13A84A213D6C01326806485 /* AMSExpensesUITests.swift */; };
 		4CA91378EBA28BBDF608CD5A /* CategoryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BDB85892C431A91D610EA36 /* CategoryViews.swift */; };
@@ -54,6 +55,7 @@
 		0AEFC08F7B4D8C3460DAD7F6 /* PictureSample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PictureSample.swift; sourceTree = "<group>"; };
 		0BDB85892C431A91D610EA36 /* CategoryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryViews.swift; sourceTree = "<group>"; };
 		2E79444E6EEA878603CAD76B /* Releases.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Releases.swift; sourceTree = "<group>"; };
+		38CC68B091498AAA4F511EBD /* StewardCategoriesViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StewardCategoriesViews.swift; sourceTree = "<group>"; };
 		3FC1D1340C238BE2968D4211 /* ReportScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportScreen.swift; sourceTree = "<group>"; };
 		41FD41D19C403F3B9915E2A1 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		4A38CCECDB7AE1FB3E2387D7 /* UnassignedScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnassignedScreen.swift; sourceTree = "<group>"; };
@@ -122,6 +124,7 @@
 				93F6DA573B04858B4FE9C71C /* Shortcuts.swift */,
 				ED94732FE1D6F6023E7C0FE6 /* SpeechRecognizer.swift */,
 				646D9740096957C6131A10B8 /* StatisticsScreen.swift */,
+				38CC68B091498AAA4F511EBD /* StewardCategoriesViews.swift */,
 				4D10031E8257FB79BF365A47 /* StewardFolder.swift */,
 				4A38CCECDB7AE1FB3E2387D7 /* UnassignedScreen.swift */,
 				50CB5F98E2A85DFB94B61D4E /* YearScreen.swift */,
@@ -306,6 +309,7 @@
 				5BE639E6A29B7A2FC3630643 /* Shortcuts.swift in Sources */,
 				99EFC14DE1F9062295D3C410 /* SpeechRecognizer.swift in Sources */,
 				91709ADAE3CC0AAA438CF81A /* StatisticsScreen.swift in Sources */,
+				3F2684BF5871B936843F9C88 /* StewardCategoriesViews.swift in Sources */,
 				8B22C53E2322A90DB5E66B12 /* StewardFolder.swift in Sources */,
 				01E73AD6A89FD906BA3737D7 /* UnassignedScreen.swift in Sources */,
 				EB5B2EDE46DE584D88E54B91 /* YearScreen.swift in Sources */,
@@ -386,7 +390,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.47;
+				MARKETING_VERSION = 1.48;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -519,7 +523,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.47;
+				MARKETING_VERSION = 1.48;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
