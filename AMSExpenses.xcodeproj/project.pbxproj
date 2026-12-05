@@ -24,6 +24,7 @@
 		5D66926CFE94484BF1191AB2 /* MapViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B87C3797C77798830FB544B0 /* MapViews.swift */; };
 		76146A3F5709D8FEB5C96E58 /* BackupScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B711E6AB4C7CD728454543CD /* BackupScreen.swift */; };
 		827FBE20AFF21170FD7AED05 /* ReportScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FC1D1340C238BE2968D4211 /* ReportScreen.swift */; };
+		8B22C53E2322A90DB5E66B12 /* StewardFolder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D10031E8257FB79BF365A47 /* StewardFolder.swift */; };
 		91709ADAE3CC0AAA438CF81A /* StatisticsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 646D9740096957C6131A10B8 /* StatisticsScreen.swift */; };
 		933E9802E376C796786E4283 /* PhotoViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABD7F1D6224C75AEEC9C8336 /* PhotoViews.swift */; };
 		99DA1D7F82D2273A236AC3B5 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41FD41D19C403F3B9915E2A1 /* ContentView.swift */; };
@@ -56,6 +57,7 @@
 		3FC1D1340C238BE2968D4211 /* ReportScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportScreen.swift; sourceTree = "<group>"; };
 		41FD41D19C403F3B9915E2A1 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		4A38CCECDB7AE1FB3E2387D7 /* UnassignedScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnassignedScreen.swift; sourceTree = "<group>"; };
+		4D10031E8257FB79BF365A47 /* StewardFolder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StewardFolder.swift; sourceTree = "<group>"; };
 		50CB5F98E2A85DFB94B61D4E /* YearScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearScreen.swift; sourceTree = "<group>"; };
 		5B6AB7C8229C4F3326D20C12 /* ExpensesApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpensesApp.swift; sourceTree = "<group>"; };
 		62F6257FF73A1836629C56DF /* AMSExpenses.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AMSExpenses.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -120,6 +122,7 @@
 				93F6DA573B04858B4FE9C71C /* Shortcuts.swift */,
 				ED94732FE1D6F6023E7C0FE6 /* SpeechRecognizer.swift */,
 				646D9740096957C6131A10B8 /* StatisticsScreen.swift */,
+				4D10031E8257FB79BF365A47 /* StewardFolder.swift */,
 				4A38CCECDB7AE1FB3E2387D7 /* UnassignedScreen.swift */,
 				50CB5F98E2A85DFB94B61D4E /* YearScreen.swift */,
 			);
@@ -303,6 +306,7 @@
 				5BE639E6A29B7A2FC3630643 /* Shortcuts.swift in Sources */,
 				99EFC14DE1F9062295D3C410 /* SpeechRecognizer.swift in Sources */,
 				91709ADAE3CC0AAA438CF81A /* StatisticsScreen.swift in Sources */,
+				8B22C53E2322A90DB5E66B12 /* StewardFolder.swift in Sources */,
 				01E73AD6A89FD906BA3737D7 /* UnassignedScreen.swift in Sources */,
 				EB5B2EDE46DE584D88E54B91 /* YearScreen.swift in Sources */,
 			);

@@ -1095,3 +1095,10 @@ Before (1.41): a receipt could be read only after starting an expense with a few
 - Each group section: "All N together" (`unassigned-<group>-<0…2>`), then every expense of the group (`ExpenseRow` with date) with its own three buttons `unassigned-e<group>-<row>-<0…2>`. Section "All" as before (`unassigned-all-<0…2>`).
 - Tests: UI `testNotAssignedMovesTheGreyOnes` (now also sees the question in the page) and `testNotAssignedMovesOneExpense`.
 - Texts: What's new 1.46; How it works (Categories and for whom). Version 1.46.
+## 1.47 · Send to Steward
+- Statistics › Monthly report: button `report-send-steward` ("Send to Steward", `paperplane`) sends the month shown. Settings › Your expenses: `settings-steward-folder` ("Steward handover folder", shows the folder name or "Not chosen"); folder chosen once with the system folder picker, kept as a bookmark in UserDefaults on this iPhone only. No folder: the picker opens first. Confirmation line `report-steward-sent`: "Sent 12 entries for November to Steward".
+- File `AMS Manual Expenses YYYY-MM.json`, written atomically, overwritten on resend. No change to the SwiftData model.
+- Schema v1 (pretty-printed, sorted keys; Core `StewardHandover`): `format` "ams-handover", `version` 1, `source` "manual-expenses", `month` "2026-11", `sentAt` ISO-8601 UTC, `device` "iPhone", `items`: `id`, `date` (yyyy-MM-dd), `title`, `amountMinor` (positive integer, öre/cents), `currency`, `sekMinor` (only when the currency is not SEK and a rate is known), `category`, `who`, `note` (empty: the app has no note field), `tags`, `hasPhoto`.
+- `id`: the app has no persistent UUID, so it is a stable hash (two FNV-1a 64) of `createdAt` in milliseconds plus the sentence as heard; both never change after logging, so it survives edits and resends.
+- Only expenses whose date is in that month (Europe/Stockholm calendar); amount 0 skipped; sorted by date then title. No photos in v1.
+- Test: Core `StewardHandoverTests`.

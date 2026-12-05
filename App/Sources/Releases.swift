@@ -15,6 +15,11 @@ enum Releases {
             "“All” at the top and “All … together” under each old name still move many at once, with the same question.",
             "Guide: How it works (Categories and for whom) says the same.",
         ]),
+        Release(version: "1.47", date: "5 December 2026", lines: [
+            "New: “Send to Steward” in Statistics › Monthly report (a paper-plane symbol, indigo button above the PDF and Excel buttons). It writes one file for the month shown, “AMS Manual Expenses 2026-11.json”, with that month’s cash entries (date, description, amount, currency, category, for whom, tags, and whether there is a photo). Nothing is sent by itself; Steward reads the file later. Sending again replaces the file.",
+            "New: Settings › Your expenses › “Steward handover folder”. Choose the folder in iCloud Drive once; it shows the folder name, or “Not chosen”. If no folder is chosen, “Send to Steward” asks for one first.",
+            "After sending, a line says what happened, for example “Sent 12 entries for November to Steward”. Entries of amount 0 are left out; photos are not in the file.",
+        ]),
         Release(version: "1.45", date: "4 December 2026", lines: [
             "The scan button now shows only the symbol (a document in a frame), without the words “Scan receipt”. Before (1.42 to 1.44) it said “Scan receipt”. It is in the same place and works the same; VoiceOver still says “Scan receipt”.",
             "New on the check sheet, under the photo: “Items on the receipt”. Every line of the receipt that has a name and a price is listed, the name on the left and the price on the right. It fills when you scan a receipt or tap “Read the receipt”. The lines are read from the photo and can be wrong, so look at them. Swipe a line to remove it.",
@@ -402,6 +407,7 @@ enum Guide {
             GuideMark(1, 340, 177), GuideMark(2, 150, 330), GuideMark(3, 388, 606), GuideMark(4, 125, 700),
         ], lines: [
             .n(1, "Search expenses, Your year and the Monthly report: a coloured bar and rows per category, and a PDF or Excel sheet to share."),
+            .plain("Send to Steward (Monthly report): puts the month in one file in the folder chosen in Settings; Steward reads it later."),
             .n(2, "Totals for this week, this month and last month, with the average per day."),
             .n(3, "Choose Week, Month, Last month or All for the ring."),
             .n(4, "The ring shows your categories; tap one to see its expenses."),

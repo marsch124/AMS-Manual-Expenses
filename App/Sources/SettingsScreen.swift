@@ -9,6 +9,8 @@ struct SettingsScreen: View {
     /// 1.19: the weekly budget in kronor; 0 = none.
     @AppStorage("weeklyBudget") private var weeklyBudget = 0.0
     @State private var budgetText = ""
+    @State private var choosingStewardFolder = false
+    @State private var stewardFolderName = StewardFolder.name
 
     var body: some View {
         NavigationStack {
@@ -24,6 +26,14 @@ struct SettingsScreen: View {
                         Label("Export all as CSV", systemImage: "square.and.arrow.up")
                     }
                     .accessibilityIdentifier("settings-export")
+                    Button { choosingStewardFolder = true } label: {
+                        HStack {
+                            Label("Steward handover folder", systemImage: "folder").foregroundStyle(.primary)
+                            Spacer()
+                            Text(stewardFolderName ?? "Not chosen").foregroundStyle(.secondary)
+                        }
+                    }
+                    .accessibilityIdentifier("settings-steward-folder")
                 }
                 Section {
                     HStack {
@@ -52,6 +62,9 @@ struct SettingsScreen: View {
                             .accessibilityIdentifier("settings-version")
                     }
                 }
+            }
+            .fileImporter(isPresented: $choosingStewardFolder, allowedContentTypes: [.folder]) { result in
+                if case .success(let url) = result { StewardFolder.save(url); stewardFolderName = StewardFolder.name }
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
