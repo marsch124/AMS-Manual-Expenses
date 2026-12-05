@@ -1100,5 +1100,5 @@ Before (1.41): a receipt could be read only after starting an expense with a few
 - File `AMS Manual Expenses YYYY-MM.json`, written atomically, overwritten on resend. No change to the SwiftData model.
 - Schema v1 (pretty-printed, sorted keys; Core `StewardHandover`): `format` "ams-handover", `version` 1, `source` "manual-expenses", `month` "2026-11", `sentAt` ISO-8601 UTC, `device` "iPhone", `items`: `id`, `date` (yyyy-MM-dd), `title`, `amountMinor` (positive integer, öre/cents), `currency`, `sekMinor` (only when the currency is not SEK and a rate is known), `category`, `who`, `note` (empty: the app has no note field), `tags`, `hasPhoto`.
 - `id`: the app has no persistent UUID, so it is a stable hash (two FNV-1a 64) of `createdAt` in milliseconds plus the sentence as heard; both never change after logging, so it survives edits and resends.
-- Only expenses whose date is in that month (Europe/Stockholm calendar); amount 0 skipped; sorted by date then title. No photos in v1.
+- Only expenses whose date is in that month (Europe/Stockholm calendar); amount 0 skipped; expenses paid with the card skipped (they are in the Swedbank file); sorted by date then title. No photos in v1.
 - Test: Core `StewardHandoverTests`.

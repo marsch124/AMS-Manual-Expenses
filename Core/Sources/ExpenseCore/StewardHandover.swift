@@ -15,13 +15,15 @@ public struct HandoverExpense: Equatable, Sendable {
     public var hasPhoto: Bool
     /// Value in kronor when a rate is known (nil = none known).
     public var sek: Double?
+    /// 1.47: paid with the card. Those are in the Swedbank file, so they never go to Steward.
+    public var paidByCard: Bool
 
     public init(createdAt: Date, heard: String, date: Date, title: String, amount: Double, currency: String,
                 category: String, who: String, note: String = "", tags: [String] = [],
-                hasPhoto: Bool = false, sek: Double? = nil) {
+                hasPhoto: Bool = false, sek: Double? = nil, paidByCard: Bool = false) {
         self.createdAt = createdAt; self.heard = heard; self.date = date; self.title = title
         self.amount = amount; self.currency = currency; self.category = category; self.who = who
-        self.note = note; self.tags = tags; self.hasPhoto = hasPhoto; self.sek = sek
+        self.note = note; self.tags = tags; self.hasPhoto = hasPhoto; self.sek = sek; self.paidByCard = paidByCard
     }
 }
 
@@ -58,7 +60,7 @@ public enum StewardHandover {
         return String(format: "%016llx%016llx", fnv(0), fnv(0x9e3779b97f4a7c15))
     }
 
-    /// The file's bytes and how many entries it holds. Entries of other months and of amount 0 are left out.
+    /// The file's bytes and how many entries it holds. Entries of other months, of amount 0 and paid by card (they are in the bank file) are left out.
     public static func build(year: Int, month: Int, expenses: [HandoverExpense], sentAt: Date,
                              device: String = "iPhone") -> (data: Data, count: Int) {
         let cal = calendar
@@ -71,7 +73,7 @@ public enum StewardHandover {
 
         let kept = expenses.filter {
             let c = cal.dateComponents([.year, .month], from: $0.date)
-            return c.year == year && c.month == month && minor($0.amount, currency: $0.currency) > 0
+            return !$0.paidByCard && c.year == year && c.month == month && minor($0.amount, currency: $0.currency) > 0
         }.sorted {
             let a = day.string(from: $0.date), b = day.string(from: $1.date)
             return a != b ? a < b : ($0.title, stableID($0)) < ($1.title, stableID($1))

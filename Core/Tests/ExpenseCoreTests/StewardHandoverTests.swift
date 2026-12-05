@@ -14,7 +14,9 @@ final class StewardHandoverTests: XCTestCase {
                                 title: "Tools", amount: 240, currency: "SEK", category: "Home", who: "", hasPhoto: true)
         let other = HandoverExpense(createdAt: at("2026-12-01T08:00:00Z"), heard: "bread", date: at("2026-12-01T08:00:00Z"),
                                     title: "Bread", amount: 30, currency: "SEK", category: "Food", who: "")
-        let (data, count) = StewardHandover.build(year: 2026, month: 11, expenses: [a, other, b], sentAt: at("2026-12-05T09:12:00Z"))
+        let card = HandoverExpense(createdAt: at("2026-11-07T08:00:00Z"), heard: "taxi 180", date: at("2026-11-07T08:00:00Z"),
+                                   title: "Taxi", amount: 180, currency: "SEK", category: "Travel", who: "", paidByCard: true)
+        let (data, count) = StewardHandover.build(year: 2026, month: 11, expenses: [a, other, card, b], sentAt: at("2026-12-05T09:12:00Z"))
         XCTAssertEqual(count, 2)
         let root = try JSONSerialization.jsonObject(with: data) as! [String: Any]
         XCTAssertEqual(root["format"] as? String, "ams-handover")

@@ -12,7 +12,7 @@ enum Releases {
         Release(version: "1.47", date: "5 December 2026", lines: [
             "New: “Send to Steward” in Statistics › Monthly report (a paper-plane symbol, indigo button above the PDF and Excel buttons). It writes one file for the month shown, “AMS Manual Expenses 2026-11.json”, with that month’s cash entries (date, description, amount, currency, category, for whom, tags, and whether there is a photo). Nothing is sent by itself; Steward reads the file later. Sending again replaces the file.",
             "New: Settings › Your expenses › “Steward handover folder”. Choose the folder in iCloud Drive once; it shows the folder name, or “Not chosen”. If no folder is chosen, “Send to Steward” asks for one first.",
-            "After sending, a line says what happened, for example “Sent 12 entries for November to Steward”. Entries of amount 0 are left out; photos are not in the file.",
+            "After sending, a line says what happened, for example “Sent 12 entries for November to Steward”. Only cash entries go: expenses paid with the card are left out, because they are already in the Swedbank file (they keep their other uses inside this app). Entries of amount 0 are left out too; photos are not in the file.",
         ]),
         Release(version: "1.46", date: "5 December 2026", lines: [
             "Statistics › Not assigned now lists every grey expense, with its date, description and amount, under its old name (for example “Others”). Each expense has its own three buttons: Martin (blue), AMS (yellow), Anna (green). Before (1.44, 1.45) the page showed only how many there were, not the expenses themselves.",
