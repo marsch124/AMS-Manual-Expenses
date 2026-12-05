@@ -9,6 +9,12 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.46", date: "5 December 2026", lines: [
+            "Statistics › Not assigned now lists every grey expense, with its date, description and amount, under its old name (for example “Others”). Each expense has its own three buttons: Martin (blue), AMS (yellow), Anna (green). Before (1.44, 1.45) the page showed only how many there were, not the expenses themselves.",
+            "The buttons now work on the iPhone: tap a name and the question appears right under that row, inside the page, for example “Set 1 expense to Anna? Their old name is replaced.”, with “Set to Anna” and “Cancel”. Before, the question was meant to pop up, but on the iPhone nothing appeared, so nothing could be changed.",
+            "“All” at the top and “All … together” under each old name still move many at once, with the same question.",
+            "Guide: How it works (Categories and for whom) says the same.",
+        ]),
         Release(version: "1.45", date: "4 December 2026", lines: [
             "The scan button now shows only the symbol (a document in a frame), without the words “Scan receipt”. Before (1.42 to 1.44) it said “Scan receipt”. It is in the same place and works the same; VoiceOver still says “Scan receipt”.",
             "New on the check sheet, under the photo: “Items on the receipt”. Every line of the receipt that has a name and a price is listed, the name on the left and the price on the right. It fills when you scan a receipt or tap “Read the receipt”. The lines are read from the photo and can be wrong, so look at them. Swipe a line to remove it.",
@@ -407,7 +413,7 @@ enum Guide {
             .plain("Settings › Categories: rename, delete, reorder, and choose icon and colour."),
             .plain("Three buttons say who it was for: Martin (blue), AMS (yellow), Anna (green)."),
             .plain("The three names are fixed; they cannot be renamed."),
-            .plain("Grey tags (an older name) are listed in Statistics › Not assigned; choose a person for them there."),
+            .plain("Grey tags (an older name) are listed in Statistics › Not assigned, each expense on its own line; tap Martin, AMS or Anna there, then “Set to …” right below."),
         ]),
         GuidePart(title: "Kronor", lines: [
             .plain("Every total is in kronor."),

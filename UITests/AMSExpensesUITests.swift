@@ -687,8 +687,32 @@ final class AMSExpensesUITests: XCTestCase {
         let anna = app.buttons["unassigned-0-2"]
         XCTAssertTrue(anna.waitForExistence(timeout: 10))
         anna.tap()
+        XCTAssertTrue(app.staticTexts["unassigned-question"].waitForExistence(timeout: 10), "no question in the page")
         app.buttons.matching(identifier: "unassigned-confirm").firstMatch.tap()
         XCTAssertTrue(app.staticTexts["unassigned-empty"].waitForExistence(timeout: 10), "the grey ones are still there")
+    }
+
+    /// 1.46: each grey expense is listed with its own buttons; one tap and "Set to" move only that one.
+    func testNotAssignedMovesOneExpense() {
+        let app = launch(extra: ["-greySample"])
+        app.buttons["home-statistics"].tap()
+        let row = app.buttons["stats-unassigned"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "no Not assigned row")
+        row.tap()
+        let second = app.buttons["unassigned-e0-1-0"]
+        XCTAssertTrue(second.waitForExistence(timeout: 10), "the two grey expenses are not listed")
+        app.buttons["unassigned-e0-0-2"].tap()
+        let question = app.staticTexts["unassigned-question"]
+        XCTAssertTrue(question.waitForExistence(timeout: 10), "no question in the page")
+        XCTAssertTrue(question.label.contains("Set 1 expense "), "the question is '\(question.label)'")
+        app.buttons["unassigned-cancel"].tap()
+        XCTAssertFalse(question.waitForExistence(timeout: 2), "Cancel left the question")
+        XCTAssertTrue(second.exists, "Cancel changed something")
+        app.buttons["unassigned-e0-0-2"].tap()
+        app.buttons.matching(identifier: "unassigned-confirm").firstMatch.tap()
+        expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: second)
+        waitForExpectations(timeout: 10)
+        XCTAssertTrue(app.buttons["unassigned-e0-0-0"].exists, "the other grey expense is gone too")
     }
 
     /// 1.19: search finds an expense, the monthly report offers its PDF, and a delete can be undone.

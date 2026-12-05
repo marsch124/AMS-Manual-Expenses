@@ -1089,3 +1089,9 @@ Before (1.41): a receipt could be read only after starting an expense with a few
 - `entry-items-translate` ("Translate to English", iOS 18+): Apple's `TranslationSession` on the phone, source detected, target English; sets each line's English. Failure: `entry-items-message`.
 - Tests: Core `ReceiptItemsTests`; UI `testReceiptItemsAreListedWithTranslate` (launch argument `-itemsSample`, UI tests only).
 - Texts: What's new 1.45; How it works (Check it, Signs in this app). Version 1.45.
+
+## 1.46 · Not assigned lists each expense, question inside the page (his ask, 5 Dec 2026)
+- On his iPhone the 1.44 confirmation dialog did not appear (a tap on a name did nothing); the UI test on CI passed. The cause was not found, so the dialog is gone: the question is shown under the tapped row (`unassigned-question`, `unassigned-confirm` "Set to …", `unassigned-cancel`). Buttons use `.borderless` with a capsule hit shape.
+- Each group section: "All N together" (`unassigned-<group>-<0…2>`), then every expense of the group (`ExpenseRow` with date) with its own three buttons `unassigned-e<group>-<row>-<0…2>`. Section "All" as before (`unassigned-all-<0…2>`).
+- Tests: UI `testNotAssignedMovesTheGreyOnes` (now also sees the question in the page) and `testNotAssignedMovesOneExpense`.
+- Texts: What's new 1.46; How it works (Categories and for whom). Version 1.46.
