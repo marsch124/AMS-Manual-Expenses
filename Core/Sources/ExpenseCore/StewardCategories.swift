@@ -20,6 +20,38 @@ public enum StewardCategories {
         return out.isEmpty ? nil : out
     }
 
+    /// 1.49: the lines of each category (`"lines": {"Fika": ["Cafés","Bakery"]}`), keyed by the category name as
+    /// in `categories`. Empty when the file has none (older files): no line pick then.
+    public static func parseLines(_ data: Data) -> [String: [String]] {
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              root["format"] as? String == "ams-categories",
+              let raw = root["lines"] as? [String: Any] else { return [:] }
+        var out: [String: [String]] = [:]
+        for (name, value) in raw {
+            guard let list = value as? [Any] else { continue }
+            var seen = Set<String>(), lines: [String] = []
+            for case let item as String in list {
+                let l = item.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !l.isEmpty, seen.insert(key(l)).inserted { lines.append(l) }
+            }
+            if !lines.isEmpty { out[name] = lines }
+        }
+        return out
+    }
+
+    /// The lines of one category (matched without capitals and accents); [] = none.
+    public static func lines(of category: String, in all: [String: [String]]) -> [String] {
+        if let l = all[category] { return l }
+        let k = key(category)
+        return all.first { key($0.key) == k }?.value ?? []
+    }
+
+    /// The line to keep after the category changed: the same line when the new category has it, else "".
+    public static func keptLine(_ line: String, category: String, in all: [String: [String]]) -> String {
+        let k = key(line)
+        return lines(of: category, in: all).first { key($0) == k } ?? ""
+    }
+
     /// A name compared without capitals and accents.
     public static func key(_ name: String) -> String {
         name.trimmingCharacters(in: .whitespacesAndNewlines)

@@ -9,6 +9,8 @@ public struct HandoverExpense: Equatable, Sendable {
     public var amount: Double
     public var currency: String
     public var category: String
+    /// 1.49: the line inside the category (Steward's); "" = none.
+    public var line: String
     public var who: String
     public var note: String
     public var tags: [String]
@@ -20,7 +22,8 @@ public struct HandoverExpense: Equatable, Sendable {
 
     public init(createdAt: Date, heard: String, date: Date, title: String, amount: Double, currency: String,
                 category: String, who: String, note: String = "", tags: [String] = [],
-                hasPhoto: Bool = false, sek: Double? = nil, paidByCard: Bool = false) {
+                hasPhoto: Bool = false, sek: Double? = nil, paidByCard: Bool = false, line: String = "") {
+        self.line = line
         self.createdAt = createdAt; self.heard = heard; self.date = date; self.title = title
         self.amount = amount; self.currency = currency; self.category = category; self.who = who
         self.note = note; self.tags = tags; self.hasPhoto = hasPhoto; self.sek = sek; self.paidByCard = paidByCard
@@ -91,6 +94,7 @@ public enum StewardHandover {
                 "tags": e.tags,
                 "hasPhoto": e.hasPhoto,
             ]
+            if !e.line.isEmpty { d["line"] = e.line }
             if let sek = e.sek, e.currency != "SEK" { d["sekMinor"] = minor(sek, currency: "SEK") }
             return d
         }

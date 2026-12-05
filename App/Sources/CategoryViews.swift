@@ -27,6 +27,44 @@ enum CategoryList {
     }
 }
 
+/// 1.49: choosing the line inside the category, same look as the category list.
+struct LineChooser: View {
+    @Binding var selection: String
+    let lines: [String]
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        List {
+            Section {
+                choice("None", value: "", id: "line-choice-none")
+                ForEach(Array(lines.enumerated()), id: \.element) { index, name in
+                    choice(name, value: name, id: "line-choice-\(index)")
+                }
+            }
+        }
+        .navigationTitle("Line")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func choice(_ label: String, value: String, id: String) -> some View {
+        Button {
+            selection = value
+            dismiss()
+        } label: {
+            HStack(spacing: 12) {
+                Text(label)
+                Spacer()
+                if selection == value {
+                    Image(systemName: "checkmark").foregroundStyle(Color.accentColor)
+                }
+            }
+        }
+        .tint(.primary)
+        .accessibilityIdentifier(id)
+        .accessibilityAddTraits(selection == value ? .isSelected : [])
+    }
+}
+
 /// Choosing an expense's category on the check sheet: tap one and it is chosen;
 /// "New category…" adds one to the list and chooses it.
 struct CategoryChooser: View {

@@ -60,6 +60,29 @@ enum StewardList {
         return StewardCategories.parse(data)
     }
 
+    /// 1.49: the lines of each category from the same file; [:] = no file, or an older file without lines.
+    static func readLines() -> [String: [String]] {
+        // UI tests: `-stewardLinesSample "Fika=Cafés,Bakery;Gifts=Birthday"` stands in for the file.
+        if ExpensesApp.uiTesting, let sample = UserDefaults.standard.string(forKey: "stewardLinesSample") {
+            var out: [String: [String]] = [:]
+            for part in sample.split(separator: ";") {
+                let kv = part.split(separator: "=", maxSplits: 1).map(String.init)
+                if kv.count == 2 { out[kv[0]] = kv[1].split(separator: ",").map(String.init) }
+            }
+            return out
+        }
+        guard let folder = StewardFolder.resolve() else { return [:] }
+        let scoped = folder.startAccessingSecurityScopedResource()
+        defer { if scoped { folder.stopAccessingSecurityScopedResource() } }
+        let file = folder.appendingPathComponent(StewardCategories.fileName)
+        var data: Data?
+        var error: NSError?
+        NSFileCoordinator().coordinate(readingItemAt: file, options: [], error: &error) { url in
+            data = try? Data(contentsOf: url)
+        }
+        return data.map(StewardCategories.parseLines) ?? [:]
+    }
+
     /// Steward's list when it is there and the app's own list is not the same.
     static func changed(app: [String]) -> [String]? {
         guard let list = read(), StewardCategories.differs(current: app, steward: list) else { return nil }
@@ -72,6 +95,6 @@ extension Expense {
     func handover(sek: Double?) -> HandoverExpense {
         HandoverExpense(createdAt: createdAt, heard: heard, date: date, title: title, amount: amount,
                         currency: currency, category: category, who: consumer, note: "",
-                        tags: Tags.parse(tags), hasPhoto: photo != nil || photoThumb != nil, sek: sek, paidByCard: paidBy == .card)
+                        tags: Tags.parse(tags), hasPhoto: photo != nil || photoThumb != nil, sek: sek, paidByCard: paidBy == .card, line: line)
     }
 }

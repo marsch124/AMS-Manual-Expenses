@@ -965,4 +965,29 @@ final class AMSExpensesUITests: XCTestCase {
         XCTAssertTrue(row.label.contains("1"), "the coffee did not move to Fika")
         XCTAssertFalse(app.buttons["steward-use"].exists, "the card is still there")
     }
+
+    /// 1.49: a category with lines (stood in for by a launch argument) shows a second pick; a category without does not.
+    func testStewardLinePick() {
+        let app = launch(extra: ["-stewardLinesSample", "Café=Cafés,Bakery"])
+        let field = app.textFields["home-type-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("Coffee 45")
+        app.buttons["home-type-go"].tap()
+        let line = app.buttons["entry-line"]
+        XCTAssertTrue(line.waitForExistence(timeout: 10), "no line pick under Café")
+        line.tap()
+        let second = app.buttons["line-choice-1"]
+        XCTAssertTrue(second.waitForExistence(timeout: 10), "the lines did not open")
+        let chosen = second.label
+        second.tap()
+        XCTAssertEqual(app.staticTexts["entry-line-value"].label, chosen, "the line is not shown")
+        // Another category has no lines: the pick goes.
+        app.buttons["entry-category"].tap()
+        let other = app.buttons["category-choice-2"]
+        XCTAssertTrue(other.waitForExistence(timeout: 10))
+        other.tap()
+        XCTAssertTrue(app.buttons["entry-category"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["entry-line"].exists, "the line pick is still there")
+    }
 }

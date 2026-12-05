@@ -9,6 +9,14 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.49", date: "5 December 2026", lines: [
+            "New: the line inside a Steward category. Before (1.48) you could pick Steward’s category, for example Fika, but not the line under it, for example Cafés or Bakery, so Steward still asked for it later. Now, when Steward’s file has lines for the chosen category, a second pick shows right under the category on the check sheet: a pill “No line” that opens a list (None, then the lines), in the same look as the category list.",
+            "Changed: if you change the category, the line is cleared when the new category does not have it. A category without lines shows no second pick. An older Steward file without lines works as before: no line pick at all.",
+            "Changed: “Send to Steward” now puts the line into each entry, next to the category. An entry without a line has none. Steward files the entry on that line; an unknown or empty line is handled as before (1.48).",
+            "Changed: the line shows in the expense lists after the category, for example “10:15 · Fika · Cafés”. The statistics by category stay by category.",
+            "New: the line is saved with the expense, kept in iCloud with the rest, and is in the backup file too. Older backups restore without a line.",
+            "Guide: How it works (Categories and for whom) says the same.",
+        ]),
         Release(version: "1.48", date: "5 December 2026", lines: [
             "New: your categories can now be exactly the categories of AMS Financial Steward, so you never fix them by hand. Before (1.47) the two apps each had their own list, for example Café here and Fika in Steward. Steward now leaves its list in the same folder as “Send to Steward” (a file named “Steward categories.json”); this app only reads it.",
             "New in Settings › Categories: when that file is there and the list is different, a card “Steward’s categories” shows at the top with the indigo button “Use Steward’s categories”. If no folder is chosen or there is no file, nothing is shown, and there is no error.",
@@ -429,6 +437,8 @@ enum Guide {
             .plain("Steward’s categories: when Steward has left its list in the chosen folder, Settings › Categories offers “Use Steward’s categories”."),
             .plain("On that page you choose where each old category goes (Café goes to Fika); then tap Use. Nothing is deleted."),
             .plain("Later changes in Steward show as an orange line you can tap to update."),
+            .plain("Steward’s lines: when its file has lines for the category, a second pill “No line” under the category lets you pick one."),
+            .plain("A new category clears a line that does not belong to it; “Send to Steward” sends the line along."),
             .plain("Three buttons say who it was for: Martin (blue), AMS (yellow), Anna (green)."),
             .plain("The three names are fixed; they cannot be renamed."),
             .plain("Grey tags (an older name) are listed in Statistics › Not assigned, each expense on its own line; tap Martin, AMS or Anna there, then “Set to …” right below."),

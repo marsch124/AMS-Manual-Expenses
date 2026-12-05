@@ -36,6 +36,8 @@ final class Expense {
     var tags: String = ""
     /// Since 1.45: the receipt's items, one per line: name, price, English (see `ReceiptItems`); "" = none.
     var itemsText: String = ""
+    /// Since 1.49: the line inside the category, a name from Steward's file (see `StewardCategories`); "" = none.
+    var line: String = ""
 
     init(title: String, amount: Double, currency: String, date: Date, place: String, heard: String,
          category: String = "", consumer: String = Consumers.initial, payment: String = Payment.initial.rawValue,
@@ -97,6 +99,7 @@ extension Expense {
         photoThumb = d.photoThumb
         tags = Tags.stored(Tags.parse(d.tagsText))
         itemsText = d.itemsText
+        line = d.line
     }
 }
 
@@ -105,13 +108,13 @@ struct DeletedExpense {
     let id = UUID()
     let title: String, amount: Double, currency: String, date: Date, timeZoneID: String
     let place: String, heard: String, createdAt: Date, category: String, consumer: String
-    let payment: String, tags: String, itemsText: String
+    let payment: String, tags: String, itemsText: String, line: String
     let fix: Fix?, visitedPlace: String, photo: Data?, photoThumb: Data?
 
     init(_ e: Expense) {
         title = e.title; amount = e.amount; currency = e.currency; date = e.date; timeZoneID = e.timeZoneID
         place = e.place; heard = e.heard; createdAt = e.createdAt; category = e.category; consumer = e.consumer
-        payment = e.payment; tags = e.tags; itemsText = e.itemsText
+        payment = e.payment; tags = e.tags; itemsText = e.itemsText; line = e.line
         fix = e.fix; visitedPlace = e.visitedPlace; photo = e.photo; photoThumb = e.photoThumb
     }
 
@@ -124,6 +127,7 @@ struct DeletedExpense {
         e.photoThumb = photoThumb
         e.tags = tags
         e.itemsText = itemsText
+        e.line = line
         return e
     }
 }
@@ -138,6 +142,8 @@ struct Draft: Identifiable {
     var date: Date
     var heard: String
     var category: String = ""
+    /// 1.49: the line inside the category ("" = none).
+    var line: String = ""
     var consumer: String = Consumers.initial
     /// 1.36: "Cash" (a new expense) or "Card".
     var payment: String = Payment.initial.rawValue
@@ -195,6 +201,7 @@ extension Draft {
                   payment: Payment(stored: e.payment).rawValue,
                   visitedPlace: e.visitedPlace, fix: e.fix, area: e.place, photo: e.photo, photoThumb: e.photoThumb,
                   loggedAt: e.createdAt, loggedFix: e.fix, tagsText: Tags.shown(e.tags), itemsText: e.itemsText)
+        line = e.line
     }
 }
 

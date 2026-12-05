@@ -684,6 +684,7 @@ struct ContentView: View {
                       payment: e.paidBy.rawValue, visitedPlace: e.visitedPlace,
                       fix: fix, area: location.placeName ?? "")
         d.tagsText = Tags.shown(e.tags)
+        d.line = e.line
         d.loggedFix = fix
         d.settlePosition(visits: expenses.map(\.visit))
         draft = d
@@ -710,6 +711,7 @@ struct ContentView: View {
             e.photoThumb = d.photoThumb
             e.tags = Tags.stored(Tags.parse(d.tagsText))
             e.itemsText = d.itemsText
+            e.line = d.line
             context.insert(e)
         }
     }
@@ -746,7 +748,7 @@ struct ExpenseRow: View {
                 Text(expense.title)
                 HStack(spacing: 6) {
                     // 1.36: "Card" when paid by card; cash, the usual, says nothing.
-                    Text([when, expense.category, expense.paidBy == .card ? "Card" : ""]
+                    Text([when, expense.category, expense.line, expense.paidBy == .card ? "Card" : ""]
                             .filter { !$0.isEmpty }.joined(separator: " · "))
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -787,6 +789,8 @@ struct ExpenseRow: View {
 struct EntryEditor: View {
     @Environment(\.dismiss) private var dismiss
     @State private var draft: Draft
+    /// 1.49: the lines of each category in Steward's file (read when the sheet opens).
+    @State private var stewardLines: [String: [String]] = [:]
     @State private var showWhen = false
     @State private var pickedDate = Date()
     /// 1.41: reading a receipt photo.
@@ -816,6 +820,10 @@ struct EntryEditor: View {
 
     private var options: [String] {
         currencies.contains(draft.currency) ? currencies : currencies + [draft.currency]
+    }
+
+    private var stewardLinesOfCategory: [String] {
+        draft.category.isEmpty ? [] : StewardCategories.lines(of: draft.category, in: stewardLines)
     }
 
     /// A small tinted label, like the currency on the main screen (category, consumer).
@@ -979,6 +987,16 @@ struct EntryEditor: View {
                         }
                     }
                     .accessibilityIdentifier("entry-category")
+                    // 1.49: the line inside a Steward category, only when Steward's file has lines for it.
+                    if !stewardLinesOfCategory.isEmpty {
+                        NavigationLink { LineChooser(selection: $draft.line, lines: stewardLinesOfCategory) } label: {
+                            HStack(spacing: 10) {
+                                pill(draft.line.isEmpty ? "No line" : draft.line, filled: !draft.line.isEmpty)
+                                    .accessibilityIdentifier("entry-line-value")
+                            }
+                        }
+                        .accessibilityIdentifier("entry-line")
+                    }
                     // 1.41 (his pick): his own tags, with the words he used most as small buttons to tap.
                     tagsRow
                     // 1.6 (his ask): who it was for, under the category. 1.31 (his ask): four buttons on
@@ -1068,6 +1086,10 @@ struct EntryEditor: View {
             .environment(\.defaultMinListRowHeight, 30)
             .listSectionSpacing(.compact)
             // 1.35 (his ask): a chosen place's position wins; entered later keeps no phone position.
+            .onAppear { stewardLines = StewardList.readLines() }
+            .onChange(of: draft.category) { _, _ in
+                draft.line = StewardCategories.keptLine(draft.line, category: draft.category, in: stewardLines)
+            }
             .onChange(of: draft.photo) { _, photo in if photo == nil { receiptNote = nil } }
             .onChange(of: draft.visitedPlace) { _, _ in draft.settlePosition(visits: visits) }
             .onChange(of: draft.date) { _, _ in draft.settlePosition(visits: visits) }
