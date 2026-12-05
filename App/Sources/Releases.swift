@@ -9,16 +9,16 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.47", date: "5 December 2026", lines: [
+            "New: “Send to Steward” in Statistics › Monthly report (a paper-plane symbol, indigo button above the PDF and Excel buttons). It writes one file for the month shown, “AMS Manual Expenses 2026-11.json”, with that month’s cash entries (date, description, amount, currency, category, for whom, tags, and whether there is a photo). Nothing is sent by itself; Steward reads the file later. Sending again replaces the file.",
+            "New: Settings › Your expenses › “Steward handover folder”. Choose the folder in iCloud Drive once; it shows the folder name, or “Not chosen”. If no folder is chosen, “Send to Steward” asks for one first.",
+            "After sending, a line says what happened, for example “Sent 12 entries for November to Steward”. Entries of amount 0 are left out; photos are not in the file.",
+        ]),
         Release(version: "1.46", date: "5 December 2026", lines: [
             "Statistics › Not assigned now lists every grey expense, with its date, description and amount, under its old name (for example “Others”). Each expense has its own three buttons: Martin (blue), AMS (yellow), Anna (green). Before (1.44, 1.45) the page showed only how many there were, not the expenses themselves.",
             "The buttons now work on the iPhone: tap a name and the question appears right under that row, inside the page, for example “Set 1 expense to Anna? Their old name is replaced.”, with “Set to Anna” and “Cancel”. Before, the question was meant to pop up, but on the iPhone nothing appeared, so nothing could be changed.",
             "“All” at the top and “All … together” under each old name still move many at once, with the same question.",
             "Guide: How it works (Categories and for whom) says the same.",
-        ]),
-        Release(version: "1.47", date: "5 December 2026", lines: [
-            "New: “Send to Steward” in Statistics › Monthly report (a paper-plane symbol, indigo button above the PDF and Excel buttons). It writes one file for the month shown, “AMS Manual Expenses 2026-11.json”, with that month’s cash entries (date, description, amount, currency, category, for whom, tags, and whether there is a photo). Nothing is sent by itself; Steward reads the file later. Sending again replaces the file.",
-            "New: Settings › Your expenses › “Steward handover folder”. Choose the folder in iCloud Drive once; it shows the folder name, or “Not chosen”. If no folder is chosen, “Send to Steward” asks for one first.",
-            "After sending, a line says what happened, for example “Sent 12 entries for November to Steward”. Entries of amount 0 are left out; photos are not in the file.",
         ]),
         Release(version: "1.45", date: "4 December 2026", lines: [
             "The scan button now shows only the symbol (a document in a frame), without the words “Scan receipt”. Before (1.42 to 1.44) it said “Scan receipt”. It is in the same place and works the same; VoiceOver still says “Scan receipt”.",
