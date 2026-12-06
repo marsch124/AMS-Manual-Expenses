@@ -75,6 +75,8 @@ enum StewardList {
         let scoped = folder.startAccessingSecurityScopedResource()
         defer { if scoped { folder.stopAccessingSecurityScopedResource() } }
         let file = folder.appendingPathComponent(StewardCategories.fileName)
+        // 1.50: a file still in iCloud only is asked for here too (before, only `read()` asked).
+        try? FileManager.default.startDownloadingUbiquitousItem(at: file)
         var data: Data?
         var error: NSError?
         NSFileCoordinator().coordinate(readingItemAt: file, options: [], error: &error) { url in

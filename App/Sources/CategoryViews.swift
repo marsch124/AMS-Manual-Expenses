@@ -174,6 +174,10 @@ struct CategoriesScreen: View {
     @State private var picking: String?
     /// 1.48: Steward's list when it differs from this one (nil = no folder, no file or the same).
     @State private var stewardChanged: [String]?
+    /// 1.50: the lines of each category in Steward's file, shown under its name.
+    @State private var stewardLines: [String: [String]] = [:]
+    /// 1.50: Steward's file is there but holds no lines (an older Steward): a note says so.
+    @State private var stewardWithoutLines = false
 
     private var names: [String] { CategoryList.decode(categoriesText) }
     private var stewardApplied: Bool { UserDefaults.standard.string(forKey: StewardList.appliedKey) != nil }
@@ -183,6 +187,15 @@ struct CategoriesScreen: View {
             if let list = stewardChanged {
                 Section {
                     if stewardApplied { StewardChangedLine(steward: list) } else { StewardCategoriesCard(steward: list) }
+                }
+            }
+            // 1.50: Steward's file is there but has no lines: say so, instead of showing nothing.
+            if stewardWithoutLines {
+                Section {
+                    Text("Steward’s file has no lines yet, so no line can be picked under a category. Steward writes its lines from version 0.51 on.")
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                        .accessibilityIdentifier("categories-no-lines")
                 }
             }
             Section {
@@ -199,12 +212,24 @@ struct CategoriesScreen: View {
                             renaming = name
                         } label: {
                             HStack {
-                                Text(name)
-                                if name == defaultCategory {
-                                    Text("default")
-                                        .font(.footnote)
-                                        .foregroundStyle(.secondary)
-                                        .accessibilityIdentifier("categories-default")
+                                VStack(alignment: .leading, spacing: 2) {
+                                    HStack {
+                                        Text(name)
+                                        if name == defaultCategory {
+                                            Text("default")
+                                                .font(.footnote)
+                                                .foregroundStyle(.secondary)
+                                                .accessibilityIdentifier("categories-default")
+                                        }
+                                    }
+                                    // 1.50: Steward's lines of this category, under its name.
+                                    let lines = StewardCategories.lines(of: name, in: stewardLines)
+                                    if !lines.isEmpty {
+                                        Text(lines.joined(separator: " · "))
+                                            .font(.footnote)
+                                            .foregroundStyle(.secondary)
+                                            .multilineTextAlignment(.leading)
+                                    }
                                 }
                                 Spacer()
                                 Text("\(used(name))")
@@ -285,7 +310,10 @@ struct CategoriesScreen: View {
     }
 
     private func refreshSteward() {
-        stewardChanged = StewardList.changed(app: names)
+        let list = StewardList.read()
+        stewardChanged = list.flatMap { StewardCategories.differs(current: names, steward: $0) ? $0 : nil }
+        stewardLines = StewardList.readLines()
+        stewardWithoutLines = list != nil && stewardLines.isEmpty
     }
 
     private func used(_ name: String) -> Int {

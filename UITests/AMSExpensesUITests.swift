@@ -990,4 +990,27 @@ final class AMSExpensesUITests: XCTestCase {
         XCTAssertTrue(app.buttons["entry-category"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["entry-line"].exists, "the line pick is still there")
     }
+
+    /// 1.50: Settings › Categories shows each category's Steward lines under its name.
+    func testStewardLinesInCategories() {
+        let app = launch(extra: ["-stewardLinesSample", "Café=Cafés,Bakery"])
+        XCTAssertTrue(app.buttons["home-settings"].waitForExistence(timeout: 10))
+        app.buttons["home-settings"].tap()
+        app.buttons["settings-categories"].tap()
+        let row = app.buttons["categories-row-0"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "no categories")
+        XCTAssertTrue(row.label.contains("Café"), "the first category is not Café")
+        XCTAssertTrue(row.label.contains("Cafés · Bakery"), "the lines of Café are not shown: '\(row.label)'")
+        XCTAssertFalse(app.buttons["categories-row-1"].label.contains("Cafés"), "a category without lines shows lines")
+        XCTAssertFalse(app.staticTexts["categories-no-lines"].exists, "the no-lines note shows although there are lines")
+    }
+
+    /// 1.50: Steward's file without lines (an older Steward) says so in Settings › Categories.
+    func testStewardFileWithoutLinesSaysSo() {
+        let app = launch(extra: ["-stewardCategoriesSample", "Fika|Gifts"])
+        XCTAssertTrue(app.buttons["home-settings"].waitForExistence(timeout: 10))
+        app.buttons["home-settings"].tap()
+        app.buttons["settings-categories"].tap()
+        XCTAssertTrue(app.staticTexts["categories-no-lines"].waitForExistence(timeout: 10), "no note that Steward's file has no lines")
+    }
 }

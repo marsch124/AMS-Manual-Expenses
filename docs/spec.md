@@ -1117,3 +1117,11 @@ Before (1.41): a receipt could be read only after starting an expense with a few
 - Model: new optional-by-default field `Expense.line` (String, default ""), synced through iCloud (CloudKit production schema needs `CD_line`), in the backup file (`BackupExpense.line`, nil in old backups), kept by Undo and Same again.
 - "Send to Steward": each item gets `"line"` next to `category` when it has one; omitted otherwise. Schema stays version 1.
 - Tests: Core `Release149Tests`; UI `testStewardLinePick`. Texts: What's new 1.49; How it works (Categories and for whom). Version 1.49.
+
+## 1.50 · Lines shown in Settings › Categories
+- His report (6 Dec 2026): he could not see the lines under the categories (Settings › Categories and the check sheet).
+- Settings › Categories: under each name, the category's Steward lines in grey, joined by " · " (`StewardCategories.lines(of:in:)`, so capitals and accents are ignored); part of the row `categories-row-N`. No lines: nothing under the name.
+- When `Steward categories.json` is there (`StewardList.read()` not nil) but `parseLines` gives none, a top section shows the orange note `categories-no-lines`: "Steward's file has no lines yet, so no line can be picked under a category. Steward writes its lines from version 0.51 on."
+- `StewardList.readLines()` now asks iCloud to download the file (`startDownloadingUbiquitousItem`), as `read()` does; the check sheet only calls `readLines()`, so before a file only in iCloud gave no lines there.
+- Lines are keyed by Steward's category names: a category of his own list (for example Café) gets lines only if Steward has a category of that name.
+- Tests: UI `testStewardLinesInCategories`, `testStewardFileWithoutLinesSaysSo`. Version 1.50. No change to the SwiftData model.
