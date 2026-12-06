@@ -9,6 +9,12 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.51", date: "6 December 2026", lines: [
+            "Changed: the name under the app icon is now “AMS Expenses”. Before (1.36–1.50) it was “AMS Manual Expenses”, which the iPhone cut off as “AMS Manual…”. The new name fits in full.",
+            "Changed: the same short name where the iPhone shows it: iPhone Settings (“Settings › AMS Expenses” when the microphone or speech is turned off), the Shortcuts app and the Action button list.",
+            "Unchanged: the title at the top of the main screen, the file names (CSV, PDF, Excel, backup, Send to Steward) and the name in TestFlight stay “AMS Manual Expenses”. Your expenses, settings and iCloud backup are not touched.",
+            "Guide: How it works (Action button path) says the new name.",
+        ]),
         Release(version: "1.50", date: "6 December 2026", lines: [
             "New: Settings › Categories now shows the lines of each category under its name, in grey, for example “Cafés · Bakery” under Fika. Before (1.49) the lines were only on the check sheet, so you could not see which lines Steward has.",
             "New: when Steward’s file is there but has no lines, an orange note at the top of Settings › Categories says so: “Steward’s file has no lines yet …”. Before, nothing showed, and the line pick on the check sheet was simply missing. Steward writes its lines from version 0.51 on.",
@@ -384,7 +390,7 @@ enum Guide {
             .plain("“Type expense” opens the app with the typing field ready."),
             .plain("“On the map” opens the map of today."),
             .plain("“Same again” shows the latest expense’s name and opens its check sheet at now; it is there only when you have an expense."),
-            .plain("Action button: iPhone Settings › Action Button › Shortcut › AMS Manual Expenses › Dictate expense."),
+            .plain("Action button: iPhone Settings › Action Button › Shortcut › AMS Expenses › Dictate expense."),
         ]),
         GuidePart(title: "Check it", lines: [
             .plain("Every expense opens for checking before it is saved."),

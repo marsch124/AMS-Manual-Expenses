@@ -1,4 +1,4 @@
-# AMS Manual Expenses — specification
+# AMS Manual Expenses (on the iPhone: "AMS Expenses") — specification
 
 What the app does, rule by rule, written from the code (version 1.36, 30 Nov 2026).
 Change this file in the same commit as the behaviour it describes.
@@ -1125,3 +1125,9 @@ Before (1.41): a receipt could be read only after starting an expense with a few
 - `StewardList.readLines()` now asks iCloud to download the file (`startDownloadingUbiquitousItem`), as `read()` does; the check sheet only calls `readLines()`, so before a file only in iCloud gave no lines there.
 - Lines are keyed by Steward's category names: a category of his own list (for example Café) gets lines only if Steward has a category of that name.
 - Tests: UI `testStewardLinesInCategories`, `testStewardFileWithoutLinesSaysSo`. Version 1.50. No change to the SwiftData model.
+
+## 1.51 · Short name under the icon: "AMS Expenses" (his ask, 6 Dec 2026)
+- `CFBundleDisplayName` and `CFBundleName` (project.yml + App/Config/Info.plist): "AMS Expenses" (before: "AMS Manual Expenses", cut to "AMS Manual…" on the Home Screen). 12 letters: fits in full.
+- Texts that name the app as iPhone Settings and Shortcuts show it: mic/speech status "Allow it in Settings › AMS Expenses."; the Shortcuts description "Opens AMS Expenses and starts listening straight away."; the Guide's Action button path "Shortcut › AMS Expenses › Dictate expense". Siri phrases use `\(.applicationName)` and follow by themselves.
+- Unchanged on purpose: the main screen's title "AMS Manual Expenses", the file names (CSV, PDF, Excel, backup, the Send to Steward file "AMS Manual Expenses YYYY-MM.json", which Steward reads), the App Store Connect / TestFlight name, bundle id, iCloud container.
+- Version 1.51; carries 1.50 (never shipped alone). No change to the data model.

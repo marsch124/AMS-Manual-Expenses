@@ -28,11 +28,11 @@ final class SpeechRecognizer: ObservableObject {
             SFSpeechRecognizer.requestAuthorization { c.resume(returning: $0 == .authorized) }
         }
         guard speechAllowed else {
-            errorMessage = "Speech recognition is turned off. Allow it in Settings › AMS Manual Expenses."
+            errorMessage = "Speech recognition is turned off. Allow it in Settings › AMS Expenses."
             return false
         }
         guard await AVAudioApplication.requestRecordPermission() else {
-            errorMessage = "Microphone access is turned off. Allow it in Settings › AMS Manual Expenses."
+            errorMessage = "Microphone access is turned off. Allow it in Settings › AMS Expenses."
             return false
         }
         return true
