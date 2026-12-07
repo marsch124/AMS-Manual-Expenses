@@ -1013,4 +1013,27 @@ final class AMSExpensesUITests: XCTestCase {
         app.buttons["settings-categories"].tap()
         XCTAssertTrue(app.staticTexts["categories-no-lines"].waitForExistence(timeout: 10), "no note that Steward's file has no lines")
     }
+
+    /// 1.50: the line chooser shows its category at the top; the saved expense reads "Café › Cafés" in the list.
+    func testStewardLineLooksLikePartOfTheCategory() {
+        let app = launch(extra: ["-stewardLinesSample", "Café=Cafés,Bakery"])
+        let field = app.textFields["home-type-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("Coffee 45")
+        app.buttons["home-type-go"].tap()
+        let line = app.buttons["entry-line"]
+        XCTAssertTrue(line.waitForExistence(timeout: 10), "no line pick under Café")
+        line.tap()
+        XCTAssertTrue(app.staticTexts["line-chooser-category"].waitForExistence(timeout: 10), "the chooser does not show its category")
+        XCTAssertEqual(app.staticTexts["line-chooser-category"].label, "Café")
+        let first = app.buttons["line-choice-0"]
+        XCTAssertTrue(first.waitForExistence(timeout: 10))
+        first.tap()
+        XCTAssertTrue(app.buttons["entry-save"].waitForExistence(timeout: 10))
+        app.buttons["entry-save"].tap()
+        let row = app.buttons["expense-row-0"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.label.contains("Café › Cafés"), "the list does not read Café › Cafés: '\(row.label)'")
+    }
 }

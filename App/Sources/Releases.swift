@@ -14,6 +14,9 @@ enum Releases {
             "New: when Steward’s file is there but has no lines, an orange note at the top of Settings › Categories says so: “Steward’s file has no lines yet …”. Before, nothing showed, and the line pick on the check sheet was simply missing. Steward writes its lines from version 0.51 on.",
             "Lines belong to Steward’s category names. If your list is still your own (for example Café instead of Fika), a category gets no lines until you tap “Use Steward’s categories”.",
             "Fixed: the check sheet now asks iCloud for Steward’s file before it reads the lines, as Settings already did. Before, a file that was only in iCloud gave no lines there.",
+            "Nicer look of the line on the check sheet: it now hangs under the category, moved in a little, with a small turn arrow, in the category’s own colour. When no line is chosen it says “Choose a line”. Before (1.49) it was a grey pill “No line” on a row of its own, so it did not look like part of the category.",
+            "Nicer line list: the category with its icon is at the top, “No line” is first, and each line has a small turn arrow in the category’s colour. A note at the bottom says the lines come from Steward. Before, it was a plain list starting with “None”.",
+            "In the expense lists the line now goes with its category: “10:15 · Fika › Cafés”. Before: “10:15 · Fika · Cafés”, which looked like three separate things. A long text is cut with “…” instead of wrapping.",
             "Guide: How it works (Categories and for whom) says the same.",
         ]),
         Release(version: "1.49", date: "5 December 2026", lines: [

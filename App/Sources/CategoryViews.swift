@@ -28,31 +28,57 @@ enum CategoryList {
 }
 
 /// 1.49: choosing the line inside the category, same look as the category list.
+/// 1.50 (his ask, "not polished"): the category with its icon at the top, the page titled with its name,
+/// "No line" instead of "None", and each line with a small turn arrow in the category's colour.
 struct LineChooser: View {
     @Binding var selection: String
     let lines: [String]
+    let category: String
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(Looks.iconsKey) private var iconsText = ""
+
+    private var color: Color {
+        Looks.color(CategoryLooks.look(for: category, custom: CategoryLooks.decode(iconsText)).color)
+    }
 
     var body: some View {
         List {
             Section {
-                choice("None", value: "", id: "line-choice-none")
+                choice("No line", value: "", id: "line-choice-none", arrow: false)
                 ForEach(Array(lines.enumerated()), id: \.element) { index, name in
-                    choice(name, value: name, id: "line-choice-\(index)")
+                    choice(name, value: name, id: "line-choice-\(index)", arrow: true)
                 }
+            } header: {
+                HStack(spacing: 10) {
+                    CategoryIcon(name: category, size: 28)
+                    Text(category)
+                        .font(.headline)
+                        .foregroundStyle(.primary)
+                        .textCase(nil)
+                        .accessibilityIdentifier("line-chooser-category")
+                }
+                .padding(.bottom, 4)
+            } footer: {
+                Text("The lines come from Steward. “Send to Steward” sends the line with the expense.")
             }
         }
         .navigationTitle("Line")
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func choice(_ label: String, value: String, id: String) -> some View {
+    private func choice(_ label: String, value: String, id: String, arrow: Bool) -> some View {
         Button {
             selection = value
             dismiss()
         } label: {
             HStack(spacing: 12) {
+                Image(systemName: arrow ? "arrow.turn.down.right" : "minus")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(arrow ? color : Color.secondary)
+                    .frame(width: 28)
+                    .accessibilityHidden(true)
                 Text(label)
+                    .foregroundStyle(value.isEmpty ? Color.secondary : Color.primary)
                 Spacer()
                 if selection == value {
                     Image(systemName: "checkmark").foregroundStyle(Color.accentColor)

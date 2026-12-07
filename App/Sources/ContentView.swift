@@ -748,10 +748,15 @@ struct ExpenseRow: View {
                 Text(expense.title)
                 HStack(spacing: 6) {
                     // 1.36: "Card" when paid by card; cash, the usual, says nothing.
-                    Text([when, expense.category, expense.line, expense.paidBy == .card ? "Card" : ""]
+                    // 1.50: the line belongs to its category: "Fika › Cafés", not a third item "· Cafés".
+                    let category = expense.line.isEmpty || expense.category.isEmpty
+                        ? expense.category : expense.category + " › " + expense.line
+                    Text([when, category, expense.paidBy == .card ? "Card" : ""]
                             .filter { !$0.isEmpty }.joined(separator: " · "))
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
                     ConsumerTag(name: expense.consumer)
                 }
             }
@@ -820,6 +825,12 @@ struct EntryEditor: View {
 
     private var options: [String] {
         currencies.contains(draft.currency) ? currencies : currencies + [draft.currency]
+    }
+
+    /// 1.50: the colour of the chosen category's icon, for its line pill.
+    @AppStorage(Looks.iconsKey) private var iconsText = ""
+    private var categoryColor: Color {
+        Looks.color(CategoryLooks.look(for: draft.category, custom: CategoryLooks.decode(iconsText)).color)
     }
 
     private var stewardLinesOfCategory: [String] {
@@ -988,12 +999,22 @@ struct EntryEditor: View {
                     }
                     .accessibilityIdentifier("entry-category")
                     // 1.49: the line inside a Steward category, only when Steward's file has lines for it.
+                    // 1.50 (his ask, "not polished"): the line hangs under the category, indented to its pill,
+                    // with a small turn arrow and the category's own colour, so the two read as one choice.
                     if !stewardLinesOfCategory.isEmpty {
-                        NavigationLink { LineChooser(selection: $draft.line, lines: stewardLinesOfCategory) } label: {
-                            HStack(spacing: 10) {
-                                pill(draft.line.isEmpty ? "No line" : draft.line, filled: !draft.line.isEmpty)
+                        NavigationLink {
+                            LineChooser(selection: $draft.line, lines: stewardLinesOfCategory, category: draft.category)
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "arrow.turn.down.right")
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(.secondary)
+                                    .accessibilityHidden(true)
+                                pill(draft.line.isEmpty ? "Choose a line" : draft.line, filled: !draft.line.isEmpty,
+                                     color: categoryColor)
                                     .accessibilityIdentifier("entry-line-value")
                             }
+                            .padding(.leading, 18)
                         }
                         .accessibilityIdentifier("entry-line")
                     }
