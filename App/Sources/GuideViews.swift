@@ -148,6 +148,14 @@ struct GuidePage: View {
 
     var body: some View {
         List {
+            // 1.52: the very first line opens this app's course in the browser.
+            if let course = URL(string: "https://claude.ai/artifact/8U8HWHvUNAma25738Utyma") {
+                Link(destination: course) {
+                    Text("Course: learn it with a practice screen")
+                        .font(.headline).foregroundStyle(Color.accentColor)
+                }
+                .accessibilityIdentifier("guide-course")
+            }
             ForEach(Guide.parts) { part in
                 Section {
                     VStack(alignment: .leading, spacing: 10) {

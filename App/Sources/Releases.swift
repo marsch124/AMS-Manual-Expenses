@@ -9,6 +9,10 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.52", date: "8 December 2026", lines: [
+            "New: How it works starts with a line, “Course: learn it with a practice screen”. A tap opens this app's course in the browser: a practice screen where you try every part without touching your own expenses.",
+            "Before: How it works began straight with the first part. Now: the course line is first, then the parts as before.",
+        ]),
         Release(version: "1.51", date: "6 December 2026", lines: [
             "Changed: the name under the app icon is now “AMS Expenses”. Before (1.36–1.50) it was “AMS Manual Expenses”, which the iPhone cut off as “AMS Manual…”. The new name fits in full.",
             "Changed: the same short name where the iPhone shows it: iPhone Settings (“Settings › AMS Expenses” when the microphone or speech is turned off), the Shortcuts app and the Action button list.",

@@ -1131,3 +1131,6 @@ Before (1.41): a receipt could be read only after starting an expense with a few
 - Texts that name the app as iPhone Settings and Shortcuts show it: mic/speech status "Allow it in Settings › AMS Expenses."; the Shortcuts description "Opens AMS Expenses and starts listening straight away."; the Guide's Action button path "Shortcut › AMS Expenses › Dictate expense". Siri phrases use `\(.applicationName)` and follow by themselves.
 - Unchanged on purpose: the main screen's title "AMS Manual Expenses", the file names (CSV, PDF, Excel, backup, the Send to Steward file "AMS Manual Expenses YYYY-MM.json", which Steward reads), the App Store Connect / TestFlight name, bundle id, iCloud container.
 - Version 1.51; carries 1.50 (never shipped alone). No change to the data model.
+
+## 1.52 · Course line in How it works (8 Dec 2026)
+- How it works (`GuidePage`, GuideViews.swift) starts with one row, "Course: learn it with a practice screen" (id `guide-course`), a `Link` that opens https://claude.ai/artifact/8U8HWHvUNAma25738Utyma in the browser, in the app's accent colour. No new mark, so "Signs in this app" is unchanged. What's new has a 1.52 entry. No change to the data model.
