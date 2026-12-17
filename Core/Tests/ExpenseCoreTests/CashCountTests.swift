@@ -14,4 +14,20 @@ final class CashCountTests: XCTestCase {
         XCTAssertEqual(CashCount.short(85), "85")
         XCTAssertEqual(CashCount.short(12.5), "12.50")
     }
+
+    func testWhatIsLeftIsTheCountMinusLaterCashInTheSameCurrency() {
+        let count = Date(timeIntervalSince1970: 1_000)
+        let spends = [
+            CashCount.Spend(amount: 12.5, currency: "EUR", date: count.addingTimeInterval(60), payment: "Cash"),
+            CashCount.Spend(amount: 20, currency: "EUR", date: count.addingTimeInterval(60), payment: "Card"),
+            CashCount.Spend(amount: 30, currency: "SEK", date: count.addingTimeInterval(60), payment: "Cash"),
+            CashCount.Spend(amount: 7, currency: "EUR", date: count.addingTimeInterval(-60), payment: "Cash"),
+        ]
+        let r = CashCount.left(counted: 50, currency: "EUR", since: count, spends: spends)
+        XCTAssertEqual(r.spent, 12.5)
+        XCTAssertEqual(r.left, 37.5)
+        XCTAssertEqual(r.share, 0.75)
+        XCTAssertEqual(CashCount.left(counted: 50, currency: " eur", since: count, spends: spends).spent, 12.5)
+        XCTAssertEqual(CashCount.left(counted: 10, currency: "EUR", since: count, spends: spends).left, 0)
+    }
 }

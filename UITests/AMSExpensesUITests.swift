@@ -65,6 +65,16 @@ final class AMSExpensesUITests: XCTestCase {
         app.buttons["cash-save"].tap()
         XCTAssertTrue(wallet.waitForExistence(timeout: 5))
         XCTAssertTrue(wallet.label.contains("48"), "the wallet reads '\(wallet.label)', not 48")
+
+        // 1.54: a cash expense logged after the count comes off what is left.
+        let field = app.textFields["home-type-field"]
+        field.tap()
+        field.typeText("Coffee 8")
+        app.buttons["home-type-go"].tap()
+        XCTAssertTrue(app.buttons["entry-save"].waitForExistence(timeout: 10))
+        app.buttons["entry-save"].tap()
+        expectation(for: NSPredicate(format: "label CONTAINS 'left: 40'"), evaluatedWith: wallet)
+        waitForExpectations(timeout: 10)
     }
 
     /// A typed sentence opens for checking, read the right way, and Save puts it in today's list.

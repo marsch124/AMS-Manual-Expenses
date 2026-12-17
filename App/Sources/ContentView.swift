@@ -17,6 +17,8 @@ struct ContentView: View {
     /// 1.53: the last cash count (on this iPhone only); -1 = never counted.
     @AppStorage("cashTotal") private var cashTotal = -1.0
     @AppStorage("cashCurrency") private var cashCurrency = ""
+    /// 1.54: when the last count was saved (seconds since 1970; 0 = never).
+    @AppStorage("cashCountedAt") private var cashCountedAt = 0.0
     @State private var showCashCamera = false
     @State private var showCashLibrary = false
     @State private var cashItem: PhotosPickerItem?
@@ -411,14 +413,28 @@ struct ContentView: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 Spacer(minLength: 0)
-                Button { startCashCount() } label: { WalletBadge(text: cashText) }
+                Button { startCashCount() } label: { WalletBadge(text: cashText, share: cashShare) }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(cashText.map { "Cash in the wallet: \($0). Tap to count again" } ?? "Count cash")
+                    .accessibilityLabel(cashText.map { "Cash left: \($0). Tap to count again, press and hold for details" } ?? "Count cash")
                     .accessibilityIdentifier("home-cash")
+                    // 1.54 (his yes): press and hold = when it was counted and what was spent since.
+                    .contextMenu {
+                        if let info = cashInfo {
+                            Text(info.counted)
+                            Text(info.spent)
+                            Text(info.left)
+                        }
+                        // The menu must be gone before the camera can open.
+                        Button {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { startCashCount() }
+                        } label: { Label("Count again", systemImage: "camera") }
+                    }
                 currencyButton
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        // 1.54: a count saved in 1.53 has no time; it starts from now, so older cash expenses do not empty the wallet.
+        .onAppear { if cashTotal >= 0 && cashCountedAt == 0 { cashCountedAt = Date().timeIntervalSince1970 } }
         .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
         // The count opens only after the camera has gone, else the sheet may not show at all.
         .fullScreenCover(isPresented: $showCashCamera, onDismiss: {
@@ -448,18 +464,48 @@ struct ContentView: View {
             CashCountSheet(image: shot.image, fallbackCurrency: defaultCurrency) { total, currency in
                 cashTotal = total
                 cashCurrency = currency
+                cashCountedAt = Date().timeIntervalSince1970
             }
         }
     }
 
-    /// The text inside the wallet, e.g. "85 €" — nil before the first count.
+    /// 1.54: the last count minus the cash expenses in its currency logged after it.
+    private var cashLeft: (left: Double, spent: Double, share: Double)? {
+        guard cashTotal >= 0 else { return nil }
+        let since = Date(timeIntervalSince1970: cashCountedAt)
+        // Only the expenses after the count are looked at, so a long history costs nothing.
+        let spends = expenses.lazy.filter { $0.date > since }
+            .map { CashCount.Spend(amount: $0.amount, currency: $0.currency, date: $0.date, payment: $0.payment) }
+        return CashCount.left(counted: cashTotal, currency: cashCurrency, since: since, spends: Array(spends))
+    }
+
+    private func cashSign(_ amount: Double) -> String {
+        let signs = ["EUR": "€", "SEK": "kr", "USD": "$", "GBP": "£", "NOK": "kr", "DKK": "kr"]
+        let sign = signs[cashCurrency] ?? cashCurrency
+        return sign.isEmpty ? CashCount.short(amount) : "\(CashCount.short(amount)) \(sign)"
+    }
+
+    /// The text inside the wallet, e.g. "48 €" — what is left; nil before the first count.
     private var cashText: String? {
         // Picture mode: an invented count, so the guide shows the wallet with a sum.
         if ExpensesApp.picture.sample { return "640 kr" }
-        guard cashTotal >= 0 else { return nil }
-        let signs = ["EUR": "€", "SEK": "kr", "USD": "$", "GBP": "£", "NOK": "kr", "DKK": "kr"]
-        let sign = signs[cashCurrency] ?? cashCurrency
-        return sign.isEmpty ? CashCount.short(cashTotal) : "\(CashCount.short(cashTotal)) \(sign)"
+        guard let r = cashLeft else { return nil }
+        return cashSign(r.left)
+    }
+
+    private var cashShare: Double? {
+        if ExpensesApp.picture.sample { return 0.7 }
+        return cashLeft?.share
+    }
+
+    /// The lines shown when the wallet is pressed and held.
+    private var cashInfo: (counted: String, spent: String, left: String)? {
+        guard let r = cashLeft else { return nil }
+        let when = Date(timeIntervalSince1970: cashCountedAt)
+        let day = Calendar.current.isDateInToday(when) ? "today" : when.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+        return ("Counted \(day) at \(when.formatted(.dateTime.hour().minute())): \(cashSign(cashTotal))",
+                "Cash spent since: \(cashSign(r.spent))",
+                r.spent > cashTotal ? "Spent more than counted — count again" : "Left: \(cashSign(r.left))")
     }
 
     private func startCashCount() {

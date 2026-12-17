@@ -1173,3 +1173,18 @@ Before (1.41): a receipt could be read only after starting an expense with a few
 - Tests: Core `CashCountTests` (tidy, total, short); UI `testTheWalletCountsCash` (tap wallet → 48 → Save → wallet says 48).
 - Guide "Say it": mark 7 (bottom buttons), mark 8 (wallet) + a plain line on the sheet; Signs: brown wallet, pale Go, teal frame;, line 5 mentions the frame; two plain lines added (tap an expense to change it; language in Settings); pictures retaken.
 - Signs in this app: no change (the globe was not listed). Tests: no new rule, no new screen — none added.
+
+## 1.54 · Wallet shows what is left, its bottom line, press and hold (his asks, 17 Dec 2026)
+
+- Wallet text = `CashCount.left(counted:currency:since:spends:)`: the last count minus every expense with payment cash
+  (`Payment(stored:) == .cash`), the SAME currency as the count, dated AFTER `cashCountedAt` (@AppStorage, seconds since 1970,
+  set on Save; a 1.53 count without a time gets "now" when the main screen first shows, so older cash expenses do not empty it). Currency compared trimmed and in capitals; only expenses dated after the count are mapped. "Count again" from the hold menu opens the camera 0.5 s later (the menu must be gone first). Amounts summed in cents;
+  0 < amount ≤ 100 000 only. `left` ≥ 0; `share` = left ÷ counted (0…1).
+- Bottom line (his idea "the bottom of the wallet could be this line"): inside `WalletBadge`, 5 pt from each side, 2 pt high,
+  4 pt above the bottom: a white 30 % track the full width and a white 90 % capsule `share` of it. No extra room. Hidden to VoiceOver.
+- Press and hold (`.contextMenu`): "Counted today at 11:20: 640 kr" (weekday + date when not today), "Cash spent since: 45 kr",
+  "Left: 595 kr" or "Spent more than counted — count again"; button "Count again" (camera). VoiceOver label
+  "Cash left: 595 kr. Tap to count again, press and hold for details".
+- Count sheet footer adds "Later cash expenses come off the wallet; press and hold it for the details."
+- Tests: Core `testWhatIsLeftIsTheCountMinusLaterCashInTheSameCurrency`; UI `testTheWalletCountsCash` extended (48, then
+  "Coffee 8" → "left: 40"). Guide: Say it + Signs (wallet, line). Picture mode shows 640 kr at 70 %.

@@ -72,9 +72,13 @@ struct SeenPiece {
 }
 #endif
 
-/// The small wallet on the top line with the last counted sum inside. Tap = count again.
+/// The small wallet on the top line with what is left inside. Tap = count again.
+/// 1.54 (his ask): its bottom edge is a thin line — full = all of the last count is still there,
+/// shorter as cash expenses are logged after it.
 struct WalletBadge: View {
     let text: String?
+    /// Left ÷ counted, 0…1; nil before the first count.
+    var share: Double? = nil
 
     var body: some View {
         HStack(spacing: 3) {
@@ -91,6 +95,21 @@ struct WalletBadge: View {
         .padding(.horizontal, 7)
         .frame(minHeight: 26)
         .background(RoundedRectangle(cornerRadius: 7).fill(Color.brown))
+        .overlay(alignment: .bottomLeading) {
+            if let share {
+                GeometryReader { geo in
+                    Capsule()
+                        .fill(Color.white.opacity(0.3))
+                        .frame(width: geo.size.width - 10, height: 2)
+                        .offset(x: 5, y: geo.size.height - 4)
+                    Capsule()
+                        .fill(Color.white.opacity(0.9))
+                        .frame(width: max(0, (geo.size.width - 10) * share), height: 2)
+                        .offset(x: 5, y: geo.size.height - 4)
+                }
+                .accessibilityHidden(true)
+            }
+        }
         .fixedSize()
     }
 }
@@ -153,7 +172,7 @@ struct CashCountSheet: View {
                     } header: {
                         Text("Notes and coins")
                     } footer: {
-                        Text("Tap − or + where the count is wrong. The photo is read on this iPhone and not kept.")
+                        Text("Tap − or + where the count is wrong. The photo is read on this iPhone and not kept. Later cash expenses come off the wallet; press and hold it for the details.")
                     }
                 }
             }

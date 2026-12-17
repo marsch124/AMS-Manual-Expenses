@@ -42,4 +42,32 @@ public enum CashCount {
         if cents % 100 == 0 { return String(cents / 100) }
         return String(format: "%.2f", Double(cents) / 100)
     }
+
+    /// One logged expense, as far as the wallet cares.
+    public struct Spend: Sendable {
+        public var amount: Double
+        public var currency: String
+        public var date: Date
+        public var payment: String
+        public init(amount: Double, currency: String, date: Date, payment: String) {
+            self.amount = amount; self.currency = currency; self.date = date; self.payment = payment
+        }
+    }
+
+    /// 1.54 (his ask): what is left in the wallet — the last count minus the cash expenses in the
+    /// same currency logged after it. Card expenses and other currencies do not count.
+    /// `left` never goes below 0; `share` is left ÷ counted, 0…1, for the line under the wallet.
+    public static func left(counted: Double, currency: String, since: Date, spends: [Spend])
+        -> (left: Double, spent: Double, share: Double) {
+        let code = currency.trimmingCharacters(in: .whitespaces).uppercased()
+        let cents = spends.reduce(0) { sum, s in
+            guard !code.isEmpty, s.currency.trimmingCharacters(in: .whitespaces).uppercased() == code, s.date > since, Payment(stored: s.payment) == .cash,
+                  s.amount.isFinite, s.amount > 0, s.amount <= maxValue else { return sum }
+            return sum + Int((s.amount * 100).rounded())
+        }
+        let spent = Double(cents) / 100
+        let left = max(0, ((counted - spent) * 100).rounded() / 100)
+        let share = counted > 0 ? min(1, left / counted) : 0
+        return (left, spent, share)
+    }
 }

@@ -9,6 +9,13 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.54", date: "17 December 2026", lines: [
+            "Changed: the wallet now shows what is LEFT, not only what you counted. Before (1.53) it showed the last count, for example “640 kr”, and stayed the same. Now every cash expense you log after the count, in the same currency, comes off: count 640 kr, log a coffee of 45 kr in cash, and the wallet says “595 kr”.",
+            "New: a thin white line along the bottom of the wallet shows how much of the count is still there. Full width = nothing spent yet; half = half spent; gone = all spent. A faint line behind it shows the full length. It takes no extra room.",
+            "Not counted: expenses paid by card, expenses in another currency, and expenses dated before the count. The wallet never goes below 0.",
+            "New: press and hold the wallet to see when you counted and how much, how much cash you spent since, and what is left, plus “Count again”. If you spent more than you counted (for example after getting cash out), it says “Spent more than counted — count again”.",
+            "Guide: How it works (Say it) and Signs in this app explain the line and press-and-hold.",
+        ]),
         Release(version: "1.53", date: "17 December 2026", lines: [
             "Changed: the Go button next to the typing field is now a full-colour capsule with white letters, the same height and look as the Scan receipt button below it. Before (1.52) it was a small blue word. While the field is empty it is pale and does nothing.",
             "Moved: the dictation language (English, Svenska, Deutsch) is now in Settings, as “Dictation language” at the top of the second group. Before, it was the globe at the top left of the main screen. Your chosen language stays as it was.",
@@ -402,6 +409,7 @@ enum Guide {
             .n(7, "Map, Statistics and Settings: at the bottom of the screen."),
             .n(8, "The brown wallet: tap it, photograph the money in your pocket, and the iPhone counts it."),
             .plain("Check the notes and coins it found, fix a count with − or +, then Save: the sum shows in the wallet."),
+            .plain("Cash expenses logged later come off the wallet; its bottom line gets shorter. Press and hold it to see when you counted."),
             .plain("Swipe an expense to the left to delete it, to the right for “Same again”."),
             .plain("Tap an expense to change it: description, amount, category, line, for whom."),
             .plain("The language you speak is in Settings › Dictation language."),
@@ -494,7 +502,8 @@ enum Guide {
             .plain("Blue, yellow and green tags: who it was for (Martin, AMS, Anna). A grey tag is an older expense with another name, kept as it was; Statistics › Not assigned changes them."),
             .plain("The four buttons on the check sheet: the full-colour one is chosen."),
             .plain("Brown “Cash” and indigo “Card” buttons: how it was paid; the full-colour one is chosen."),
-            .plain("Brown wallet on the top line: the cash you last counted; tap it to count again."),
+            .plain("Brown wallet on the top line: the cash left from your last count; tap to count again, press and hold for the details."),
+            .plain("The thin white line at the bottom of the wallet: how much of the count is left; full width = nothing spent."),
             .plain("A pale Go button: type something first; full colour: tap to check it."),
             .plain("A thin teal frame: today's panel."),
             .plain("A small grey word “Card” under a description: that expense was paid by card."),
