@@ -1,7 +1,9 @@
 import ExpenseCore
 import PhotosUI
 import SwiftUI
-#if canImport(FoundationModels)
+// The picture reading needs Xcode 27 (Swift 6.4): an older Xcode (GitHub's runners) builds the app
+// without it, and the count page then says to add the notes and coins by hand.
+#if canImport(FoundationModels) && compiler(>=6.4)
 import FoundationModels
 #endif
 
@@ -16,7 +18,7 @@ enum CashReader {
         if ExpensesApp.uiTesting {
             return ([CashPiece(value: 20, count: 2), CashPiece(value: 5, count: 1), CashPiece(value: 1, count: 3)], "")
         }
-        #if canImport(FoundationModels)
+        #if canImport(FoundationModels) && compiler(>=6.4)
         if #available(iOS 27.0, *) {
             guard let cg = smaller(image).cgImage else { throw Failure.failed }
             let model = SystemLanguageModel.default
@@ -52,7 +54,7 @@ enum CashReader {
     }
 }
 
-#if canImport(FoundationModels)
+#if canImport(FoundationModels) && compiler(>=6.4)
 @available(iOS 27.0, *)
 @Generable
 struct SeenCash {
