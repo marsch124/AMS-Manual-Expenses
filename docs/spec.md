@@ -28,7 +28,7 @@ One list, three parts:
    "Nothing was logged yesterday." (`yesterday-empty`). Test: `testYesterdayFoldsOpenUnderToday`.
    **Since 1.25 the Yesterday, This week and Last week lines are three small cards on one line (see §1.25); `yesterday-toggle`, `this-week-toggle`, `last-week-toggle` and the summary/week cards of 1.15, 1.17, 1.20 and 1.22 are replaced by `day-tile-*`.**
 
-Toolbar: the map (`home-map`, 1.8) opens the map on Today (§14; since 1.25 it has a Today / This week / Last week / Month switch). The globe (`home-language`) picks the dictation language — English (en-US),
+Toolbar: the map (`home-map`, 1.8) opens the map on Today (§14; since 1.25 it has a Today / This week / Last week / Month switch). Since 1.53 the dictation language is in Settings (`settings-language`); before, the globe (`home-language`) picked it — English (en-US),
 Svenska (sv-SE), Deutsch (de-DE); stored as `dictationLanguage`. The chart
 (`home-statistics`) opens Statistics (§10). The gear (`home-settings`) opens Settings.
 
@@ -1134,3 +1134,42 @@ Before (1.41): a receipt could be read only after starting an expense with a few
 
 ## 1.52 · Course line in How it works (8 Dec 2026)
 - How it works (`GuidePage`, GuideViews.swift) starts with one row, "Course: learn it with a practice screen" (id `guide-course`), a `Link` that opens https://claude.ai/artifact/8U8HWHvUNAma25738Utyma in the browser, in the app's accent colour. No new mark, so "Signs in this app" is unchanged. What's new has a 1.52 entry. No change to the data model.
+
+## 1.53 · Go button like Scan, language in Settings, no title (his asks, 17 Dec 2026)
+
+- `home-type-go`: a capsule like `home-scan-receipt` — "Go" in `.subheadline` semibold, white, 14 pt side padding, 30 pt high,
+  accent fill; while the field is empty (`typedEmpty`) the fill is accent at 45 % and the button is disabled. `.fixedSize()` so the
+  typing field gives way, not the button.
+- The globe menu (`home-language`) is gone from the main screen's toolbar. Settings has a new section with a Picker
+  "Dictation language" (`settings-language`): English en-US, Svenska sv-SE, Deutsch de-DE; same `@AppStorage("dictationLanguage")`,
+  so the chosen language is kept. Footer: "The language you speak to the microphone on the main screen."
+- The main screen's title ("AMS Manual Expenses", principal toolbar Text since 1.36) is removed: `navigationTitle("")`, no
+  principal item. Toolbar keeps map, Statistics, Settings on the right. Display name and file names unchanged.
+- Bottom bar (his ask): `ToolbarItemGroup(placement: .bottomBar)` with a Spacer each side — Map (`home-map`), Statistics
+  (`home-statistics`), Settings (`home-settings`); each `BottomButton`: SF Symbol 20 pt in a 24 pt frame over its word in
+  `.caption2`, min width 64. The top navigation bar is hidden on the main screen (`.toolbar(.hidden, for: .navigationBar)`);
+  pushed screens keep theirs.
+- Today frame (his ask): every row of the Today section draws `FramedRow` as its background — grouped-background fill and a
+  1 pt `strokeBorder` in accent at 55 %, radius 26 (matches the iOS 26 section corners); top edge on the first row (card, or the
+  empty line), bottom edge on the last row; open edges are pushed 2 pt outside so the frame runs unbroken. Swipes unchanged.
+- Go when empty: `Color("AccentColor")` at 45 % (not `Color.accentColor`, which turns grey when disabled), `.buttonStyle(.plain)`.
+- Top line on ONE line (his ask, with his screenshot): time 20 pt bold rounded · date (`.caption`, fixed) over town
+  (`.caption`, the part of `placeName` before the first comma, truncates) · Spacer · wallet (`home-cash`) · currency button
+  (`.footnote` bold, 8 pt padding, 26 pt high). Before: 32 pt time + currency on line 1, date · place on line 2.
+- Count cash (his ask): `home-cash` = `WalletBadge` (SF `wallet.bifold` 13 pt + the sum in `.footnote` bold, white on brown —
+  brown = cash, as the Cash button; 26 pt high, radius 7); no sum before the first count. Tap → camera (photo library where
+  there is no camera; the fixed test picture in UI tests) → `CashCountSheet` ("Count cash", Cancel / Save): photo thumb,
+  "Counting the money…", then the sum (`cash-total`), one Stepper per value (`cash-piece-N`, 0…99), "Add a note or coin"
+  menu (`cash-add`, 500 … 0.1), footer "Tap − or + where the count is wrong. The photo is read on this iPhone and not kept."
+- Reading (`CashReader`): iOS 27 FoundationModels, `SystemLanguageModel.default` with `.vision`; prompt + `Attachment(cgImage,
+  orientation:)`, guided output `SeenCash { currency, pieces[{value, count}] }`. The sum is NEVER the model's: Core
+  `CashCount.tidy` (drops ≤0 / non-finite / zero counts, joins equal values to the cent, biggest first) and `CashCount.total`
+  (in cents). Currency: the model's 3-letter code, else the app's current currency. Errors shown in orange in the sheet:
+  not on this iPhone (no Apple Intelligence / older iOS), nothing found, failed — each says to add by hand. UI tests:
+  fixed answer 2×20, 1×5, 3×1 = 48.
+- Kept: `@AppStorage` `cashTotal` (−1 = never) and `cashCurrency` — this iPhone only, not synced, not an expense, in no total.
+  Wallet text `CashCount.short` ("85", "12.50") + sign (EUR €, SEK/NOK/DKK kr, USD $, GBP £, else the code). Picture mode
+  shows an invented "640 kr".
+- Tests: Core `CashCountTests` (tidy, total, short); UI `testTheWalletCountsCash` (tap wallet → 48 → Save → wallet says 48).
+- Guide "Say it": mark 7 (bottom buttons), mark 8 (wallet) + a plain line on the sheet; Signs: brown wallet, pale Go, teal frame;, line 5 mentions the frame; two plain lines added (tap an expense to change it; language in Settings); pictures retaken.
+- Signs in this app: no change (the globe was not listed). Tests: no new rule, no new screen — none added.

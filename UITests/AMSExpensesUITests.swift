@@ -52,6 +52,21 @@ final class AMSExpensesUITests: XCTestCase {
         XCTAssertEqual(top.label, marketing, "What's new starts at \(top.label) but the app is \(marketing)")
     }
 
+    /// 1.53: the wallet counts the cash in a photo (a fixed answer in tests: 2 × 20, 1 × 5, 3 × 1 = 48),
+    /// Save puts the sum inside the wallet on the top line.
+    func testTheWalletCountsCash() {
+        let app = launch()
+        let wallet = app.buttons["home-cash"]
+        XCTAssertTrue(wallet.waitForExistence(timeout: 10), "no wallet on the top line")
+        wallet.tap()
+        let total = app.staticTexts["cash-total"]
+        XCTAssertTrue(total.waitForExistence(timeout: 10), "the count shows no sum")
+        XCTAssertTrue(total.label.hasPrefix("48"), "the sum reads '\(total.label)', not 48")
+        app.buttons["cash-save"].tap()
+        XCTAssertTrue(wallet.waitForExistence(timeout: 5))
+        XCTAssertTrue(wallet.label.contains("48"), "the wallet reads '\(wallet.label)', not 48")
+    }
+
     /// A typed sentence opens for checking, read the right way, and Save puts it in today's list.
     func testATypedExpenseIsCheckedAndSaved() {
         let app = launch()

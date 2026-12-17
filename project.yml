@@ -12,7 +12,7 @@ settings:
     DEVELOPMENT_TEAM: D24ENP83QQ
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.52"
+    MARKETING_VERSION: "1.53"
     CURRENT_PROJECT_VERSION: "1"
 packages:
   # The parser — everything the app knows about reading a sentence, with no screen in it.
@@ -38,6 +38,8 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         INFOPLIST_FILE: App/Config/Info.plist
+        # 1.53: Count cash uses Apple's on-device model (iOS 27); weak, so older iOS still opens the app.
+        OTHER_LDFLAGS: "$(inherited) -weak_framework FoundationModels"
         GENERATE_INFOPLIST_FILE: NO
     entitlements:
       path: App/Config/App.entitlements

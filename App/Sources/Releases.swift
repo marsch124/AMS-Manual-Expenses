@@ -9,6 +9,18 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.53", date: "17 December 2026", lines: [
+            "Changed: the Go button next to the typing field is now a full-colour capsule with white letters, the same height and look as the Scan receipt button below it. Before (1.52) it was a small blue word. While the field is empty it is pale and does nothing.",
+            "Moved: the dictation language (English, Svenska, Deutsch) is now in Settings, as “Dictation language” at the top of the second group. Before, it was the globe at the top left of the main screen. Your chosen language stays as it was.",
+            "Removed: the name “AMS Manual Expenses” at the top of the main screen. The top now shows only the map, Statistics and Settings buttons, which gives the list a little more room. The name under the app icon (“AMS Expenses”) and the file names stay as they were.",
+            "Moved: Map, Statistics and Settings are now at the bottom of the main screen, side by side in the middle, each with its word under the symbol. Before, they were three symbols without words at the top right.",
+            "New: a thin frame in the app colour around the Today panel (today's total, the week bars and today's expenses), so it stands out from the rest. Before, it had no frame.",
+            "New: Count cash. The top line now has a small brown wallet. Tap it and take a photo of the money in your pocket or purse. The iPhone looks at the photo and finds each banknote and coin. A page “Count cash” shows what it found, for example “20 € × 2”, and the sum. Fix a count with − or +, or add a note or coin it missed with “Add a note or coin”. Save puts the sum inside the wallet, for example “48 €”. Cancel leaves the wallet as it was.",
+            "The photo is read by Apple’s own AI on the iPhone: nothing is sent anywhere, nothing costs money, and the photo is not kept. It needs Apple Intelligence turned on; without it the page says so and you add the notes and coins by hand.",
+            "The sum is added up by the app itself from the notes and coins, not guessed. The wallet keeps the last count on this iPhone until you count again; it is not an expense and is not in the totals.",
+            "Changed: the top line is now one line: the time (smaller), the date with the town under it, the wallet, and the currency button. Before it was two lines: the big time with the currency, and the date and place under it. The place shows the town only, for example “Torremolinos”, so it fits.",
+            "Guide: How it works (Say it) has new pictures by day and night, number 7 for the bottom buttons and number 8 for the wallet, and says where the language is now and that a tap on an expense lets you change it.",
+        ]),
         Release(version: "1.52", date: "8 December 2026", lines: [
             "New: How it works starts with a line, “Course: learn it with a practice screen”. A tap opens this app's course in the browser: a practice screen where you try every part without touching your own expenses.",
             "Before: How it works began straight with the first part. Now: the course line is first, then the parts as before.",
@@ -377,16 +389,22 @@ enum Releases {
 enum Guide {
     static let parts: [GuidePart] = [
         GuidePart(title: "Say it", picture: "home", marks: [
-            GuideMark(1, 330, 160), GuideMark(2, 40, 296), GuideMark(3, 190, 296),
-            GuideMark(4, 175, 345), GuideMark(5, 175, 405), GuideMark(6, 276, 760),
+            GuideMark(1, 330, 100), GuideMark(2, 30, 150), GuideMark(3, 200, 158),
+            GuideMark(4, 103, 249), GuideMark(5, 175, 345), GuideMark(6, 264, 710),
+            GuideMark(7, 48, 822), GuideMark(8, 245, 100),
         ], lines: [
             .n(1, "The currency button: “SEK · auto” is chosen by itself; tap it to fix one."),
             .n(2, "Tap the microphone and say what you paid, for example “Coffee 45 kronor”."),
             .n(3, "Or type the same sentence here and tap Go."),
             .n(4, "The small buttons log your usual expenses again with one tap."),
-            .n(5, "Today: the total, the number of expenses and this week as small bars."),
+            .n(5, "Today, in its thin frame: the total, the number of expenses, this week as small bars, and today's expenses."),
             .n(6, "Yesterday, This week and Last week: tap a card to open its expenses."),
+            .n(7, "Map, Statistics and Settings: at the bottom of the screen."),
+            .n(8, "The brown wallet: tap it, photograph the money in your pocket, and the iPhone counts it."),
+            .plain("Check the notes and coins it found, fix a count with − or +, then Save: the sum shows in the wallet."),
             .plain("Swipe an expense to the left to delete it, to the right for “Same again”."),
+            .plain("Tap an expense to change it: description, amount, category, line, for whom."),
+            .plain("The language you speak is in Settings › Dictation language."),
         ]),
         GuidePart(title: "Home Screen actions and Action button", lines: [
             .plain("Press and hold the app icon on the Home Screen to see four actions."),
@@ -476,6 +494,9 @@ enum Guide {
             .plain("Blue, yellow and green tags: who it was for (Martin, AMS, Anna). A grey tag is an older expense with another name, kept as it was; Statistics › Not assigned changes them."),
             .plain("The four buttons on the check sheet: the full-colour one is chosen."),
             .plain("Brown “Cash” and indigo “Card” buttons: how it was paid; the full-colour one is chosen."),
+            .plain("Brown wallet on the top line: the cash you last counted; tap it to count again."),
+            .plain("A pale Go button: type something first; full colour: tap to check it."),
+            .plain("A thin teal frame: today's panel."),
             .plain("A small grey word “Card” under a description: that expense was paid by card."),
             .plain("Orange “· SEK 120 over”: this week is above your weekly budget."),
             .plain("A round coloured icon at the left of a row: the category."),

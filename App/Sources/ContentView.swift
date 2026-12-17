@@ -14,6 +14,15 @@ struct ContentView: View {
     /// Empty means automatic (from location).
     @AppStorage("manualCurrency") private var manualCurrency = ""
     @AppStorage("dictationLanguage") private var language = "en-US"
+    /// 1.53: the last cash count (on this iPhone only); -1 = never counted.
+    @AppStorage("cashTotal") private var cashTotal = -1.0
+    @AppStorage("cashCurrency") private var cashCurrency = ""
+    @State private var showCashCamera = false
+    @State private var showCashLibrary = false
+    @State private var cashItem: PhotosPickerItem?
+    @State private var cashImage: CashImage?
+    @State private var cashShot: UIImage?
+    @State private var cashTrouble = false
     @AppStorage(CategoryList.defaultKey) private var defaultCategory = CategoryList.initialDefault
     @State private var typed = ""
     @State private var draft: Draft?
@@ -122,6 +131,7 @@ struct ContentView: View {
                     if todays.isEmpty {
                         Text("No expenses yet today.").foregroundStyle(.secondary)
                             .accessibilityIdentifier("today-empty")
+                            .listRowBackground(FramedRow(top: true, bottom: true))
                     } else {
                         // 1.9: the Today card — today's total, big, and how many;
                         // 1.10 (his pick B): this week's days as small bars on the right.
@@ -143,6 +153,7 @@ struct ContentView: View {
                         }
                         // 1.11 (his ask): tight — no extra space, and no "This week" line under the card.
                         .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                        .listRowBackground(FramedRow(top: true, bottom: todays.isEmpty))
                     }
                     ForEach(Array(todays.enumerated()), id: \.element.id) { index, expense in
                         Button { draft = Draft(editing: expense) } label: { ExpenseRow(expense: expense) }
@@ -150,6 +161,7 @@ struct ContentView: View {
                             // 1.11 (his ask): slimmer rows.
                             .listRowInsets(EdgeInsets(top: 3, leading: 16, bottom: 3, trailing: 16))
                             .accessibilityIdentifier("expense-row-\(index)")
+                            .listRowBackground(FramedRow(top: false, bottom: index == todays.count - 1))
                             // 1.9: swipe to the right = log the same one again now.
                             .swipeActions(edge: .leading) {
                                 Button { sameAgain(expense) } label: {
@@ -243,46 +255,30 @@ struct ContentView: View {
             // 1.11 (his ask): less space between the parts of the screen and between rows.
             .listSectionSpacing(.compact)
             .environment(\.defaultMinListRowHeight, 34)
-            .navigationTitle("AMS Manual Expenses")
+            // 1.53 (his ask): no app name in the header; the language moved to Settings.
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.hidden, for: .navigationBar)
             .toolbar {
-                // 1.36: the full name "AMS Manual Expenses" shrinks a little to fit, never cut off.
-                ToolbarItem(placement: .principal) {
-                    Text("AMS Manual Expenses")
-                        .font(.headline)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .accessibilityAddTraits(.isHeader)
-                }
-                ToolbarItem(placement: .topBarLeading) {
-                    Menu {
-                        Picker("Dictation language", selection: $language) {
-                            Text("English").tag("en-US")
-                            Text("Svenska").tag("sv-SE")
-                            Text("Deutsch").tag("de-DE")
-                        }
-                    } label: {
-                        Image(systemName: "globe")
-                    }
-                    .accessibilityIdentifier("home-language")
-                }
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    // 1.8: today's expenses on a map (concept B).
+                // 1.53 (his ask): Map, Statistics and Settings at the bottom, centred, each with its word.
+                ToolbarItemGroup(placement: .bottomBar) {
+                    Spacer()
                     NavigationLink { TodayMapScreen(all: expenses) } label: {
-                        Image(systemName: "map")
+                        BottomButton(word: "Map", symbol: "map")
                     }
-                    .accessibilityLabel("On the map")
+                    .accessibilityLabel("Map")
                     .accessibilityIdentifier("home-map")
                     NavigationLink { StatisticsScreen() } label: {
-                        Image(systemName: "chart.bar")
+                        BottomButton(word: "Statistics", symbol: "chart.bar")
                     }
                     .accessibilityLabel("Statistics")
                     .accessibilityIdentifier("home-statistics")
                     Button { showSettings = true } label: {
-                        Image(systemName: "gearshape")
+                        BottomButton(word: "Settings", symbol: "gearshape")
                     }
                     .accessibilityLabel("Settings")
                     .accessibilityIdentifier("home-settings")
+                    Spacer()
                 }
             }
             .navigationDestination(isPresented: $pictureMap) { TodayMapScreen(all: expenses) }
@@ -391,33 +387,88 @@ struct ContentView: View {
     /// 1.32 (his ask): the currency sits beside the time only, so the date and place line has the
     /// whole width of the card. Before, the currency stood beside both lines and the line was cut
     /// off ("Sun, 22… · Benalm…"). The date never shrinks; only a very long place is shortened.
+    /// 1.53 (his ask): everything on one line — time, date, place, the cash wallet, the currency.
     private var header: some View {
         TimelineView(.everyMinute) { context in
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .center, spacing: 8) {
-                    Text(context.date, format: .dateTime.hour().minute())
-                        .font(.system(size: 32, weight: .bold, design: .rounded))
-                        .monospacedDigit()
-                    Spacer(minLength: 0)
-                    currencyButton
-                }
-                HStack(spacing: 4) {
+            HStack(alignment: .center, spacing: 5) {
+                Text(context.date, format: .dateTime.hour().minute())
+                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .fixedSize()
+                VStack(alignment: .leading, spacing: 0) {
                     Text(context.date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated))
                         .fixedSize()
                         .accessibilityIdentifier("home-date")
-                    Text("·")
-                    Image(systemName: "location.fill").font(.caption2)
-                    Text(location.placeName ?? TimeZone.current.identifier)
-                        .truncationMode(.tail)
-                        .accessibilityIdentifier("home-place")
+                    HStack(spacing: 2) {
+                        Image(systemName: "location.fill").font(.system(size: 8))
+                        // 1.53: the town only, so the one line has room.
+                        Text((location.placeName ?? TimeZone.current.identifier).split(separator: ",").first.map(String.init) ?? "")
+                            .truncationMode(.tail)
+                            .accessibilityIdentifier("home-place")
+                    }
                 }
-                .font(.footnote)
+                .font(.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
+                Spacer(minLength: 0)
+                Button { startCashCount() } label: { WalletBadge(text: cashText) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(cashText.map { "Cash in the wallet: \($0). Tap to count again" } ?? "Count cash")
+                    .accessibilityIdentifier("home-cash")
+                currencyButton
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+        // The count opens only after the camera has gone, else the sheet may not show at all.
+        .fullScreenCover(isPresented: $showCashCamera, onDismiss: {
+            if let shot = cashShot { cashShot = nil; cashImage = CashImage(image: shot) }
+        }) {
+            CameraPicker { image in cashShot = image }
+                .ignoresSafeArea()
+        }
+        .photosPicker(isPresented: $showCashLibrary, selection: $cashItem, matching: .images)
+        .onChange(of: cashItem) { _, item in
+            guard let item else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
+                    cashImage = CashImage(image: image)
+                } else {
+                    cashTrouble = true
+                }
+                cashItem = nil
+            }
+        }
+        .alert("Could not open that photo", isPresented: $cashTrouble) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Try another photo, or take one with the camera.")
+        }
+        .sheet(item: $cashImage) { shot in
+            CashCountSheet(image: shot.image, fallbackCurrency: defaultCurrency) { total, currency in
+                cashTotal = total
+                cashCurrency = currency
+            }
+        }
     }
+
+    /// The text inside the wallet, e.g. "85 €" — nil before the first count.
+    private var cashText: String? {
+        // Picture mode: an invented count, so the guide shows the wallet with a sum.
+        if ExpensesApp.picture.sample { return "640 kr" }
+        guard cashTotal >= 0 else { return nil }
+        let signs = ["EUR": "€", "SEK": "kr", "USD": "$", "GBP": "£", "NOK": "kr", "DKK": "kr"]
+        let sign = signs[cashCurrency] ?? cashCurrency
+        return sign.isEmpty ? CashCount.short(cashTotal) : "\(CashCount.short(cashTotal)) \(sign)"
+    }
+
+    private func startCashCount() {
+        if ExpensesApp.uiTesting { cashImage = CashImage(image: Photos.testImage) }
+        else if UIImagePickerController.isSourceTypeAvailable(.camera) { showCashCamera = true }
+        else { showCashLibrary = true }
+    }
+
+    private var typedEmpty: Bool { typed.trimmingCharacters(in: .whitespaces).isEmpty }
 
     private var currencyButton: some View {
         Menu {
@@ -428,11 +479,11 @@ struct ContentView: View {
         } label: {
             Text(manualCurrency.isEmpty ? "\(defaultCurrency) · auto" : defaultCurrency)
                 .bold()
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
+                .padding(.horizontal, 8)
+                .frame(height: 26)
                 .background(Capsule().fill(Color.accentColor.opacity(0.15)))
         }
-        .font(.subheadline)
+        .font(.footnote)
         .fixedSize()
         .accessibilityIdentifier("home-currency")
     }
@@ -464,10 +515,19 @@ struct ContentView: View {
                         .onSubmit { handle(typed) }
                         .focused($typingFocused)
                         .accessibilityIdentifier("home-type-field")
-                    Button("Go") { handle(typed) }
-                        .buttonStyle(.borderless)
-                        .disabled(typed.trimmingCharacters(in: .whitespaces).isEmpty)
-                        .accessibilityIdentifier("home-type-go")
+                    // 1.53 (his ask): Go is a full-colour capsule like Scan, same height.
+                    Button { handle(typed) } label: {
+                        Text("Go")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 14)
+                            .frame(height: 30)
+                            .background(Capsule().fill(Color("AccentColor").opacity(typedEmpty ? 0.45 : 1)))
+                    }
+                    .buttonStyle(.plain)
+                    .fixedSize()
+                    .disabled(typedEmpty)
+                    .accessibilityIdentifier("home-type-go")
                 }
                 // 1.42 (his ask): scan a receipt — the photo is read and the check sheet opens filled in.
                 HStack(spacing: 8) {
@@ -1306,4 +1366,47 @@ struct WeekBars: View {
         if day.isFuture || day.kronor == 0 { return Color.secondary.opacity(0.2) }
         return Color.accentColor.opacity(0.35)
     }
+}
+
+/// 1.53 (his ask): a thin frame around the Today panel. Each row draws its part of the frame —
+/// the sides always, the top on the first row, the bottom on the last — so swipes and rows stay as they were.
+struct FramedRow: View {
+    let top: Bool
+    let bottom: Bool
+    private let radius: CGFloat = 26
+    private let line: CGFloat = 1
+
+    var body: some View {
+        let shape = UnevenRoundedRectangle(topLeadingRadius: top ? radius : 0, bottomLeadingRadius: bottom ? radius : 0,
+                                           bottomTrailingRadius: bottom ? radius : 0, topTrailingRadius: top ? radius : 0)
+        ZStack {
+            Color(.secondarySystemGroupedBackground)
+            shape
+                .strokeBorder(Color.accentColor.opacity(0.55), lineWidth: line)
+                // Open edges are pushed outside the row, so the frame runs on unbroken from row to row.
+                .padding(.top, top ? 0 : -2)
+                .padding(.bottom, bottom ? 0 : -2)
+        }
+        .clipped()
+    }
+}
+
+/// 1.53: a button in the bottom bar — its symbol over its word.
+struct BottomButton: View {
+    let word: String
+    let symbol: String
+
+    var body: some View {
+        VStack(spacing: 1) {
+            Image(systemName: symbol).font(.system(size: 20)).frame(height: 24)
+            Text(word).font(.caption2)
+        }
+        .frame(minWidth: 64)
+    }
+}
+
+/// 1.53: the photo to count, as a sheet item.
+struct CashImage: Identifiable {
+    let id = UUID()
+    let image: UIImage
 }

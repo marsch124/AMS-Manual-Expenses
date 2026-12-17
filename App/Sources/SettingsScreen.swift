@@ -9,6 +9,8 @@ struct SettingsScreen: View {
     /// 1.19: the weekly budget in kronor; 0 = none.
     @AppStorage("weeklyBudget") private var weeklyBudget = 0.0
     @State private var budgetText = ""
+    /// 1.53 (his ask): the dictation language lives here now, not in the main screen's header.
+    @AppStorage("dictationLanguage") private var language = "en-US"
     @State private var choosingStewardFolder = false
     @State private var stewardFolderName = StewardFolder.name
 
@@ -34,6 +36,16 @@ struct SettingsScreen: View {
                         }
                     }
                     .accessibilityIdentifier("settings-steward-folder")
+                }
+                Section {
+                    Picker("Dictation language", selection: $language) {
+                        Text("English").tag("en-US")
+                        Text("Svenska").tag("sv-SE")
+                        Text("Deutsch").tag("de-DE")
+                    }
+                    .accessibilityIdentifier("settings-language")
+                } footer: {
+                    Text("The language you speak to the microphone on the main screen.")
                 }
                 Section {
                     HStack {
