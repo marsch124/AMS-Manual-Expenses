@@ -1188,3 +1188,21 @@ Before (1.41): a receipt could be read only after starting an expense with a few
 - Count sheet footer adds "Later cash expenses come off the wallet; press and hold it for the details."
 - Tests: Core `testWhatIsLeftIsTheCountMinusLaterCashInTheSameCurrency`; UI `testTheWalletCountsCash` extended (48, then
   "Coffee 8" → "left: 40"). Guide: Say it + Signs (wallet, line). Picture mode shows 640 kr at 70 %.
+
+## 1.55 · Cash out, orange wallet when overspent (his yes, 17 Dec 2026)
+
+- Hold menu (`.contextMenu` on `home-cash`) gets "Cash out…" (`home-cash-out`, only after a first count), opened 0.5 s after the
+  menu closes. `CashOutSheet` (half height): "Amount" decimal field (`cashout-amount`, `Budget.parse`, comma or dot) + the count's
+  currency; footer "Added to what is in the wallet now. Use it after a cash machine. To start from a real count, use Count again.";
+  Cancel / Add (`cashout-add`, disabled at 0 or above 100 000).
+- Add: `cashTotal = CashCount.afterCashOut(left:amount:)` = max(0, left) + amount (to the cent; bad amounts change nothing) and
+  `cashCountedAt = now` — the wallet starts again from there, so an overspent wallet becomes exact.
+- After Add: `cashFromCashOut = true` (@AppStorage; a photo count sets it false) → the hold menu says "Cash out today at 12:10: 100 kr"
+  instead of "Counted …". An empty count currency falls back to the app's currency. A typed amount that is 0 or too big shows an
+  orange hint "Type an amount above 0, for example 500 or 12,50." (`cashout-hint`). Keyboard focus is asked 0.45 s after opening.
+- Overspent (`CashCount.overspent`: cash spent since the count > counted): `WalletBadge(overspent:)` fills deep orange
+  (`WalletBadge.deepOrange` 0.78/0.36/0.0, dark enough for white letters; not red: no alarm),
+  shows "Count" instead of the sum, no bottom line; VoiceOver "More cash spent than counted. Tap to count again". Tap = count.
+- Tests: Core `testCashOutAddsToWhatIsLeftAndOverspendingIsSeen`; UI `testTheWalletCountsCash` goes on: "Lunch 50" → orange
+  ("More cash spent…"), hold → Cash out 100 → "left: 100". Signs: orange wallet. Guide Say it: a Cash out line. Pictures unchanged
+  (picture mode shows the brown wallet).

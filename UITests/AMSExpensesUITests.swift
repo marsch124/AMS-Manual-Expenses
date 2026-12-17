@@ -75,6 +75,28 @@ final class AMSExpensesUITests: XCTestCase {
         app.buttons["entry-save"].tap()
         expectation(for: NSPredicate(format: "label CONTAINS 'left: 40'"), evaluatedWith: wallet)
         waitForExpectations(timeout: 10)
+
+        // 1.55: spending more than is left turns the wallet orange ("Count").
+        field.tap()
+        field.typeText("Lunch 50")
+        app.buttons["home-type-go"].tap()
+        XCTAssertTrue(app.buttons["entry-save"].waitForExistence(timeout: 10))
+        app.buttons["entry-save"].tap()
+        expectation(for: NSPredicate(format: "label BEGINSWITH 'More cash spent'"), evaluatedWith: wallet)
+        waitForExpectations(timeout: 10)
+
+        // 1.55: Cash out from the hold menu starts the wallet again from the amount.
+        wallet.press(forDuration: 1.2)
+        let cashOut = app.buttons["home-cash-out"]
+        XCTAssertTrue(cashOut.waitForExistence(timeout: 5), "no Cash out in the hold menu")
+        cashOut.tap()
+        let amount = app.textFields["cashout-amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: 5), "the Cash out page did not open")
+        amount.tap()
+        amount.typeText("100")
+        app.buttons["cashout-add"].tap()
+        expectation(for: NSPredicate(format: "label CONTAINS 'left: 100'"), evaluatedWith: wallet)
+        waitForExpectations(timeout: 10)
     }
 
     /// A typed sentence opens for checking, read the right way, and Save puts it in today's list.

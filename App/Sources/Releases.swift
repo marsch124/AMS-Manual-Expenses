@@ -9,6 +9,11 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.55", date: "17 December 2026", lines: [
+            "New: Cash out. Press and hold the wallet and tap “Cash out…”. A small page asks for the amount, with Cancel and Add. Add puts it into the wallet on top of what is left, for example 40 kr left + 500 kr from the cash machine = 540 kr, and the thin line is full again. Before (1.54) the only way to add cash was to photograph all of it again.",
+            "New: when you have spent more cash than the wallet had (for example after getting cash you did not add), the wallet turns orange and says “Count” instead of “0 kr”. Tap it to count again, or press and hold for Cash out. Before, it quietly showed 0 kr; the reason was only in the press-and-hold menu.",
+            "Guide: How it works (Say it) and Signs in this app explain Cash out and the orange wallet.",
+        ]),
         Release(version: "1.54", date: "17 December 2026", lines: [
             "Changed: the wallet now shows what is LEFT, not only what you counted. Before (1.53) it showed the last count, for example “640 kr”, and stayed the same. Now every cash expense you log after the count, in the same currency, comes off: count 640 kr, log a coffee of 45 kr in cash, and the wallet says “595 kr”.",
             "New: a thin white line along the bottom of the wallet shows how much of the count is still there. Full width = nothing spent yet; half = half spent; gone = all spent. A faint line behind it shows the full length. It takes no extra room.",
@@ -410,6 +415,7 @@ enum Guide {
             .n(8, "The brown wallet: tap it, photograph the money in your pocket, and the iPhone counts it."),
             .plain("Check the notes and coins it found, fix a count with − or +, then Save: the sum shows in the wallet."),
             .plain("Cash expenses logged later come off the wallet; its bottom line gets shorter. Press and hold it to see when you counted."),
+            .plain("Got cash from a machine? Press and hold the wallet, tap Cash out…, type the amount, Add."),
             .plain("Swipe an expense to the left to delete it, to the right for “Same again”."),
             .plain("Tap an expense to change it: description, amount, category, line, for whom."),
             .plain("The language you speak is in Settings › Dictation language."),
@@ -504,6 +510,7 @@ enum Guide {
             .plain("Brown “Cash” and indigo “Card” buttons: how it was paid; the full-colour one is chosen."),
             .plain("Brown wallet on the top line: the cash left from your last count; tap to count again, press and hold for the details."),
             .plain("The thin white line at the bottom of the wallet: how much of the count is left; full width = nothing spent."),
+            .plain("Orange wallet with “Count”: more cash spent than it had; tap to count again."),
             .plain("A pale Go button: type something first; full colour: tap to check it."),
             .plain("A thin teal frame: today's panel."),
             .plain("A small grey word “Card” under a description: that expense was paid by card."),

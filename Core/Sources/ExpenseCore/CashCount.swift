@@ -70,4 +70,16 @@ public enum CashCount {
         let share = counted > 0 ? min(1, left / counted) : 0
         return (left, spent, share)
     }
+
+    /// 1.55 (his yes): cash taken out (or got back) goes into the wallet. The new start is what is
+    /// left now plus the amount, counted from now on — so an overspent wallet starts clean again.
+    public static func afterCashOut(left: Double, amount: Double) -> Double {
+        guard amount.isFinite, amount > 0, amount <= maxValue else { return left }
+        return (max(0, left) * 100 + amount * 100).rounded() / 100
+    }
+
+    /// 1.55: more cash spent since the count than was counted — the wallet asks to be counted again.
+    public static func overspent(counted: Double, spent: Double) -> Bool {
+        spent > counted
+    }
 }

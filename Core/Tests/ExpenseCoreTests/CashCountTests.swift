@@ -30,4 +30,13 @@ final class CashCountTests: XCTestCase {
         XCTAssertEqual(CashCount.left(counted: 50, currency: " eur", since: count, spends: spends).spent, 12.5)
         XCTAssertEqual(CashCount.left(counted: 10, currency: "EUR", since: count, spends: spends).left, 0)
     }
+
+    func testCashOutAddsToWhatIsLeftAndOverspendingIsSeen() {
+        XCTAssertEqual(CashCount.afterCashOut(left: 37.5, amount: 100), 137.5)
+        XCTAssertEqual(CashCount.afterCashOut(left: 0, amount: 50), 50)
+        XCTAssertEqual(CashCount.afterCashOut(left: 20, amount: -5), 20)
+        XCTAssertEqual(CashCount.afterCashOut(left: 20, amount: .infinity), 20)
+        XCTAssertTrue(CashCount.overspent(counted: 10, spent: 12))
+        XCTAssertFalse(CashCount.overspent(counted: 10, spent: 10))
+    }
 }

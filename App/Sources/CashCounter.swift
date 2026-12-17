@@ -79,12 +79,20 @@ struct WalletBadge: View {
     let text: String?
     /// Left ÷ counted, 0…1; nil before the first count.
     var share: Double? = nil
+    /// 1.55: more spent than counted — orange, and the word "Count" instead of the sum.
+    var overspent = false
+    /// A deep orange, dark enough for white letters by day and by night.
+    static let deepOrange = Color(red: 0.78, green: 0.36, blue: 0.0)
 
     var body: some View {
         HStack(spacing: 3) {
             Image(systemName: "wallet.bifold")
                 .font(.system(size: 13, weight: .semibold))
-            if let text {
+            if overspent {
+                Text("Count")
+                    .font(.footnote.weight(.bold))
+                    .lineLimit(1)
+            } else if let text {
                 Text(text)
                     .font(.footnote.weight(.bold))
                     .monospacedDigit()
@@ -94,9 +102,9 @@ struct WalletBadge: View {
         .foregroundStyle(.white)
         .padding(.horizontal, 7)
         .frame(minHeight: 26)
-        .background(RoundedRectangle(cornerRadius: 7).fill(Color.brown))
+        .background(RoundedRectangle(cornerRadius: 7).fill(overspent ? Self.deepOrange : Color.brown))
         .overlay(alignment: .bottomLeading) {
-            if let share {
+            if let share, !overspent {
                 GeometryReader { geo in
                     Capsule()
                         .fill(Color.white.opacity(0.3))
@@ -219,5 +227,61 @@ struct CashCountSheet: View {
             message = "Could not count the photo. Add the notes and coins by hand below, or tap Cancel and try again."
         }
         reading = false
+    }
+}
+
+/// 1.55 (his yes): put cash into the wallet without a photo — after a cash machine, or change back.
+struct CashOutSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let currency: String
+    let onAdd: (Double) -> Void
+    @State private var text = ""
+    @FocusState private var focused: Bool
+
+    private var amount: Double { Budget.parse(text) }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    HStack {
+                        Text("Amount")
+                        TextField("0", text: $text)
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.trailing)
+                            .focused($focused)
+                            .accessibilityIdentifier("cashout-amount")
+                        Text(currency).foregroundStyle(.secondary)
+                    }
+                } footer: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        if !text.isEmpty && (amount <= 0 || amount > CashCount.maxValue) {
+                            Text("Type an amount above 0, for example 500 or 12,50.")
+                                .foregroundStyle(.orange)
+                                .accessibilityIdentifier("cashout-hint")
+                        }
+                        Text("Added to what is in the wallet now. Use it after a cash machine. To start from a real count, use Count again.")
+                    }
+                }
+            }
+            .navigationTitle("Cash out")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }.accessibilityIdentifier("cashout-cancel")
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Add") { onAdd(amount); dismiss() }
+                        .disabled(amount <= 0 || amount > CashCount.maxValue)
+                        .accessibilityIdentifier("cashout-add")
+                }
+            }
+            // A sheet that has just opened often drops an early focus: ask again a moment later.
+            .task {
+                try? await Task.sleep(for: .milliseconds(450))
+                focused = true
+            }
+        }
+        .presentationDetents([.medium])
     }
 }

@@ -19,11 +19,14 @@ struct ContentView: View {
     @AppStorage("cashCurrency") private var cashCurrency = ""
     /// 1.54: when the last count was saved (seconds since 1970; 0 = never).
     @AppStorage("cashCountedAt") private var cashCountedAt = 0.0
+    /// 1.55: true when the wallet's start was a Cash out, not a photo count (for the hold menu's words).
+    @AppStorage("cashFromCashOut") private var cashFromCashOut = false
     @State private var showCashCamera = false
     @State private var showCashLibrary = false
     @State private var cashItem: PhotosPickerItem?
     @State private var cashImage: CashImage?
     @State private var cashShot: UIImage?
+    @State private var showCashOut = false
     @State private var cashTrouble = false
     @AppStorage(CategoryList.defaultKey) private var defaultCategory = CategoryList.initialDefault
     @State private var typed = ""
@@ -413,9 +416,10 @@ struct ContentView: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 Spacer(minLength: 0)
-                Button { startCashCount() } label: { WalletBadge(text: cashText, share: cashShare) }
+                Button { startCashCount() } label: { WalletBadge(text: cashText, share: cashShare, overspent: cashOverspent) }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(cashText.map { "Cash left: \($0). Tap to count again, press and hold for details" } ?? "Count cash")
+                    .accessibilityLabel(cashOverspent ? "More cash spent than counted. Tap to count again"
+                                        : cashText.map { "Cash left: \($0). Tap to count again, press and hold for details" } ?? "Count cash")
                     .accessibilityIdentifier("home-cash")
                     // 1.54 (his yes): press and hold = when it was counted and what was spent since.
                     .contextMenu {
@@ -428,6 +432,12 @@ struct ContentView: View {
                         Button {
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { startCashCount() }
                         } label: { Label("Count again", systemImage: "camera") }
+                        if cashTotal >= 0 {
+                            Button {
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showCashOut = true }
+                            } label: { Label("Cash out…", systemImage: "plus") }
+                                .accessibilityIdentifier("home-cash-out")
+                        }
                     }
                 currencyButton
             }
@@ -460,11 +470,20 @@ struct ContentView: View {
         } message: {
             Text("Try another photo, or take one with the camera.")
         }
+        .sheet(isPresented: $showCashOut) {
+            CashOutSheet(currency: cashCurrency.isEmpty ? defaultCurrency : cashCurrency) { amount in
+                cashTotal = CashCount.afterCashOut(left: cashLeft?.left ?? 0, amount: amount)
+                if cashCurrency.isEmpty { cashCurrency = defaultCurrency }
+                cashCountedAt = Date().timeIntervalSince1970
+                cashFromCashOut = true
+            }
+        }
         .sheet(item: $cashImage) { shot in
             CashCountSheet(image: shot.image, fallbackCurrency: defaultCurrency) { total, currency in
                 cashTotal = total
                 cashCurrency = currency
                 cashCountedAt = Date().timeIntervalSince1970
+                cashFromCashOut = false
             }
         }
     }
@@ -493,6 +512,11 @@ struct ContentView: View {
         return cashSign(r.left)
     }
 
+    private var cashOverspent: Bool {
+        guard !ExpensesApp.picture.sample, let r = cashLeft else { return false }
+        return CashCount.overspent(counted: cashTotal, spent: r.spent)
+    }
+
     private var cashShare: Double? {
         if ExpensesApp.picture.sample { return 0.7 }
         return cashLeft?.share
@@ -503,7 +527,7 @@ struct ContentView: View {
         guard let r = cashLeft else { return nil }
         let when = Date(timeIntervalSince1970: cashCountedAt)
         let day = Calendar.current.isDateInToday(when) ? "today" : when.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
-        return ("Counted \(day) at \(when.formatted(.dateTime.hour().minute())): \(cashSign(cashTotal))",
+        return ("\(cashFromCashOut ? "Cash out" : "Counted") \(day) at \(when.formatted(.dateTime.hour().minute())): \(cashSign(cashTotal))",
                 "Cash spent since: \(cashSign(r.spent))",
                 r.spent > cashTotal ? "Spent more than counted — count again" : "Left: \(cashSign(r.left))")
     }
