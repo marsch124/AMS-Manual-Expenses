@@ -76,6 +76,9 @@ struct StatisticsScreen: View {
                 // 1.41 (his pick): the year in one page.
                 NavigationLink { YearScreen() } label: { Text("Your year") }
                     .accessibilityIdentifier("stats-year")
+                // 1.56 (his pick): cash spent each month and how often cash was added.
+                NavigationLink { CashStatsScreen() } label: { Text("Cash") }
+                    .accessibilityIdentifier("stats-cash")
             }
             // 1.44 (his pick): the grey ones, only while there are any.
             if unassignedCount > 0 {

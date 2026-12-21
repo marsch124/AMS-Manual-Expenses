@@ -28,6 +28,13 @@ struct ContentView: View {
     @State private var cashShot: UIImage?
     @State private var showCashOut = false
     @State private var cashTrouble = false
+    /// 1.56 (his picks): wallets per currency, kept as counts and adds (synced); the wallet page;
+    /// the currency the next count is for; what a count found missing.
+    @Query(sort: \CashEvent.date, order: .reverse) private var cashEvents: [CashEvent]
+    @AppStorage("cashLowLevels") private var cashLowLevels = ""
+    @State private var showWallet = false
+    @State private var countCurrency = ""
+    @State private var missingCash: MissingCash?
     @AppStorage(CategoryList.defaultKey) private var defaultCategory = CategoryList.initialDefault
     @State private var typed = ""
     @State private var draft: Draft?
@@ -357,6 +364,13 @@ struct ContentView: View {
         .onAppear {
             speech.onFinish = { handle($0) }
             if !ExpensesApp.isolated { location.refresh() }
+            if ExpensesApp.picture.screen == .wallet || ExpensesApp.picture.screen == .check {
+                Task {
+                    try? await Task.sleep(for: .milliseconds(700))
+                    if ExpensesApp.picture.screen == .wallet { showWallet = true }
+                    else if let e = expenses.first { draft = Draft(editing: e) }
+                }
+            }
             if ExpensesApp.picture.screen == .map || ExpensesApp.picture.screen == .statistics {
                 // Picture mode: push the screen once the main screen is up.
                 Task {
@@ -416,35 +430,36 @@ struct ContentView: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 Spacer(minLength: 0)
-                Button { startCashCount() } label: { WalletBadge(text: cashText, share: cashShare, overspent: cashOverspent) }
+                Button { showWallet = true } label: {
+                    WalletBadge(text: cashText, share: cashShare, overspent: cashOverspent, low: cashLow)
+                }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(cashOverspent ? "More cash spent than counted. Tap to count again"
-                                        : cashText.map { "Cash left: \($0). Tap to count again, press and hold for details" } ?? "Count cash")
+                    .accessibilityLabel(cashOverspent ? "More cash spent than the wallet held. Tap for the wallet"
+                                        : cashText.map { "Cash left: \($0)\(cashLow ? ", low" : ""). Tap for the wallet, press and hold for quick actions" } ?? "Wallet")
                     .accessibilityIdentifier("home-cash")
-                    // 1.54 (his yes): press and hold = when it was counted and what was spent since.
+                    // 1.54: press and hold = the details; 1.56: and Count, Add cash, Pay cash.
                     .contextMenu {
                         if let info = cashInfo {
-                            Text(info.counted)
-                            Text(info.spent)
-                            Text(info.left)
+                            ForEach(info, id: \.self) { Text($0) }
                         }
-                        // The menu must be gone before the camera can open.
+                        // The menu must be gone before the camera or a page can open.
                         Button {
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { startCashCount() }
-                        } label: { Label("Count again", systemImage: "camera") }
-                        if cashTotal >= 0 {
-                            Button {
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showCashOut = true }
-                            } label: { Label("Cash out…", systemImage: "plus") }
-                                .accessibilityIdentifier("home-cash-out")
-                        }
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { startCashCount(shownCurrency) }
+                        } label: { Label("Count", systemImage: "camera") }
+                        Button {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showCashOut = true }
+                        } label: { Label("Add cash…", systemImage: "plus") }
+                            .accessibilityIdentifier("home-cash-out")
+                        Button {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { payCash(shownCurrency) }
+                        } label: { Label("Pay cash", systemImage: "banknote") }
                     }
                 currencyButton
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        // 1.54: a count saved in 1.53 has no time; it starts from now, so older cash expenses do not empty the wallet.
-        .onAppear { if cashTotal >= 0 && cashCountedAt == 0 { cashCountedAt = Date().timeIntervalSince1970 } }
+        // 1.56: a count kept on this iPhone before 1.56 becomes the first event of its wallet.
+        .onAppear { moveOldCashCount() }
         .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
         // The count opens only after the camera has gone, else the sheet may not show at all.
         .fullScreenCover(isPresented: $showCashCamera, onDismiss: {
@@ -471,73 +486,129 @@ struct ContentView: View {
             Text("Try another photo, or take one with the camera.")
         }
         .sheet(isPresented: $showCashOut) {
-            CashOutSheet(currency: cashCurrency.isEmpty ? defaultCurrency : cashCurrency) { amount in
-                cashTotal = CashCount.afterCashOut(left: cashLeft?.left ?? 0, amount: amount)
-                if cashCurrency.isEmpty { cashCurrency = defaultCurrency }
-                cashCountedAt = Date().timeIntervalSince1970
-                cashFromCashOut = true
+            AddCashSheet(currency: shownCurrency, choices: Array(Set(cashCurrencies + [defaultCurrency])).sorted()) { amount, code, source in
+                context.insert(CashEvent(kind: .add, amount: amount, currency: code, source: source))
+                try? context.save()
             }
+        }
+        .sheet(isPresented: $showWallet) {
+            WalletPage(preferred: defaultCurrency,
+                       onCount: { code in DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { startCashCount(code) } },
+                       onPayCash: { code in DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { payCash(code) } })
         }
         .sheet(item: $cashImage) { shot in
-            CashCountSheet(image: shot.image, fallbackCurrency: defaultCurrency) { total, currency in
-                cashTotal = total
-                cashCurrency = currency
-                cashCountedAt = Date().timeIntervalSince1970
-                cashFromCashOut = false
+            CashCountSheet(image: shot.image, fallbackCurrency: countCurrency.isEmpty ? defaultCurrency : countCurrency) { total, currency in
+                // 1.56 (his pick): what the wallet expected, before the count replaces it.
+                let check = CashLedger.check(counted: total, currency: currency, moves: cashMoves, spends: cashSpends, at: Date())
+                context.insert(CashEvent(kind: .count, amount: total, currency: currency))
+                try? context.save()
+                if let check, CashLedger.worthSaying(check.missing) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                        missingCash = MissingCash(missing: check.missing, expected: check.expected, counted: total, currency: currency)
+                    }
+                }
             }
+        }
+        .alert(missingCash.map { $0.title } ?? "", isPresented: Binding(get: { missingCash != nil }, set: { if !$0 { missingCash = nil } }),
+               presenting: missingCash) { m in
+            if m.missing > 0 {
+                Button("Log \(WalletText.money(m.missing, m.currency)) as an expense") { logMissing(m) }
+                    .accessibilityIdentifier("missing-log")
+                Button("Leave it", role: .cancel) {}
+            } else {
+                Button("OK", role: .cancel) {}
+            }
+        } message: { m in
+            Text(m.message)
         }
     }
 
-    /// 1.54: the last count minus the cash expenses in its currency logged after it.
-    private var cashLeft: (left: Double, spent: Double, share: Double)? {
-        guard cashTotal >= 0 else { return nil }
-        let since = Date(timeIntervalSince1970: cashCountedAt)
-        // Only the expenses after the count are looked at, so a long history costs nothing.
-        let spends = expenses.lazy.filter { $0.date > since }
-            .map { CashCount.Spend(amount: $0.amount, currency: $0.currency, date: $0.date, payment: $0.payment) }
-        return CashCount.left(counted: cashTotal, currency: cashCurrency, since: since, spends: Array(spends))
+    private var cashMoves: [CashMove] { cashEvents.map(\.move) }
+    private var cashSpends: [CashCount.Spend] {
+        expenses.map { CashCount.Spend(amount: $0.amount, currency: $0.currency, date: $0.date, payment: $0.payment) }
+    }
+    private var cashCurrencies: [String] { CashLedger.currencies(cashMoves) }
+    /// The wallet on the top line: the country's currency when it has one, else the one used last.
+    private var shownCurrency: String { CashLedger.shown(cashMoves, preferring: defaultCurrency) ?? defaultCurrency }
+    private var shownWallet: WalletState? {
+        CashLedger.wallet(shownCurrency, moves: cashMoves, spends: cashSpends)
     }
 
-    private func cashSign(_ amount: Double) -> String {
-        let signs = ["EUR": "€", "SEK": "kr", "USD": "$", "GBP": "£", "NOK": "kr", "DKK": "kr"]
-        let sign = signs[cashCurrency] ?? cashCurrency
-        return sign.isEmpty ? CashCount.short(amount) : "\(CashCount.short(amount)) \(sign)"
-    }
-
-    /// The text inside the wallet, e.g. "48 €" — what is left; nil before the first count.
+    /// The text inside the wallet, e.g. "48 €" — what is left; nil before the first count or add.
     private var cashText: String? {
         // Picture mode: an invented count, so the guide shows the wallet with a sum.
         if ExpensesApp.picture.sample { return "640 kr" }
-        guard let r = cashLeft else { return nil }
-        return cashSign(r.left)
+        return shownWallet.map { WalletText.money($0.left, $0.currency) }
     }
 
     private var cashOverspent: Bool {
-        guard !ExpensesApp.picture.sample, let r = cashLeft else { return false }
-        return CashCount.overspent(counted: cashTotal, spent: r.spent)
+        guard !ExpensesApp.picture.sample else { return false }
+        return shownWallet?.overspent ?? false
+    }
+
+    private var cashLow: Bool {
+        guard !ExpensesApp.picture.sample, let w = shownWallet else { return false }
+        return CashLedger.isLow(w, level: CashLedger.levels(cashLowLevels)[w.currency])
     }
 
     private var cashShare: Double? {
         if ExpensesApp.picture.sample { return 0.7 }
-        return cashLeft?.share
+        return shownWallet?.share
     }
 
     /// The lines shown when the wallet is pressed and held.
-    private var cashInfo: (counted: String, spent: String, left: String)? {
-        guard let r = cashLeft else { return nil }
-        let when = Date(timeIntervalSince1970: cashCountedAt)
-        let day = Calendar.current.isDateInToday(when) ? "today" : when.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
-        return ("\(cashFromCashOut ? "Cash out" : "Counted") \(day) at \(when.formatted(.dateTime.hour().minute())): \(cashSign(cashTotal))",
-                "Cash spent since: \(cashSign(r.spent))",
-                r.spent > cashTotal ? "Spent more than counted — count again" : "Left: \(cashSign(r.left))")
+    private var cashInfo: [String]? {
+        guard let w = shownWallet else { return nil }
+        var lines: [String] = []
+        if let at = w.countedAt, let n = w.counted { lines.append("Counted \(WalletText.when(at)): \(WalletText.money(n, w.currency))") }
+        if w.added > 0 { lines.append("Added since: \(WalletText.money(w.added, w.currency))") }
+        lines.append("Cash spent since: \(WalletText.money(w.spent, w.currency))")
+        lines.append(w.overspent ? "Spent more than it held — count again" : "Left: \(WalletText.money(w.left, w.currency))")
+        return lines
     }
 
-    private func startCashCount() {
+    private func startCashCount(_ currency: String) {
+        countCurrency = currency
         if ExpensesApp.uiTesting { cashImage = CashImage(image: Photos.testImage) }
         else if UIImagePickerController.isSourceTypeAvailable(.camera) { showCashCamera = true }
         else { showCashLibrary = true }
     }
 
+    /// 1.56 (his pick): a new expense, already paid in cash, in the wallet's currency.
+    private func payCash(_ currency: String) {
+        let fix = location.fix
+        let near = Places.nearest(at: fix, history: expenses.map(\.visit))
+        var d = Draft(title: "", amountText: "", currency: currency, date: Date(), heard: "",
+                      category: defaultCategory, payment: Payment.cash.rawValue,
+                      visitedPlace: near?.place ?? "", fix: fix, area: location.placeName ?? "",
+                      autoPlace: near?.place ?? "", autoPlaceMetres: near?.metres)
+        d.loggedFix = fix
+        d.settlePosition(visits: expenses.map(\.visit))
+        draft = d
+    }
+
+    /// 1.56 (his pick): cash gone without an expense becomes one, to check and save like any other.
+    private func logMissing(_ m: MissingCash) {
+        let fix = location.fix
+        var d = Draft(title: "Cash not logged", amountText: Draft.format(m.missing), currency: m.currency, date: Date(),
+                      heard: "", category: defaultCategory, payment: Payment.cash.rawValue,
+                      fix: fix, area: location.placeName ?? "")
+        // Logged at the count, which already holds the right sum: dated just before it so it does not come off twice.
+        d.date = Date().addingTimeInterval(-60)
+        d.loggedFix = fix
+        draft = d
+    }
+
+    /// 1.56: the count kept on this iPhone (1.53–1.55) moves into the synced wallet, once.
+    private func moveOldCashCount() {
+        guard cashTotal >= 0, !ExpensesApp.picture.sample else { return }
+        if cashEvents.isEmpty {
+            let at = cashCountedAt > 0 ? Date(timeIntervalSince1970: cashCountedAt) : Date()
+            context.insert(CashEvent(kind: .count, amount: cashTotal, currency: cashCurrency.isEmpty ? defaultCurrency : cashCurrency, date: at))
+            try? context.save()
+        }
+        cashTotal = -1
+    }
     private var typedEmpty: Bool { typed.trimmingCharacters(in: .whitespaces).isEmpty }
 
     private var currencyButton: some View {
@@ -680,8 +751,7 @@ struct ContentView: View {
                           category: Categories.initial(for: title, history: expenses.map(\.spend), default: defaultCategory),
                           visitedPlace: near?.place ?? "", fix: fix, area: location.placeName ?? "",
                           autoPlace: near?.place ?? "", autoPlaceMetres: near?.metres)
-            d.photo = made.photo
-            d.photoThumb = made.thumb
+            d.photos.add(Shot(photo: data, thumb: made.thumb), as: .receipt)
             d.receiptNote = ReceiptReader.note(for: guess, currency: currency)
             d.itemsText = ReceiptItems.encode(ReceiptItems.parse(lines: lines))
             d.loggedFix = fix
@@ -837,8 +907,7 @@ struct ContentView: View {
             let e = Expense(title: title, amount: amount, currency: d.currency, date: d.date,
                             place: location.placeName ?? "", heard: d.heard, category: d.category, consumer: d.consumer,
                             payment: d.payment, fix: d.fix, visitedPlace: d.visitedPlace)
-            e.photo = d.photo
-            e.photoThumb = d.photoThumb
+            e.photoSet = d.photos
             e.tags = Tags.stored(Tags.parse(d.tagsText))
             e.itemsText = d.itemsText
             e.line = d.line
@@ -887,7 +956,7 @@ struct ExpenseRow: View {
             }
             Spacer()
             // 1.13: a small copy of its photo.
-            if let thumb = expense.photoThumb, let image = UIImage(data: thumb) {
+            if let thumb = expense.rowThumb, let image = UIImage(data: thumb) {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFill()
@@ -969,11 +1038,14 @@ struct EntryEditor: View {
     /// 1.41 (his pick): the photo is read on the iPhone; what it found is put on the sheet and said below the
     /// photo, so he can check it. Nothing found = nothing changed.
     private func readReceipt() {
-        guard let data = draft.photo, !readingReceipt else { return }
+        // 1.56: every receipt photo is read, in order — a long receipt can take two photos.
+        let pages = draft.photos.receipts.map(\.photo)
+        guard !pages.isEmpty, !readingReceipt else { return }
         readingReceipt = true
         receiptNote = nil
         Task {
-            let lines = await ReceiptReader.lines(in: data)
+            var lines: [String] = []
+            for page in pages { lines += await ReceiptReader.lines(in: page) }
             let guess = ReceiptParser.parse(lines: lines, now: Date(), calendar: .current)
             if let total = guess.total { draft.amountText = Draft.format(total) }
             if let code = guess.currency, options.contains(code) { draft.currency = code }
@@ -1041,7 +1113,7 @@ struct EntryEditor: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack { ScrollViewReader { scroller in
             Form {
                 if !draft.heard.isEmpty {
                     Section("Heard") {
@@ -1191,9 +1263,9 @@ struct EntryEditor: View {
                             .accessibilityIdentifier("entry-map-later")
                     }
                 }
-                // 1.13 (his ask): one photo — the receipt or what was bought.
-                PhotoSection(photo: $draft.photo, thumb: $draft.photoThumb,
-                             onRead: { readReceipt() }, reading: readingReceipt, note: receiptNote)
+                // 1.56 (his ask): several photos, receipts kept apart from keepsakes (1.13–1.55: one photo).
+                ShotsSection(photos: $draft.photos, onRead: { readReceipt() }, reading: readingReceipt, note: receiptNote)
+                    .id("entry-photos")
                 ReceiptItemsSection(itemsText: $draft.itemsText)
                 if let onDelete {
                     Section {
@@ -1220,7 +1292,7 @@ struct EntryEditor: View {
             .onChange(of: draft.category) { _, _ in
                 draft.line = StewardCategories.keptLine(draft.line, category: draft.category, in: stewardLines)
             }
-            .onChange(of: draft.photo) { _, photo in if photo == nil { receiptNote = nil } }
+            .onChange(of: draft.photos.receipts.isEmpty) { _, none in if none { receiptNote = nil } }
             .onChange(of: draft.visitedPlace) { _, _ in draft.settlePosition(visits: visits) }
             .onChange(of: draft.date) { _, _ in draft.settlePosition(visits: visits) }
             .navigationTitle(draft.expense == nil ? "New expense" : "Edit expense")
@@ -1239,8 +1311,14 @@ struct EntryEditor: View {
                     .accessibilityIdentifier("entry-save")
                 }
             }
-        }
-        .presentationDetents([.medium, .large])
+            // Picture mode (-show check): the guide's picture shows the photo rows.
+            .task {
+                guard ExpensesApp.picture.screen == .check else { return }
+                try? await Task.sleep(for: .milliseconds(600))
+                withAnimation { scroller.scrollTo("entry-photos", anchor: .center) }
+            }
+        } }
+        .presentationDetents(ExpensesApp.picture.screen == .check ? [.large] : [.medium, .large])
     }
 }
 

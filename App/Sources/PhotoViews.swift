@@ -1,3 +1,4 @@
+import ExpenseCore
 import PhotosUI
 import SwiftUI
 import UIKit
@@ -308,4 +309,191 @@ struct PlaceThumb: View {
                 .accessibilityLabel("Place photo")
         }
     }
+}
+
+/// 1.56 (his ask): the check sheet's photos — as many as he likes, in two rows kept apart:
+/// Receipts (proof of the price; "Read the receipt" reads them all) and Keepsakes (photos to
+/// remember it by). Tap a photo to see it big; press and hold it to move it to the other row or remove it.
+struct ShotsSection: View {
+    @Binding var photos: PhotoSet
+    var onRead: (() -> Void)? = nil
+    var reading = false
+    var note: String? = nil
+
+    /// Orange for receipts, pink for keepsakes (never teal: his rule).
+    static func colour(_ kind: ShotKind) -> Color { kind == .receipt ? .orange : .pink }
+
+    var body: some View {
+        Section {
+            ShotRow(kind: .receipt, photos: $photos)
+            if !photos.receipts.isEmpty, let onRead {
+                Button { onRead() } label: {
+                    Label(reading ? "Reading…" : "Read the receipt", systemImage: "text.viewfinder")
+                        .fontWeight(.semibold)
+                }
+                .disabled(reading)
+                .accessibilityIdentifier("entry-receipt-read")
+                if let note {
+                    Text(note)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("entry-receipt-note")
+                }
+            }
+            ShotRow(kind: .keepsake, photos: $photos)
+        } footer: {
+            if !photos.isEmpty {
+                Text("Tap a photo to see it big. Press and hold it to move it to the other row or remove it.")
+            }
+        }
+    }
+}
+
+/// One row: its name and count, Take photo and Choose, and its photos side by side.
+struct ShotRow: View {
+    let kind: ShotKind
+    @Binding var photos: PhotoSet
+    @State private var libraryItems: [PhotosPickerItem] = []
+    @State private var showLibrary = false
+    @State private var showCamera = false
+    @State private var big: BigPhoto?
+
+    private var hasCamera: Bool { UIImagePickerController.isSourceTypeAvailable(.camera) }
+    private var colour: Color { ShotsSection.colour(kind) }
+    private var id: String { kind == .receipt ? "entry-receipts" : "entry-keepsakes" }
+    private var shots: [Shot] { photos[kind] }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                HStack(spacing: 4) {
+                    Image(systemName: kind == .receipt ? "receipt" : "heart")
+                    Text(kind == .receipt ? "Receipts" : "Keepsakes")
+                        .lineLimit(1)
+                        .layoutPriority(1)
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(colour)
+                .fixedSize()
+                if !shots.isEmpty {
+                    Text("\(shots.count)")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier(id + "-count")
+                }
+                Spacer()
+                if hasCamera {
+                    Button { showCamera = true } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "camera")
+                            Text("Take")
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 9)
+                        .frame(height: 30)
+                        .background(Capsule().fill(colour))
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(kind == .receipt ? "Take receipt photo" : "Take keepsake photo")
+                    .accessibilityIdentifier(id + "-camera")
+                }
+                Button {
+                    if ExpensesApp.uiTesting { add(Photos.testImage) } else { showLibrary = true }
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "photo.on.rectangle")
+                        Text("Choose")
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(colour)
+                    .padding(.horizontal, 9)
+                    .frame(height: 30)
+                    .background(Capsule().fill(colour.opacity(0.15)))
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(kind == .receipt ? "Choose receipt photos" : "Choose keepsake photos")
+                .accessibilityIdentifier(id + "-choose")
+            }
+            if !shots.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        ForEach(Array(shots.enumerated()), id: \.element.id) { n, shot in
+                            tile(shot, number: n)
+                        }
+                    }
+                }
+                .sheet(item: $big) { PhotoViewer(image: $0.image) }
+            }
+        }
+        .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+        .photosPicker(isPresented: $showLibrary, selection: $libraryItems, maxSelectionCount: 10,
+                      selectionBehavior: .ordered, matching: .images)
+        .onChange(of: libraryItems) { _, items in
+            guard !items.isEmpty else { return }
+            Task {
+                for item in items {
+                    if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
+                        add(image)
+                    }
+                }
+                libraryItems = []
+            }
+        }
+        .fullScreenCover(isPresented: $showCamera) {
+            CameraPicker { image in
+                add(image)
+                // 1.15 (his ask): a photo taken in the app also goes to Apple Photos.
+                UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil)
+            }
+            .ignoresSafeArea()
+        }
+    }
+
+    private func tile(_ shot: Shot, number n: Int) -> some View {
+        let other: ShotKind = kind == .receipt ? .keepsake : .receipt
+        return Button {
+            if let image = UIImage(data: shot.photo) { big = BigPhoto(image: image) }
+        } label: {
+            Group {
+                if let image = UIImage(data: shot.thumb ?? shot.photo) {
+                    Image(uiImage: image).resizable().scaledToFill()
+                } else {
+                    Color.secondary.opacity(0.2)
+                }
+            }
+            .frame(width: 64, height: 64)
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).stroke(colour, lineWidth: 1.5))
+        }
+        // Borderless: in a list row each button then takes its own taps (plain makes the whole row one button).
+        .buttonStyle(.borderless)
+        .contextMenu {
+            Button {
+                withAnimation { photos.move(shot.id, to: other) }
+            } label: {
+                Label(other == .keepsake ? "Move to Keepsakes" : "Move to Receipts",
+                      systemImage: other == .keepsake ? "heart" : "receipt")
+            }
+            Button(role: .destructive) {
+                withAnimation { photos.remove(shot.id) }
+            } label: {
+                Label("Remove photo", systemImage: "minus.circle")
+            }
+        }
+        .accessibilityLabel(kind == .receipt ? "Receipt photo \(n + 1)" : "Keepsake photo \(n + 1)")
+        .accessibilityIdentifier("\(id)-photo-\(n)")
+    }
+
+    private func add(_ image: UIImage) {
+        let made = Photos.both(image)
+        guard let photo = made.photo else { return }
+        photos.add(Shot(photo: photo, thumb: made.thumb), as: kind)
+    }
+}
+
+/// A photo to show big, as a sheet item.
+struct BigPhoto: Identifiable {
+    let id = UUID()
+    let image: UIImage
 }

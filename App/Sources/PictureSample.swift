@@ -1,3 +1,4 @@
+import UIKit
 import ExpenseCore
 import Foundation
 import SwiftData
@@ -54,6 +55,42 @@ enum PictureSample {
                                    payment: index % 3 == 1 ? "Card" : "Cash", fix: fix,
                                    visitedPlace: r.6))
         }
+        // 1.56: an invented wallet (a count, two adds) and photos on today's first expense.
+        let ago = { (h: Double) in now.addingTimeInterval(-h * 3600) }
+        context.insert(CashEvent(kind: .count, amount: 640, currency: "SEK", date: ago(50)))
+        context.insert(CashEvent(kind: .add, amount: 500, currency: "SEK", date: ago(26), source: "Cash machine"))
+        context.insert(CashEvent(kind: .add, amount: 50, currency: "EUR", date: ago(70), source: "Hotel stash"))
+        if let first = try? context.fetch(FetchDescriptor<Expense>(sortBy: [SortDescriptor(\.date, order: .reverse)])).first {
+            var set = PhotoSet()
+            for (kind, image) in [(ShotKind.receipt, receiptImage()), (.receipt, receiptImage()),
+                                  (.keepsake, sceneImage(.systemBlue, .systemOrange)), (.keepsake, sceneImage(.systemGreen, .systemYellow))] {
+                let made = Photos.both(image)
+                if let p = made.photo { set.add(Shot(photo: p, thumb: made.thumb), as: kind) }
+            }
+            first.photoSet = set
+        }
         try? context.save()
+    }
+
+    /// An invented receipt: white paper with grey lines.
+    static func receiptImage() -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: 300, height: 400)).image { ctx in
+            UIColor(white: 0.97, alpha: 1).setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 300, height: 400))
+            UIColor(white: 0.55, alpha: 1).setFill()
+            for i in 0..<10 { ctx.fill(CGRect(x: 30, y: 40 + i * 32, width: i % 3 == 0 ? 240 : 170, height: 9)) }
+        }
+    }
+
+    /// An invented keepsake: sky, a sun and a hill.
+    static func sceneImage(_ sky: UIColor, _ sun: UIColor) -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: 400, height: 300)).image { ctx in
+            sky.withAlphaComponent(0.5).setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 400, height: 300))
+            sun.setFill()
+            ctx.cgContext.fillEllipse(in: CGRect(x: 260, y: 40, width: 80, height: 80))
+            UIColor.systemGreen.setFill()
+            ctx.cgContext.fillEllipse(in: CGRect(x: -100, y: 190, width: 600, height: 260))
+        }
     }
 }

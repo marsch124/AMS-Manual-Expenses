@@ -13,7 +13,7 @@ enum CloudSync {
     /// The store: in iCloud when it can be, else on the iPhone only (the same file, so nothing is lost
     /// and iCloud picks it up when it works again). Tests and picture mode: memory only.
     static func makeContainer(isolated: Bool) -> ModelContainer? {
-        let schema = Schema([Expense.self, PlacePhoto.self])
+        let schema = Schema([Expense.self, PlacePhoto.self, CashEvent.self])
         if isolated {
             return try? ModelContainer(for: schema,
                                        configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none))
@@ -31,7 +31,7 @@ enum CloudSync {
 final class SettingsSync {
     static let shared = SettingsSync()
     private let keys = [CategoryList.key, CategoryList.defaultKey, Looks.iconsKey,
-                        "weeklyBudget", "placesNearestFirst"]
+                        "weeklyBudget", "placesNearestFirst", "cashLowLevels"]
     private let cloudKey = "settings.v1", cloudStampKey = "settings.stamp", localStampKey = "settingsStamp"
     private var pending: Task<Void, Never>?
     private var started = false

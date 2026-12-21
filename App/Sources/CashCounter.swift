@@ -83,6 +83,8 @@ struct WalletBadge: View {
     var share: Double? = nil
     /// 1.55: more spent than counted — orange, and the word "Count" instead of the sum.
     var overspent = false
+    /// 1.56 (his pick): below his low-cash level — yellow with dark letters.
+    var low = false
     /// A deep orange, dark enough for white letters by day and by night.
     static let deepOrange = Color(red: 0.78, green: 0.36, blue: 0.0)
 
@@ -101,19 +103,19 @@ struct WalletBadge: View {
                     .lineLimit(1)
             }
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(low && !overspent ? Color.black : Color.white)
         .padding(.horizontal, 7)
         .frame(minHeight: 26)
-        .background(RoundedRectangle(cornerRadius: 7).fill(overspent ? Self.deepOrange : Color.brown))
+        .background(RoundedRectangle(cornerRadius: 7).fill(overspent ? Self.deepOrange : low ? WalletText.lowYellow : Color.brown))
         .overlay(alignment: .bottomLeading) {
             if let share, !overspent {
                 GeometryReader { geo in
                     Capsule()
-                        .fill(Color.white.opacity(0.3))
+                        .fill((low ? Color.black : Color.white).opacity(0.3))
                         .frame(width: geo.size.width - 10, height: 2)
                         .offset(x: 5, y: geo.size.height - 4)
                     Capsule()
-                        .fill(Color.white.opacity(0.9))
+                        .fill((low ? Color.black : Color.white).opacity(0.9))
                         .frame(width: max(0, (geo.size.width - 10) * share), height: 2)
                         .offset(x: 5, y: geo.size.height - 4)
                 }
@@ -182,7 +184,7 @@ struct CashCountSheet: View {
                     } header: {
                         Text("Notes and coins")
                     } footer: {
-                        Text("Tap − or + where the count is wrong. The photo is read on this iPhone and not kept. Later cash expenses come off the wallet; press and hold it for the details.")
+                        Text("Tap − or + where the count is wrong. The photo is read on this iPhone and not kept. Later cash expenses come off the wallet; tap it for the details.")
                     }
                 }
             }
@@ -229,61 +231,5 @@ struct CashCountSheet: View {
             message = "Could not count the photo. Add the notes and coins by hand below, or tap Cancel and try again."
         }
         reading = false
-    }
-}
-
-/// 1.55 (his yes): put cash into the wallet without a photo — after a cash machine, or change back.
-struct CashOutSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    let currency: String
-    let onAdd: (Double) -> Void
-    @State private var text = ""
-    @FocusState private var focused: Bool
-
-    private var amount: Double { Budget.parse(text) }
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    HStack {
-                        Text("Amount")
-                        TextField("0", text: $text)
-                            .keyboardType(.decimalPad)
-                            .multilineTextAlignment(.trailing)
-                            .focused($focused)
-                            .accessibilityIdentifier("cashout-amount")
-                        Text(currency).foregroundStyle(.secondary)
-                    }
-                } footer: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        if !text.isEmpty && (amount <= 0 || amount > CashCount.maxValue) {
-                            Text("Type an amount above 0, for example 500 or 12,50.")
-                                .foregroundStyle(.orange)
-                                .accessibilityIdentifier("cashout-hint")
-                        }
-                        Text("Added to what is in the wallet now. Use it after a cash machine. To start from a real count, use Count again.")
-                    }
-                }
-            }
-            .navigationTitle("Cash out")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }.accessibilityIdentifier("cashout-cancel")
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Add") { onAdd(amount); dismiss() }
-                        .disabled(amount <= 0 || amount > CashCount.maxValue)
-                        .accessibilityIdentifier("cashout-add")
-                }
-            }
-            // A sheet that has just opened often drops an early focus: ask again a moment later.
-            .task {
-                try? await Task.sleep(for: .milliseconds(450))
-                focused = true
-            }
-        }
-        .presentationDetents([.medium])
     }
 }

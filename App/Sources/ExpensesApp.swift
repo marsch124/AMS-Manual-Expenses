@@ -56,7 +56,7 @@ struct ExpensesApp: App {
             ContentView()
                 .environmentObject(rates)
         }
-        .modelContainer(container ?? (try! ModelContainer(for: Expense.self, PlacePhoto.self,
+        .modelContainer(container ?? (try! ModelContainer(for: Expense.self, PlacePhoto.self, CashEvent.self,
                                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))))
     }
 }

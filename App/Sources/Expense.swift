@@ -38,6 +38,10 @@ final class Expense {
     var itemsText: String = ""
     /// Since 1.49: the line inside the category, a name from Steward's file (see `StewardCategories`); "" = none.
     var line: String = ""
+    /// Since 1.56: every photo but the first receipt (more receipts, and keepsakes), together (see `PhotoSet`).
+    @Attribute(.externalStorage) var morePhotos: Data?
+    /// Since 1.56: the first keepsake's small copy, for the list rows when there is no receipt.
+    var keepsakeThumb: Data?
 
     init(title: String, amount: Double, currency: String, date: Date, place: String, heard: String,
          category: String = "", consumer: String = Consumers.initial, payment: String = Payment.initial.rawValue,
@@ -75,6 +79,21 @@ extension Expense {
         return Fix(latitude: latitude, longitude: longitude, accuracy: locationAccuracy)
     }
 
+    /// 1.56: all its photos, receipts and keepsakes.
+    var photoSet: PhotoSet {
+        get { PhotoSet(first: photo, firstThumb: photoThumb, more: morePhotos) }
+        set {
+            let s = newValue.stored
+            photo = s.first
+            photoThumb = s.firstThumb
+            morePhotos = s.more
+            keepsakeThumb = s.keepsakeThumb
+        }
+    }
+
+    /// 1.56: the small picture on its row — the receipt, else the first keepsake.
+    var rowThumb: Data? { photoThumb ?? keepsakeThumb }
+
     /// What the place chooser learns from.
     var visit: Visit { Visit(place: visitedPlace, fix: fix, date: date) }
 
@@ -95,8 +114,7 @@ extension Expense {
             longitude = d.fix?.longitude
             locationAccuracy = d.fix?.accuracy
         }
-        photo = d.photo
-        photoThumb = d.photoThumb
+        photoSet = d.photos
         tags = Tags.stored(Tags.parse(d.tagsText))
         itemsText = d.itemsText
         line = d.line
@@ -109,13 +127,14 @@ struct DeletedExpense {
     let title: String, amount: Double, currency: String, date: Date, timeZoneID: String
     let place: String, heard: String, createdAt: Date, category: String, consumer: String
     let payment: String, tags: String, itemsText: String, line: String
-    let fix: Fix?, visitedPlace: String, photo: Data?, photoThumb: Data?
+    let fix: Fix?, visitedPlace: String, photo: Data?, photoThumb: Data?, morePhotos: Data?, keepsakeThumb: Data?
 
     init(_ e: Expense) {
         title = e.title; amount = e.amount; currency = e.currency; date = e.date; timeZoneID = e.timeZoneID
         place = e.place; heard = e.heard; createdAt = e.createdAt; category = e.category; consumer = e.consumer
         payment = e.payment; tags = e.tags; itemsText = e.itemsText; line = e.line
         fix = e.fix; visitedPlace = e.visitedPlace; photo = e.photo; photoThumb = e.photoThumb
+        morePhotos = e.morePhotos; keepsakeThumb = e.keepsakeThumb
     }
 
     func restored() -> Expense {
@@ -125,6 +144,8 @@ struct DeletedExpense {
         e.createdAt = createdAt
         e.photo = photo
         e.photoThumb = photoThumb
+        e.morePhotos = morePhotos
+        e.keepsakeThumb = keepsakeThumb
         e.tags = tags
         e.itemsText = itemsText
         e.line = line
@@ -155,9 +176,10 @@ struct Draft: Identifiable {
     /// 1.8: the place the app filled in by itself, and how far away it was used before.
     var autoPlace: String = ""
     var autoPlaceMetres: Double?
-    /// 1.13: the photo and its small copy (see `Photos`).
-    var photo: Data?
-    var photoThumb: Data?
+    /// 1.56: the photos — receipts and keepsakes, several of each (1.13–1.55: one photo).
+    var photos = PhotoSet()
+    /// The first receipt photo: the one "Scan receipt" took.
+    var receiptPhoto: Data? { photos.receipts.first?.photo }
     /// 1.35: when it was logged (now for a new one), and the phone's position then.
     var loggedAt: Date = Date()
     var loggedFix: Fix?
@@ -199,7 +221,7 @@ extension Draft {
         self.init(expense: e, title: e.title, amountText: Draft.format(e.amount),
                   currency: e.currency, date: e.date, heard: e.heard, category: e.category, consumer: e.consumer,
                   payment: Payment(stored: e.payment).rawValue,
-                  visitedPlace: e.visitedPlace, fix: e.fix, area: e.place, photo: e.photo, photoThumb: e.photoThumb,
+                  visitedPlace: e.visitedPlace, fix: e.fix, area: e.place, photos: e.photoSet,
                   loggedAt: e.createdAt, loggedFix: e.fix, tagsText: Tags.shown(e.tags), itemsText: e.itemsText)
         line = e.line
     }
@@ -250,4 +272,29 @@ final class PlacePhoto {
     }
 
     static func key(_ name: String) -> String { name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
+}
+
+/// 1.56 (his picks): one count or one "Add cash" of a wallet, synced through iCloud like the expenses.
+/// One wallet per currency (see `CashLedger`). Before 1.56 the last count was kept on this iPhone only.
+@Model
+final class CashEvent {
+    /// "count" or "add".
+    var kind: String = "count"
+    var amount: Double = 0
+    var currency: String = ""
+    var date: Date = Date()
+    /// For an add: where it came from ("Cash machine", "Hotel stash", …).
+    var source: String = ""
+
+    init(kind: CashMove.Kind, amount: Double, currency: String, date: Date = Date(), source: String = "") {
+        self.kind = kind.rawValue
+        self.amount = amount
+        self.currency = currency
+        self.date = date
+        self.source = source
+    }
+
+    var move: CashMove {
+        CashMove(kind: CashMove.Kind(rawValue: kind) ?? .count, amount: amount, currency: currency, date: date, source: source)
+    }
 }

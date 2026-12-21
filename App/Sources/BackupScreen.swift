@@ -20,7 +20,8 @@ extension BackupExpense {
         self.init(title: e.title, amount: e.amount, currency: e.currency, date: e.date, timeZoneID: e.timeZoneID,
                   place: e.place, heard: e.heard, createdAt: e.createdAt, category: e.category, consumer: e.consumer,
                   payment: e.payment, latitude: e.latitude, longitude: e.longitude, locationAccuracy: e.locationAccuracy,
-                  visitedPlace: e.visitedPlace, photo: e.photo, photoThumb: e.photoThumb, tags: e.tags, items: e.itemsText, line: e.line)
+                  visitedPlace: e.visitedPlace, photo: e.photo, photoThumb: e.photoThumb, tags: e.tags, items: e.itemsText, line: e.line,
+                  morePhotos: e.morePhotos, keepsakeThumb: e.keepsakeThumb)
     }
 
     func made() -> Expense {
@@ -31,6 +32,8 @@ extension BackupExpense {
         e.createdAt = createdAt
         e.photo = photo
         e.photoThumb = photoThumb
+        e.morePhotos = morePhotos
+        e.keepsakeThumb = keepsakeThumb
         e.tags = tags ?? ""
         e.itemsText = items ?? ""
         e.line = line ?? ""
@@ -100,7 +103,7 @@ struct BackupScreen: View {
             } header: {
                 Text("An extra copy as a file")
             } footer: {
-                Text("Saves every expense, with its photo, as one file. In the list that opens, choose iCloud Drive. Orange means 14 days or more without a backup, or none yet.")
+                Text("Saves every expense, with its photos, as one file. In the list that opens, choose iCloud Drive. Orange means 14 days or more without a backup, or none yet.")
             }
             Section {
                 Button {

@@ -24,6 +24,7 @@
 		5847A54CC018B2DB657D0D9E /* ReceiptReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D8899FC9F3207A2C4965D4 /* ReceiptReader.swift */; };
 		5BE639E6A29B7A2FC3630643 /* Shortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93F6DA573B04858B4FE9C71C /* Shortcuts.swift */; };
 		5D66926CFE94484BF1191AB2 /* MapViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B87C3797C77798830FB544B0 /* MapViews.swift */; };
+		647882A49F3AEAACC781171B /* WalletViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 015C1324FF9BD86FC70E0B5D /* WalletViews.swift */; };
 		76146A3F5709D8FEB5C96E58 /* BackupScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B711E6AB4C7CD728454543CD /* BackupScreen.swift */; };
 		827FBE20AFF21170FD7AED05 /* ReportScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FC1D1340C238BE2968D4211 /* ReportScreen.swift */; };
 		8B22C53E2322A90DB5E66B12 /* StewardFolder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D10031E8257FB79BF365A47 /* StewardFolder.swift */; };
@@ -52,6 +53,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		015C1324FF9BD86FC70E0B5D /* WalletViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletViews.swift; sourceTree = "<group>"; };
 		03131EBA5BAFF8A24D77E2AD /* SettingsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsScreen.swift; sourceTree = "<group>"; };
 		0AEFC08F7B4D8C3460DAD7F6 /* PictureSample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PictureSample.swift; sourceTree = "<group>"; };
 		0BDB85892C431A91D610EA36 /* CategoryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryViews.swift; sourceTree = "<group>"; };
@@ -130,6 +132,7 @@
 				38CC68B091498AAA4F511EBD /* StewardCategoriesViews.swift */,
 				4D10031E8257FB79BF365A47 /* StewardFolder.swift */,
 				4A38CCECDB7AE1FB3E2387D7 /* UnassignedScreen.swift */,
+				015C1324FF9BD86FC70E0B5D /* WalletViews.swift */,
 				50CB5F98E2A85DFB94B61D4E /* YearScreen.swift */,
 			);
 			path = Sources;
@@ -316,6 +319,7 @@
 				3F2684BF5871B936843F9C88 /* StewardCategoriesViews.swift in Sources */,
 				8B22C53E2322A90DB5E66B12 /* StewardFolder.swift in Sources */,
 				01E73AD6A89FD906BA3737D7 /* UnassignedScreen.swift in Sources */,
+				647882A49F3AEAACC781171B /* WalletViews.swift in Sources */,
 				EB5B2EDE46DE584D88E54B91 /* YearScreen.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -394,7 +398,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.55;
+				MARKETING_VERSION = 1.56;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -529,7 +533,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.55;
+				MARKETING_VERSION = 1.56;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

@@ -11,6 +11,8 @@ public struct PictureMode: Equatable {
         case map, statistics, yesterday
         case thisWeek = "this-week"
         case lastWeek = "last-week"
+        /// 1.56: the Wallet page, and the check sheet of an expense with receipts and keepsakes.
+        case wallet, check
     }
 
     /// Picture mode is on (`-pictures` was given).

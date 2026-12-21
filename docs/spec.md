@@ -1206,3 +1206,67 @@ Before (1.41): a receipt could be read only after starting an expense with a few
 - Tests: Core `testCashOutAddsToWhatIsLeftAndOverspendingIsSeen`; UI `testTheWalletCountsCash` goes on: "Lunch 50" → orange
   ("More cash spent…"), hold → Cash out 100 → "left: 100". Signs: orange wallet. Guide Say it: a Cash out line. Pictures unchanged
   (picture mode shows the brown wallet).
+
+## 1.56 · Receipts and keepsakes, several photos each (his ask, 21 Dec 2026)
+
+- Why: he wants to take several photos per expense and keep receipt photos apart from photos
+  kept as memorabilia.
+- Data (Core `PhotoSet`, `Shot`, `ShotKind`): the FIRST receipt stays in `Expense.photo` /
+  `photoThumb` (so expenses from before 1.56 need no change and show their photo as a receipt).
+  Every other photo (more receipts, all keepsakes) is one JSON blob in `Expense.morePhotos`
+  (`.externalStorage`, synced as an iCloud asset); `Expense.keepsakeThumb` holds the first
+  keepsake's small copy. `Expense.photoSet` reads and writes all four fields; `rowThumb` =
+  `photoThumb ?? keepsakeThumb` (the list row's picture). Two new iCloud fields: CD_morePhotos,
+  CD_keepsakeThumb — deployed to Production before shipping.
+- Check sheet: `ShotsSection` (PhotoViews.swift) replaces the one-photo `PhotoSection` (which the
+  place page still uses). Two rows, `ShotRow`: "Receipts" (accent orange, SF `receipt`) and
+  "Keepsakes" (pink, SF `heart`), each with its count (`entry-receipts-count` /
+  `entry-keepsakes-count`, only when >0), "Take" (filled, camera, only where there is one;
+  `…-camera`) and "Choose" (light, photo library, up to 10, in the order picked; `…-choose`;
+  UI tests add a made-up picture). Photos 64 pt squares side by side with a 1.5 pt frame in the
+  row's colour, scrolling sideways (`entry-receipts-photo-N`, `entry-keepsakes-photo-N`).
+  Tap = `PhotoViewer`; press and hold = "Move to Keepsakes"/"Move to Receipts" (to the end of the
+  other row) and "Remove photo" (no question; Cancel on the sheet undoes it). Footer, when any photo:
+  "Tap a photo to see it big. Press and hold it to move it to the other row or remove it."
+- "Read the receipt" shows when there is at least one receipt photo and reads all receipt photos in
+  order, their lines joined. "Scan receipt" puts its photo in as the first receipt.
+- Camera photos also go to Apple Photos (as since 1.15).
+- Backup file: `morePhotos` and `keepsakeThumb` added (nil in older files; format number unchanged).
+  Undo after delete keeps them. Send to Steward: `hasPhoto` is true for any photo.
+- Tests: Core `PhotoSetTests`; UI `testReceiptsAndKeepsakesAreKeptApart` (replaces
+  `testAPhotoIsKeptWithTheExpense`).
+
+## 1.56 · The wallet grows up (his 7 picks + his own ask, 21 Dec 2026)
+
+- Data: new synced `@Model CashEvent` (kind "count"/"add", amount, currency, date, source). One wallet per
+  currency. Core `CashLedger` (`CashMove`, `WalletState`): a wallet walks through time from its last count
+  (or from 0 before its first event when never counted): an add fills it, a cash expense in that currency
+  empties it, never below 0 (overspent = it hit 0 since the last count or add; an add clears that — the 1.55
+  rule). `filled` = what it held after the last count or add (the line's full length). Card expenses, other
+  currencies and expenses dated before the start do not count. Old 1.53–1.55 `@AppStorage` count
+  (`cashTotal`, `cashCurrency`, `cashCountedAt`) becomes one count event on first start, then `cashTotal = -1`.
+  New iCloud record type CD_CashEvent — deployed to Production before shipping.
+- Top line: the wallet of `CashLedger.shown` (the country's currency when it has a wallet, else the one used
+  last). Brown; yellow with black letters (`WalletText.lowYellow`) when below his level; deep orange "Count"
+  when overspent. Tap → Wallet page (`home-cash` → `WalletPage`). Press and hold: the detail lines
+  (counted, added since, spent since, left), "Count", "Add cash…" (`home-cash-out`), "Pay cash".
+- Wallet page (sheet, Done `wallet-done`): SEK / EUR segmented picker when more than one wallet
+  (`wallet-currency`); big "124 kr left" (`wallet-left`) with a brown line; overspent or low text;
+  "Counted … / Added since … / Cash spent since …". Three buttons: Pay cash (full brown, `wallet-pay`),
+  Add cash (`wallet-add`), Count (`wallet-count`). "Warn below" amount per wallet (`wallet-low-level`;
+  stored as text "EUR=20;SEK=200" in `cashLowLevels`, synced with the other settings). History "Counts and
+  cash added", newest 50, swipe Remove (`wallet-event-N`). Empty: "No cash yet" (`wallet-empty`).
+- Add cash (`AddCashSheet`, replaces 1.55 `CashOutSheet`): Amount (`cashout-amount`), currency picker when
+  there is a choice, From: Cash machine / Hotel stash / Change back / Other (`cashout-source`); Cancel / Add.
+- Pay cash: a new expense on the check sheet, payment Cash, the wallet's currency, empty amount.
+- Missing cash: when a count is saved, `CashLedger.check` gives what the wallet expected. A difference of 1
+  or more → alert "52 kr not logged" with "Log 52 kr as an expense" (opens the check sheet: "Cash not logged",
+  Cash, dated one minute before the count so it does not come off twice) / "Leave it"; counted more →
+  "40 kr more than expected", OK. The count is saved either way.
+- Statistics › Cash (`stats-cash`, `CashStatsScreen`): wallets now; cash spent this week and last week
+  (`cash-week-0`); cash spent per month for six months in kronor with "Cash machine 2× · Hotel stash 1×"
+  under it (`cash-month-N`).
+- Picture mode: `-show wallet` and `-show check` (sample: a count of 640 kr, 500 kr from a cash machine,
+  50 € from a hotel stash; today's first expense with two invented receipts and two keepsakes). Guide pictures
+  `wallet` and `check`, day and night.
+- Tests: Core `CashLedgerTests`; UI `testTheWalletCountsCash` extended (page, Add cash, missing cash, Pay cash).

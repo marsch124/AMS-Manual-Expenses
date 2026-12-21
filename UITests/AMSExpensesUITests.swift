@@ -53,18 +53,21 @@ final class AMSExpensesUITests: XCTestCase {
     }
 
     /// 1.53: the wallet counts the cash in a photo (a fixed answer in tests: 2 × 20, 1 × 5, 3 × 1 = 48),
-    /// Save puts the sum inside the wallet on the top line.
+    /// Save puts the sum inside the wallet on the top line. 1.56: a tap opens the wallet page.
     func testTheWalletCountsCash() {
         let app = launch()
         let wallet = app.buttons["home-cash"]
         XCTAssertTrue(wallet.waitForExistence(timeout: 10), "no wallet on the top line")
         wallet.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["wallet-empty"].waitForExistence(timeout: 10), "the wallet page did not open empty")
+        app.buttons["wallet-count"].tap()
         let total = app.staticTexts["cash-total"]
-        XCTAssertTrue(total.waitForExistence(timeout: 10), "the count shows no sum")
+        XCTAssertTrue(total.waitForExistence(timeout: 15), "the count shows no sum")
         XCTAssertTrue(total.label.hasPrefix("48"), "the sum reads '\(total.label)', not 48")
         app.buttons["cash-save"].tap()
         XCTAssertTrue(wallet.waitForExistence(timeout: 5))
-        XCTAssertTrue(wallet.label.contains("48"), "the wallet reads '\(wallet.label)', not 48")
+        expectation(for: NSPredicate(format: "label CONTAINS '48'"), evaluatedWith: wallet)
+        waitForExpectations(timeout: 10)
 
         // 1.54: a cash expense logged after the count comes off what is left.
         let field = app.textFields["home-type-field"]
@@ -85,18 +88,42 @@ final class AMSExpensesUITests: XCTestCase {
         expectation(for: NSPredicate(format: "label BEGINSWITH 'More cash spent'"), evaluatedWith: wallet)
         waitForExpectations(timeout: 10)
 
-        // 1.55: Cash out from the hold menu starts the wallet again from the amount.
+        // 1.56: Add cash from the hold menu starts the wallet again from the amount.
         wallet.press(forDuration: 1.2)
-        let cashOut = app.buttons["home-cash-out"]
-        XCTAssertTrue(cashOut.waitForExistence(timeout: 5), "no Cash out in the hold menu")
-        cashOut.tap()
+        let add = app.buttons["home-cash-out"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5), "no Add cash in the hold menu")
+        add.tap()
         let amount = app.textFields["cashout-amount"]
-        XCTAssertTrue(amount.waitForExistence(timeout: 5), "the Cash out page did not open")
+        XCTAssertTrue(amount.waitForExistence(timeout: 5), "the Add cash page did not open")
         amount.tap()
         amount.typeText("100")
         app.buttons["cashout-add"].tap()
         expectation(for: NSPredicate(format: "label CONTAINS 'left: 100'"), evaluatedWith: wallet)
         waitForExpectations(timeout: 10)
+
+        // 1.56: counting 48 where 100 was expected says what is missing and offers to log it.
+        wallet.tap()
+        let count = app.buttons["wallet-count"]
+        XCTAssertTrue(count.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any)["wallet-event-0"].exists, "the Add cash is not in the history")
+        count.tap()
+        XCTAssertTrue(app.buttons["cash-save"].waitForExistence(timeout: 15))
+        app.buttons["cash-save"].tap()
+        let log = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Log 52'")).firstMatch
+        XCTAssertTrue(log.waitForExistence(timeout: 10), "no missing-cash message after the count")
+        log.tap()
+        XCTAssertTrue(app.buttons["entry-save"].waitForExistence(timeout: 10), "logging the missing cash opened no expense")
+        app.buttons["entry-save"].tap()
+        expectation(for: NSPredicate(format: "label CONTAINS 'left: 48'"), evaluatedWith: wallet)
+        waitForExpectations(timeout: 10)
+
+        // 1.56: Pay cash on the wallet page opens a new expense.
+        wallet.tap()
+        let pay = app.buttons["wallet-pay"]
+        XCTAssertTrue(pay.waitForExistence(timeout: 10))
+        pay.tap()
+        XCTAssertTrue(app.buttons["entry-save"].waitForExistence(timeout: 10), "Pay cash opened no expense")
+        app.buttons["entry-cancel"].tap()
     }
 
     /// A typed sentence opens for checking, read the right way, and Save puts it in today's list.
@@ -649,10 +676,10 @@ final class AMSExpensesUITests: XCTestCase {
         waitForExpectations(timeout: 10)
     }
 
-    /// 1.13 (his ask): a photo on the check sheet is kept with the expense, shown small on its row
-    /// and big when tapped. (UI tests cannot use the camera or the photo library: there
-    /// "Choose photo" puts in a made-up picture.)
-    func testAPhotoIsKeptWithTheExpense() {
+    /// 1.56 (his ask): several photos, receipts kept apart from keepsakes; kept with the expense,
+    /// shown small on its row, big when tapped, and moved to the other row by press and hold.
+    /// (UI tests cannot use the camera or the photo library: there "Choose" puts in a made-up picture.)
+    func testReceiptsAndKeepsakesAreKeptApart() {
         let app = launch()
         let field = app.textFields["home-type-field"]
         XCTAssertTrue(field.waitForExistence(timeout: 10))
@@ -660,10 +687,16 @@ final class AMSExpensesUITests: XCTestCase {
         field.typeText("Lunch 120 kronor")
         app.buttons["home-type-go"].tap()
 
-        let choose = app.buttons["entry-photo-choose"]
-        reveal(app, choose)
-        choose.tap()
-        XCTAssertTrue(app.buttons["entry-photo"].waitForExistence(timeout: 10), "the check sheet shows no photo")
+        let receipts = app.buttons["entry-receipts-choose"]
+        reveal(app, receipts)
+        receipts.tap()
+        receipts.tap()
+        let keepsakes = app.buttons["entry-keepsakes-choose"]
+        reveal(app, keepsakes)
+        keepsakes.tap()
+        XCTAssertTrue(app.staticTexts["entry-receipts-count"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.staticTexts["entry-receipts-count"].label, "2")
+        XCTAssertEqual(app.staticTexts["entry-keepsakes-count"].label, "1")
         app.buttons["entry-save"].tap()
 
         let row = app.buttons["expense-row-0"]
@@ -671,12 +704,25 @@ final class AMSExpensesUITests: XCTestCase {
         XCTAssertTrue(row.label.contains("Photo"), "the row shows no photo: '\(row.label)'")
 
         row.tap()
-        let photo = app.buttons["entry-photo"]
-        reveal(app, photo)
-        photo.tap()
+        let count = app.staticTexts["entry-receipts-count"]
+        reveal(app, count)
+        XCTAssertEqual(count.label, "2", "the receipts were not kept")
+        XCTAssertEqual(app.staticTexts["entry-keepsakes-count"].label, "1", "the keepsake was not kept")
+
+        let first = app.buttons["entry-receipts-photo-0"]
+        first.tap()
         XCTAssertTrue(app.images["photo-viewer-image"].waitForExistence(timeout: 10), "the big photo did not open")
         app.buttons["photo-viewer-done"].tap()
-        XCTAssertTrue(app.buttons["entry-photo-remove"].waitForExistence(timeout: 10))
+        XCTAssertTrue(first.waitForExistence(timeout: 10))
+        first.press(forDuration: 1.2)
+        let move = app.buttons["Move to Keepsakes"]
+        XCTAssertTrue(move.waitForExistence(timeout: 10), "press and hold shows no Move")
+        move.tap()
+        XCTAssertTrue(app.staticTexts["entry-keepsakes-count"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.staticTexts["entry-receipts-count"].label, "1")
+        XCTAssertEqual(app.staticTexts["entry-keepsakes-count"].label, "2")
+
+        XCTAssertTrue(app.buttons["entry-keepsakes-photo-1"].exists, "the moved photo is not under Keepsakes")
     }
 
     /// 1.5: the Shortcuts action's request reaches the main screen and starts dictation once
@@ -827,7 +873,7 @@ final class AMSExpensesUITests: XCTestCase {
         reveal(app, tags)
         tags.tap()
         tags.typeText("Birthday")
-        let choose = app.buttons["entry-photo-choose"]
+        let choose = app.buttons["entry-receipts-choose"]
         reveal(app, choose)
         choose.tap()
         let read = app.buttons["entry-receipt-read"]
@@ -881,7 +927,7 @@ final class AMSExpensesUITests: XCTestCase {
         let note = app.staticTexts["entry-receipt-note"]
         reveal(app, note)
         XCTAssertTrue(note.label.contains("Could not read"), "the note reads '\(note.label)'")
-        XCTAssertTrue(app.descendants(matching: .any)["entry-photo"].firstMatch.exists, "the receipt photo is not on the sheet")
+        XCTAssertTrue(app.descendants(matching: .any)["entry-receipts-photo-0"].firstMatch.exists, "the receipt photo is not on the sheet")
         app.buttons["entry-cancel"].tap()
         XCTAssertTrue(app.buttons["home-scan-receipt"].waitForExistence(timeout: 10))
     }
