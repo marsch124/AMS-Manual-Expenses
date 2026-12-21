@@ -37,7 +37,7 @@ final class AMSExpensesUITests: XCTestCase {
     /// a release that forgets its What's new entry goes red here.
     func testTheVersionHasItsWhatsNew() {
         let app = launch()
-        app.buttons["home-settings"].tap()
+        tapBottom(app, "home-settings")
 
         let version = app.staticTexts["settings-version"]
         XCTAssertTrue(version.waitForExistence(timeout: 10), "Settings shows no version")
@@ -207,7 +207,7 @@ final class AMSExpensesUITests: XCTestCase {
     /// 1.9: Settings › Categories: tap a category's icon and pick another; it is kept.
     func testACategoryIconCanBeChanged() {
         let app = launch()
-        app.buttons["home-settings"].tap()
+        tapBottom(app, "home-settings")
         app.buttons["settings-categories"].tap()
         let icon = app.buttons["categories-icon-0"]
         XCTAssertTrue(icon.waitForExistence(timeout: 10), "the categories have no icons")
@@ -218,6 +218,19 @@ final class AMSExpensesUITests: XCTestCase {
         gift.tap()
         expectation(for: NSPredicate(format: "value == 'gift.fill'"), evaluatedWith: icon)
         waitForExpectations(timeout: 10)
+    }
+
+    /// 1.53 moved Map/Statistics/Settings to a bottom bar; the open keyboard covers it, so close the keyboard first.
+    private func tapBottom(_ app: XCUIApplication, _ id: String) {
+        let button = app.buttons[id]
+        XCTAssertTrue(button.waitForExistence(timeout: 10), "no \(id) button")
+        if app.keyboards.count > 0 {
+            for key in ["Done", "Return", "return"] where app.keyboards.buttons[key].exists {
+                app.keyboards.buttons[key].tap()
+                break
+            }
+        }
+        button.tap()
     }
 
     private func add(_ app: XCUIApplication, _ sentence: String) {
@@ -255,7 +268,7 @@ final class AMSExpensesUITests: XCTestCase {
         app.buttons["entry-save"].tap()
 
         XCTAssertTrue(app.buttons["home-statistics"].waitForExistence(timeout: 10))
-        app.buttons["home-statistics"].tap()
+        tapBottom(app, "home-statistics")
         let row = app.buttons["stats-category-0"]
         // 1.41: "Your year" added a line above, so on a small screen By category starts below the fold.
         _ = row.waitForExistence(timeout: 10)
@@ -475,7 +488,7 @@ final class AMSExpensesUITests: XCTestCase {
         app.buttons["entry-save"].tap()
 
         XCTAssertTrue(app.buttons["home-settings"].waitForExistence(timeout: 10))
-        app.buttons["home-settings"].tap()
+        tapBottom(app, "home-settings")
         app.buttons["settings-places"].tap()
         let row = app.buttons["places-row-0"]
         XCTAssertTrue(row.waitForExistence(timeout: 10), "Settings › Places is empty")
@@ -763,7 +776,7 @@ final class AMSExpensesUITests: XCTestCase {
         add(app, "Taxi 12 euros 50")
         add(app, "Coffee 45 kronor")
 
-        app.buttons["home-statistics"].tap()
+        tapBottom(app, "home-statistics")
         let week = app.staticTexts["stats-week-total"]
         XCTAssertTrue(week.waitForExistence(timeout: 10), "Statistics shows no week total")
         expectation(for: NSPredicate(format: "label CONTAINS '170'"), evaluatedWith: week)
@@ -773,7 +786,7 @@ final class AMSExpensesUITests: XCTestCase {
     /// 1.44: Statistics shows the grey ones; one tap moves a whole group to a person, after a question.
     func testNotAssignedMovesTheGreyOnes() {
         let app = launch(extra: ["-greySample"])
-        app.buttons["home-statistics"].tap()
+        tapBottom(app, "home-statistics")
         let row = app.buttons["stats-unassigned"]
         XCTAssertTrue(row.waitForExistence(timeout: 10), "no Not assigned row")
         row.tap()
@@ -788,7 +801,7 @@ final class AMSExpensesUITests: XCTestCase {
     /// 1.46: each grey expense is listed with its own buttons; one tap and "Set to" move only that one.
     func testNotAssignedMovesOneExpense() {
         let app = launch(extra: ["-greySample"])
-        app.buttons["home-statistics"].tap()
+        tapBottom(app, "home-statistics")
         let row = app.buttons["stats-unassigned"]
         XCTAssertTrue(row.waitForExistence(timeout: 10), "no Not assigned row")
         row.tap()
@@ -814,7 +827,7 @@ final class AMSExpensesUITests: XCTestCase {
         add(app, "Coffee 45 kronor")
         add(app, "Taxi 300 kronor")
 
-        app.buttons["home-statistics"].tap()
+        tapBottom(app, "home-statistics")
         XCTAssertTrue(app.buttons["stats-search"].waitForExistence(timeout: 10), "no Search expenses in Statistics")
         app.buttons["stats-search"].tap()
         let search = app.searchFields.firstMatch
@@ -883,7 +896,7 @@ final class AMSExpensesUITests: XCTestCase {
         app.buttons["entry-save"].tap()
         XCTAssertTrue(app.textFields["home-type-field"].waitForExistence(timeout: 10))
 
-        app.buttons["home-statistics"].tap()
+        tapBottom(app, "home-statistics")
         XCTAssertTrue(app.buttons["stats-search"].waitForExistence(timeout: 10))
         app.buttons["stats-search"].tap()
         let search = app.searchFields.firstMatch
@@ -937,7 +950,7 @@ final class AMSExpensesUITests: XCTestCase {
     func testTheBackupScreenStartsWithNever() {
         let app = launch()
         XCTAssertFalse(app.otherElements["month-card"].exists, "the month card shows with nothing to compare")
-        app.buttons["home-settings"].tap()
+        tapBottom(app, "home-settings")
         let row = app.buttons["settings-backup"]
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         row.tap()
@@ -950,7 +963,7 @@ final class AMSExpensesUITests: XCTestCase {
     /// 1.43: the three names are fixed — Martin, AMS, Anna — and Settings has no list to change.
     func testTheWhoNamesAreFixed() {
         let app = launch()
-        app.buttons["home-settings"].tap()
+        tapBottom(app, "home-settings")
         XCTAssertTrue(app.buttons["settings-places"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["settings-who"].exists, "the rename screen is gone")
         app.buttons["settings-done"].tap()
@@ -990,7 +1003,7 @@ final class AMSExpensesUITests: XCTestCase {
 
         // The photo, on the place's page.
         XCTAssertTrue(app.buttons["home-settings"].waitForExistence(timeout: 10))
-        app.buttons["home-settings"].tap()
+        tapBottom(app, "home-settings")
         app.buttons["settings-places"].tap()
         let row = app.buttons["places-row-0"]
         XCTAssertTrue(row.waitForExistence(timeout: 10), "Settings › Places is empty")
@@ -1043,7 +1056,7 @@ final class AMSExpensesUITests: XCTestCase {
         app.buttons["entry-save"].tap()
         XCTAssertTrue(app.buttons["expense-row-0"].waitForExistence(timeout: 10))
 
-        app.buttons["home-settings"].tap()
+        tapBottom(app, "home-settings")
         app.buttons["settings-categories"].tap()
         let use = app.buttons["steward-use"]
         XCTAssertTrue(use.waitForExistence(timeout: 10), "no card with the Steward button")
@@ -1088,7 +1101,7 @@ final class AMSExpensesUITests: XCTestCase {
     func testStewardLinesInCategories() {
         let app = launch(extra: ["-stewardLinesSample", "Café=Cafés,Bakery"])
         XCTAssertTrue(app.buttons["home-settings"].waitForExistence(timeout: 10))
-        app.buttons["home-settings"].tap()
+        tapBottom(app, "home-settings")
         app.buttons["settings-categories"].tap()
         let row = app.buttons["categories-row-0"]
         XCTAssertTrue(row.waitForExistence(timeout: 10), "no categories")
@@ -1102,7 +1115,7 @@ final class AMSExpensesUITests: XCTestCase {
     func testStewardFileWithoutLinesSaysSo() {
         let app = launch(extra: ["-stewardCategoriesSample", "Fika|Gifts"])
         XCTAssertTrue(app.buttons["home-settings"].waitForExistence(timeout: 10))
-        app.buttons["home-settings"].tap()
+        tapBottom(app, "home-settings")
         app.buttons["settings-categories"].tap()
         XCTAssertTrue(app.staticTexts["categories-no-lines"].waitForExistence(timeout: 10), "no note that Steward's file has no lines")
     }
