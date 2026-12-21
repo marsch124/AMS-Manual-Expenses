@@ -44,6 +44,8 @@ extension BackupExpense {
 struct BackupScreen: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Expense.date, order: .reverse) private var expenses: [Expense]
+    /// 1.56: the wallet's counts and adds go into the backup too.
+    @Query private var cashEvents: [CashEvent]
     /// When the last backup was saved (seconds since 1970; 0 = never).
     @AppStorage("lastBackup") private var lastBackup = 0.0
     @State private var document: BackupDocument?
@@ -90,7 +92,8 @@ struct BackupScreen: View {
                         .accessibilityIdentifier("backup-last")
                 }
                 Button {
-                    let file = BackupFile(savedAt: Date(), expenses: expenses.map(BackupExpense.init))
+                    let file = BackupFile(savedAt: Date(), expenses: expenses.map(BackupExpense.init),
+                                          cashEvents: cashEvents.map { BackupCashEvent(kind: $0.kind, amount: $0.amount, currency: $0.currency, date: $0.date, source: $0.source) })
                     if let data = try? Backup.encode(file) {
                         document = BackupDocument(data: data)
                         exporting = true
@@ -103,7 +106,7 @@ struct BackupScreen: View {
             } header: {
                 Text("An extra copy as a file")
             } footer: {
-                Text("Saves every expense, with its photos, as one file. In the list that opens, choose iCloud Drive. Orange means 14 days or more without a backup, or none yet.")
+                Text("Saves every expense, with its photos, and the wallet as one file. In the list that opens, choose iCloud Drive. Orange means 14 days or more without a backup, or none yet.")
             }
             Section {
                 Button {
@@ -145,6 +148,10 @@ struct BackupScreen: View {
             let file = try Backup.decode(try Data(contentsOf: url))
             let missing = Backup.missing(in: file, existingKeys: Set(expenses.map { BackupExpense($0).key }))
             for item in missing { context.insert(item.made()) }
+            let have = Set(cashEvents.map { BackupCashEvent(kind: $0.kind, amount: $0.amount, currency: $0.currency, date: $0.date, source: $0.source).key })
+            for c in Backup.missingCash(in: file, existingKeys: have) {
+                context.insert(CashEvent(kind: CashMove.Kind(rawValue: c.kind) ?? .count, amount: c.amount, currency: c.currency, date: c.date, source: c.source))
+            }
             try? context.save()
             let there = file.expenses.count - missing.count
             message = "Restored \(missing.count) expenses. \(there) were already here."

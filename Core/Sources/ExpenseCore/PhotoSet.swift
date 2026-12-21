@@ -25,6 +25,12 @@ public enum ShotKind: String, Codable, Sendable, CaseIterable {
 public struct PhotoSet: Codable, Equatable, Sendable {
     public var receipts: [Shot] = []
     public var keepsakes: [Shot] = []
+    /// Review 1.56: an extra-photos field that could not be read is kept as it was, never wiped.
+    public var unreadable: Data? = nil
+    /// At most this many photos per expense (each is about 0.3 MB; iCloud keeps them together).
+    public static let limit = 12
+
+    enum CodingKeys: String, CodingKey { case receipts, keepsakes }
 
     public init(receipts: [Shot] = [], keepsakes: [Shot] = []) {
         self.receipts = receipts
@@ -41,8 +47,9 @@ public struct PhotoSet: Codable, Equatable, Sendable {
 
     /// The set as an expense keeps it: old photo fields + the extra field.
     public init(first: Data?, firstThumb: Data?, more: Data?) {
-        if let more, let rest = try? JSONDecoder().decode(PhotoSet.self, from: more) {
-            self = rest
+        if let more {
+            if let rest = try? JSONDecoder().decode(PhotoSet.self, from: more) { self = rest }
+            else { unreadable = more }
         }
         if let first { receipts.insert(Shot(photo: first, thumb: firstThumb), at: 0) }
     }
@@ -51,11 +58,23 @@ public struct PhotoSet: Codable, Equatable, Sendable {
     public var stored: (first: Data?, firstThumb: Data?, more: Data?, keepsakeThumb: Data?) {
         let first = receipts.first
         let rest = PhotoSet(receipts: Array(receipts.dropFirst()), keepsakes: keepsakes)
-        let more = rest.isEmpty ? nil : try? JSONEncoder().encode(rest)
+        let more = rest.isEmpty ? unreadable : (try? JSONEncoder().encode(rest)) ?? unreadable
         return (first?.photo, first?.thumb, more, keepsakes.first?.thumb)
     }
 
-    public mutating func add(_ shot: Shot, as kind: ShotKind) { self[kind].append(shot) }
+    /// False when the expense already has `limit` photos.
+    @discardableResult
+    public mutating func add(_ shot: Shot, as kind: ShotKind) -> Bool {
+        guard count < Self.limit else { return false }
+        self[kind].append(shot)
+        return true
+    }
+
+    /// The same photos in the same rows and order (ids aside: the first receipt gets a new one each read).
+    public func samePhotos(as other: PhotoSet) -> Bool {
+        receipts.map(\.photo) == other.receipts.map(\.photo) && keepsakes.map(\.photo) == other.keepsakes.map(\.photo)
+            && unreadable == other.unreadable
+    }
 
     public mutating func remove(_ id: UUID) {
         receipts.removeAll { $0.id == id }

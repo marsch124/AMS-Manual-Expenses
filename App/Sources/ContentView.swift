@@ -499,12 +499,16 @@ struct ContentView: View {
         .sheet(item: $cashImage) { shot in
             CashCountSheet(image: shot.image, fallbackCurrency: countCurrency.isEmpty ? defaultCurrency : countCurrency) { total, currency in
                 // 1.56 (his pick): what the wallet expected, before the count replaces it.
-                let check = CashLedger.check(counted: total, currency: currency, moves: cashMoves, spends: cashSpends, at: Date())
-                context.insert(CashEvent(kind: .count, amount: total, currency: currency))
+                let now = Date()
+                let before = CashLedger.wallet(currency, moves: cashMoves, spends: cashSpends, at: now)
+                let check = CashLedger.check(counted: total, currency: currency, moves: cashMoves, spends: cashSpends, at: now)
+                context.insert(CashEvent(kind: .count, amount: total, currency: currency, date: now))
                 try? context.save()
-                if let check, CashLedger.worthSaying(check.missing) {
+                // Review 1.56: an overspent wallet expected nothing, so "more than expected" would mean nothing.
+                if let check, CashLedger.worthSaying(check.missing), !(before?.overspent ?? false) {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                        missingCash = MissingCash(missing: check.missing, expected: check.expected, counted: total, currency: currency)
+                        missingCash = MissingCash(missing: check.missing, expected: check.expected, counted: total,
+                                                  currency: currency, countedAt: now)
                     }
                 }
             }
@@ -512,7 +516,10 @@ struct ContentView: View {
         .alert(missingCash.map { $0.title } ?? "", isPresented: Binding(get: { missingCash != nil }, set: { if !$0 { missingCash = nil } }),
                presenting: missingCash) { m in
             if m.missing > 0 {
-                Button("Log \(WalletText.money(m.missing, m.currency)) as an expense") { logMissing(m) }
+                Button("Log \(WalletText.money(m.missing, m.currency)) as an expense") {
+                    // The alert must be gone before the check sheet can open.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { logMissing(m) }
+                }
                     .accessibilityIdentifier("missing-log")
                 Button("Leave it", role: .cancel) {}
             } else {
@@ -524,8 +531,11 @@ struct ContentView: View {
     }
 
     private var cashMoves: [CashMove] { cashEvents.map(\.move) }
+    /// Review 1.56: only the expenses a wallet can look at (the list is newest first).
     private var cashSpends: [CashCount.Spend] {
-        expenses.map { CashCount.Spend(amount: $0.amount, currency: $0.currency, date: $0.date, payment: $0.payment) }
+        guard let from = CashLedger.earliestStart(cashMoves) else { return [] }
+        return expenses.prefix { $0.date > from }
+            .map { CashCount.Spend(amount: $0.amount, currency: $0.currency, date: $0.date, payment: $0.payment) }
     }
     private var cashCurrencies: [String] { CashLedger.currencies(cashMoves) }
     /// The wallet on the top line: the country's currency when it has one, else the one used last.
@@ -593,8 +603,9 @@ struct ContentView: View {
         var d = Draft(title: "Cash not logged", amountText: Draft.format(m.missing), currency: m.currency, date: Date(),
                       heard: "", category: defaultCategory, payment: Payment.cash.rawValue,
                       fix: fix, area: location.placeName ?? "")
-        // Logged at the count, which already holds the right sum: dated just before it so it does not come off twice.
-        d.date = Date().addingTimeInterval(-60)
+        // Dated just before the count, which already holds the right sum, so it does not come off twice.
+        d.date = m.countedAt.addingTimeInterval(-1)
+        d.loggedAt = d.date
         d.loggedFix = fix
         draft = d
     }
@@ -605,7 +616,8 @@ struct ContentView: View {
         if cashEvents.isEmpty {
             let at = cashCountedAt > 0 ? Date(timeIntervalSince1970: cashCountedAt) : Date()
             context.insert(CashEvent(kind: .count, amount: cashTotal, currency: cashCurrency.isEmpty ? defaultCurrency : cashCurrency, date: at))
-            try? context.save()
+            // Review 1.56: the old count is forgotten only once the new one is safely saved.
+            guard (try? context.save()) != nil else { return }
         }
         cashTotal = -1
     }
@@ -994,6 +1006,8 @@ struct EntryEditor: View {
     @State private var pickedDate = Date()
     /// 1.41: reading a receipt photo.
     @State private var readingReceipt = false
+    /// Review 1.56: photos still being added; Save waits for them.
+    @State private var addingPhotos = 0
     @State private var receiptNote: String?
     private let currencies: [String]
     private let visits: [Visit]
@@ -1264,7 +1278,7 @@ struct EntryEditor: View {
                     }
                 }
                 // 1.56 (his ask): several photos, receipts kept apart from keepsakes (1.13–1.55: one photo).
-                ShotsSection(photos: $draft.photos, onRead: { readReceipt() }, reading: readingReceipt, note: receiptNote)
+                ShotsSection(photos: $draft.photos, busy: $addingPhotos, onRead: { readReceipt() }, reading: readingReceipt, note: receiptNote)
                     .id("entry-photos")
                 ReceiptItemsSection(itemsText: $draft.itemsText)
                 if let onDelete {
@@ -1307,7 +1321,7 @@ struct EntryEditor: View {
                         onSave(draft)
                         dismiss()
                     }
-                    .disabled(draft.amount == nil)
+                    .disabled(draft.amount == nil || addingPhotos > 0)
                     .accessibilityIdentifier("entry-save")
                 }
             }

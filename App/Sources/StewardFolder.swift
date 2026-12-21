@@ -97,6 +97,6 @@ extension Expense {
     func handover(sek: Double?) -> HandoverExpense {
         HandoverExpense(createdAt: createdAt, heard: heard, date: date, title: title, amount: amount,
                         currency: currency, category: category, who: consumer, note: "",
-                        tags: Tags.parse(tags), hasPhoto: photo != nil || photoThumb != nil || morePhotos != nil, sek: sek, paidByCard: paidBy == .card, line: line)
+                        tags: Tags.parse(tags), hasPhoto: photoThumb != nil || keepsakeThumb != nil, sek: sek, paidByCard: paidBy == .card, line: line)
     }
 }

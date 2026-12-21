@@ -59,6 +59,15 @@ public enum CashLedger {
         return all.contains(code(currency)) ? code(currency) : all.first
     }
 
+    /// Review 1.56: the earliest moment any wallet looks at — expenses before it never count, so the
+    /// caller can pass only the newer ones (the list is newest first).
+    public static func earliestStart(_ moves: [CashMove]) -> Date? {
+        currencies(moves).compactMap { c -> Date? in
+            let mine = moves.filter { code($0.currency) == c }
+            return mine.filter { $0.kind == .count }.map(\.date).max() ?? mine.map(\.date).min()?.addingTimeInterval(-0.001)
+        }.min()
+    }
+
     /// One wallet now, or nil when it has no events.
     public static func wallet(_ currency: String, moves: [CashMove], spends: [CashCount.Spend], at now: Date = .distantFuture) -> WalletState? {
         let c = code(currency)

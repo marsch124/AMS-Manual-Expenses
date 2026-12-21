@@ -38,10 +38,14 @@ struct WalletPage: View {
     @State private var currency = ""
     @State private var showAdd = false
     @State private var levelText = ""
+    @State private var removing: CashEvent?
 
     private var moves: [CashMove] { events.map(\.move) }
+    /// Only the expenses a wallet can look at (the list is newest first).
     private var spends: [CashCount.Spend] {
-        expenses.map { CashCount.Spend(amount: $0.amount, currency: $0.currency, date: $0.date, payment: $0.payment) }
+        guard let from = CashLedger.earliestStart(moves) else { return [] }
+        return expenses.prefix { $0.date > from }
+            .map { CashCount.Spend(amount: $0.amount, currency: $0.currency, date: $0.date, payment: $0.payment) }
     }
     private var wallets: [String] { CashLedger.currencies(moves) }
     private var wallet: WalletState? { CashLedger.wallet(currency, moves: moves, spends: spends) }
@@ -95,6 +99,17 @@ struct WalletPage: View {
                 all[currency] = v > 0 ? v : nil
                 levelsText = CashLedger.levelsText(all)
             }
+            .confirmationDialog(removing.map { $0.kind == "add" ? "Remove this Add cash?" : "Remove this count?" } ?? "",
+                                isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
+                                titleVisibility: .visible, presenting: removing) { e in
+                Button("Remove", role: .destructive) {
+                    context.delete(e)
+                    try? context.save()
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: { _ in
+                Text("The wallet is worked out again without it. This cannot be undone.")
+            }
             .sheet(isPresented: $showAdd) {
                 AddCashSheet(currency: currency, choices: Array(Set(wallets + [preferred])).sorted()) { amount, code, source in
                     context.insert(CashEvent(kind: .add, amount: amount, currency: code, source: source))
@@ -125,8 +140,10 @@ struct WalletPage: View {
                     Text("More cash was spent than the wallet held. Count it, or add the cash you took.")
                         .font(.footnote).foregroundStyle(WalletBadge.deepOrange)
                 } else if CashLedger.isLow(w, level: level) {
-                    Text("Low: below \(WalletText.money(level ?? 0, w.currency)).")
-                        .font(.footnote.weight(.semibold)).foregroundStyle(.orange)
+                    Text("Low: below \(WalletText.money(level ?? 0, w.currency))")
+                        .font(.footnote.weight(.semibold)).foregroundStyle(.black)
+                        .padding(.horizontal, 8).padding(.vertical, 2)
+                        .background(Capsule().fill(WalletText.lowYellow))
                         .accessibilityIdentifier("wallet-low")
                 }
                 Group {
@@ -200,10 +217,7 @@ struct WalletPage: View {
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("wallet-event-\(n)")
                     .swipeActions {
-                        Button("Remove", role: .destructive) {
-                            context.delete(e)
-                            try? context.save()
-                        }
+                        Button("Remove", role: .destructive) { removing = e }
                     }
                 }
             } header: {
@@ -296,6 +310,8 @@ struct MissingCash: Identifiable {
     let expected: Double
     let counted: Double
     let currency: String
+    /// When the count was saved: a logged missing expense is dated just before it.
+    let countedAt: Date
 
     var title: String {
         missing > 0 ? "\(WalletText.money(missing, currency)) not logged"
@@ -316,6 +332,11 @@ struct CashStatsScreen: View {
     @EnvironmentObject private var rates: ExchangeRates
     @Query(sort: \Expense.date, order: .reverse) private var expenses: [Expense]
     @Query(sort: \CashEvent.date, order: .reverse) private var events: [CashEvent]
+
+    /// Cash expenses that have no exchange rate yet (offline, a new currency): not in the kronor sums.
+    private var unconverted: Int {
+        expenses.filter { $0.paidBy == .cash && rates.table.kronor($0.spend, calendar: .current) == nil }.count
+    }
 
     private var months: [CashLedger.Month] {
         let cash = expenses.filter { $0.paidBy == .cash }
@@ -381,7 +402,13 @@ struct CashStatsScreen: View {
             } header: {
                 Text("Cash spent per month")
             } footer: {
-                Text("Expenses paid in cash, in kronor. The grey line: how often you added cash, and from where.")
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Expenses paid in cash, in kronor. The grey line: how often you added cash, and from where.")
+                    if unconverted > 0 {
+                        Text("\(unconverted) cash expenses have no exchange rate yet and are not in these sums.")
+                            .foregroundStyle(.orange)
+                    }
+                }
             }
         }
         .navigationTitle("Cash")

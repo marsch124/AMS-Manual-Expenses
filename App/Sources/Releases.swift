@@ -27,6 +27,9 @@ enum Releases {
             "New: Statistics › Cash. Cash spent this week and last week, cash spent per month for six months (in kronor), how often you added cash and from where, and each wallet now.",
             "Same as before: when you spend more cash than the wallet held, then add cash, the wallet starts clean from what you added.",
             "Guide: a new part “Wallet” in How it works, and Signs in this app explain the yellow wallet.",
+            "Good to know: an expense keeps at most 12 photos. While photos are being added, “Adding photos…” shows and Save waits. A photo that cannot be loaded (for example without internet) is named in an orange line.",
+            "Changed: Settings › Backup now also saves the wallet (counts and cash added). A backup from 1.56 needs 1.56 or newer to restore; an older app says “update first”.",
+            "Removing a count or an Add cash on the Wallet page now asks first.",
         ]),
         Release(version: "1.55", date: "17 December 2026", lines: [
             "New: Cash out. Press and hold the wallet and tap “Cash out…”. A small page asks for the amount, with Cancel and Add. Add puts it into the wallet on top of what is left, for example 40 kr left + 500 kr from the cash machine = 540 kr, and the thin line is full again. Before (1.54) the only way to add cash was to photograph all of it again.",

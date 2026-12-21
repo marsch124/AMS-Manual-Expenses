@@ -1270,3 +1270,21 @@ Before (1.41): a receipt could be read only after starting an expense with a few
   50 € from a hotel stash; today's first expense with two invented receipts and two keepsakes). Guide pictures
   `wallet` and `check`, day and night.
 - Tests: Core `CashLedgerTests`; UI `testTheWalletCountsCash` extended (page, Add cash, missing cash, Pay cash).
+
+### 1.56 · After the second review
+- Photos are written to the expense only when they changed (`PhotoSet.samePhotos`), so a small edit never
+  overwrites photos added on another device. An extra-photos field that cannot be read is kept untouched
+  (`PhotoSet.unreadable`). At most 12 photos per expense (`PhotoSet.limit`; message under the row).
+  Library photos load away from the screen's work; "Adding photos…" shows and Save waits (`addingPhotos`);
+  photos that cannot be loaded are named in an orange line.
+- Known and accepted: the first receipt and the other photos are two iCloud fields. If two devices change
+  the photos of the same expense at the same moment, one change can win over the other.
+- Backup file format 2: it also holds the wallet (`cashEvents`; restore adds the missing ones by kind, time,
+  amount, currency). A 1.55 app says "from a newer version — update first" instead of dropping photos.
+- Missing cash: the logged expense is dated one second before the count; no message after a count when the
+  wallet was overspent (it expected nothing). The check sheet opens 0.6 s after the message closes.
+- The wallet looks only at expenses after the earliest wallet start (`CashLedger.earliestStart`).
+- Wallet page: removing a count or Add cash asks first. Low shows as a yellow capsule (same yellow as the wallet).
+  Statistics › Cash says how many cash expenses have no exchange rate yet.
+- The old 1.53–1.55 count is forgotten only after the new event is saved. Send to Steward reads only the small
+  pictures (`hasPhoto` = any photo).

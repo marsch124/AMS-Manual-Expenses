@@ -114,7 +114,9 @@ extension Expense {
             longitude = d.fix?.longitude
             locationAccuracy = d.fix?.accuracy
         }
-        photoSet = d.photos
+        // Review 1.56: photos are written only when they changed, so a small edit on one device never
+        // overwrites photos added on another, nor sends all photos to iCloud again.
+        if !d.photos.samePhotos(as: photoSet) { photoSet = d.photos }
         tags = Tags.stored(Tags.parse(d.tagsText))
         itemsText = d.itemsText
         line = d.line

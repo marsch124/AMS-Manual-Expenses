@@ -50,16 +50,36 @@ public struct BackupExpense: Codable, Equatable, Sendable {
     }
 }
 
+/// 1.56: one wallet count or Add cash in a backup.
+public struct BackupCashEvent: Codable, Equatable, Sendable {
+    public var kind: String
+    public var amount: Double
+    public var currency: String
+    public var date: Date
+    public var source: String
+
+    public init(kind: String, amount: Double, currency: String, date: Date, source: String) {
+        self.kind = kind; self.amount = amount; self.currency = currency; self.date = date; self.source = source
+    }
+
+    public var key: String { "\(kind)|\(Int((date.timeIntervalSince1970 * 1000).rounded()))|\(amount)|\(currency.uppercased())" }
+}
+
 public struct BackupFile: Codable, Equatable, Sendable {
-    public static let format = 1
+    /// 2 since 1.56 (several photos, the wallet): an older app says "update first" instead of
+    /// quietly leaving the extra photos out.
+    public static let format = 2
     public var format: Int
     public var savedAt: Date
     public var expenses: [BackupExpense]
+    /// 1.56: the wallet's counts and adds; nil in older files.
+    public var cashEvents: [BackupCashEvent]?
 
-    public init(savedAt: Date, expenses: [BackupExpense]) {
+    public init(savedAt: Date, expenses: [BackupExpense], cashEvents: [BackupCashEvent]? = nil) {
         self.format = Self.format
         self.savedAt = savedAt
         self.expenses = expenses
+        self.cashEvents = cashEvents
     }
 }
 
@@ -86,6 +106,12 @@ public enum Backup {
     public static func missing(in file: BackupFile, existingKeys: Set<String>) -> [BackupExpense] {
         var seen = existingKeys
         return file.expenses.filter { seen.insert($0.key).inserted }
+    }
+
+    /// 1.56: the wallet events of the backup that the phone does not have yet, each only once.
+    public static func missingCash(in file: BackupFile, existingKeys: Set<String>) -> [BackupCashEvent] {
+        var seen = existingKeys
+        return (file.cashEvents ?? []).filter { seen.insert($0.key).inserted }
     }
 
     /// "Never", "Today", "3 days ago" — and whether it is time for a new one (14 days or more).

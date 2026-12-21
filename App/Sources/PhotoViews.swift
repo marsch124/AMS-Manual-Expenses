@@ -18,6 +18,14 @@ enum Photos {
         return resized.jpegData(compressionQuality: quality)
     }
 
+    /// Review 1.56: from the photo library's data, away from the screen's work.
+    static func both(data: Data) -> (photo: Data, thumb: Data?)? {
+        guard let image = UIImage(data: data) else { return nil }
+        let made = both(image)
+        guard let photo = made.photo else { return nil }
+        return (photo, made.thumb)
+    }
+
     /// The photo and its small copy.
     static func both(_ image: UIImage) -> (photo: Data?, thumb: Data?) {
         (jpeg(image, longest: 1600, quality: 0.7), jpeg(image, longest: 120, quality: 0.7))
@@ -316,6 +324,8 @@ struct PlaceThumb: View {
 /// remember it by). Tap a photo to see it big; press and hold it to move it to the other row or remove it.
 struct ShotsSection: View {
     @Binding var photos: PhotoSet
+    /// Review 1.56: how many photos are still being added (Save waits).
+    @Binding var busy: Int
     var onRead: (() -> Void)? = nil
     var reading = false
     var note: String? = nil
@@ -325,7 +335,7 @@ struct ShotsSection: View {
 
     var body: some View {
         Section {
-            ShotRow(kind: .receipt, photos: $photos)
+            ShotRow(kind: .receipt, photos: $photos, busy: $busy)
             if !photos.receipts.isEmpty, let onRead {
                 Button { onRead() } label: {
                     Label(reading ? "Reading…" : "Read the receipt", systemImage: "text.viewfinder")
@@ -340,10 +350,10 @@ struct ShotsSection: View {
                         .accessibilityIdentifier("entry-receipt-note")
                 }
             }
-            ShotRow(kind: .keepsake, photos: $photos)
+            ShotRow(kind: .keepsake, photos: $photos, busy: $busy)
         } footer: {
             if !photos.isEmpty {
-                Text("Tap a photo to see it big. Press and hold it to move it to the other row or remove it.")
+                Text("Tap a photo to see it big. Press and hold it to move it to the other row or remove it. At most \(PhotoSet.limit) photos.")
             }
         }
     }
@@ -353,6 +363,9 @@ struct ShotsSection: View {
 struct ShotRow: View {
     let kind: ShotKind
     @Binding var photos: PhotoSet
+    @Binding var busy: Int
+    /// Said under the row: photos that could not be added, or the limit reached.
+    @State private var trouble: String?
     @State private var libraryItems: [PhotosPickerItem] = []
     @State private var showLibrary = false
     @State private var showCamera = false
@@ -415,6 +428,16 @@ struct ShotRow: View {
                 .accessibilityLabel(kind == .receipt ? "Choose receipt photos" : "Choose keepsake photos")
                 .accessibilityIdentifier(id + "-choose")
             }
+            if busy > 0 {
+                HStack(spacing: 6) {
+                    ProgressView().controlSize(.small)
+                    Text("Adding photos…").font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            if let trouble {
+                Text(trouble).font(.footnote).foregroundStyle(.orange)
+                    .accessibilityIdentifier(id + "-trouble")
+            }
             if !shots.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
@@ -431,13 +454,24 @@ struct ShotRow: View {
                       selectionBehavior: .ordered, matching: .images)
         .onChange(of: libraryItems) { _, items in
             guard !items.isEmpty else { return }
+            trouble = nil
+            busy += 1
             Task {
+                var failed = 0
                 for item in items {
-                    if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
-                        add(image)
+                    if let data = try? await item.loadTransferable(type: Data.self),
+                       let made = await Task.detached(priority: .userInitiated, operation: { Photos.both(data: data) }).value {
+                        put(made)
+                    } else {
+                        failed += 1
                     }
                 }
+                if failed > 0 {
+                    trouble = failed == 1 ? "1 photo could not be added. Try it again, or with an internet connection."
+                                          : "\(failed) photos could not be added. Try them again, or with an internet connection."
+                }
                 libraryItems = []
+                busy -= 1
             }
         }
         .fullScreenCover(isPresented: $showCamera) {
@@ -487,8 +521,14 @@ struct ShotRow: View {
 
     private func add(_ image: UIImage) {
         let made = Photos.both(image)
-        guard let photo = made.photo else { return }
-        photos.add(Shot(photo: photo, thumb: made.thumb), as: kind)
+        guard let photo = made.photo else { trouble = "The photo could not be added."; return }
+        put((photo, made.thumb))
+    }
+
+    private func put(_ made: (photo: Data, thumb: Data?)) {
+        if !photos.add(Shot(photo: made.photo, thumb: made.thumb), as: kind) {
+            trouble = "This expense has \(PhotoSet.limit) photos, the most it can keep. Remove one to add another."
+        }
     }
 }
 
