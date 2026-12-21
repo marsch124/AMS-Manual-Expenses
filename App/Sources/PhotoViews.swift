@@ -19,7 +19,7 @@ enum Photos {
     }
 
     /// Review 1.56: from the photo library's data, away from the screen's work.
-    static func both(data: Data) -> (photo: Data, thumb: Data?)? {
+    nonisolated static func both(data: Data) -> (photo: Data, thumb: Data?)? {
         guard let image = UIImage(data: data) else { return nil }
         let made = both(image)
         guard let photo = made.photo else { return nil }
@@ -459,6 +459,7 @@ struct ShotRow: View {
             Task {
                 var failed = 0
                 for item in items {
+                    if photos.count >= PhotoSet.limit { put((Data(), nil)); break }   // says the limit once
                     if let data = try? await item.loadTransferable(type: Data.self),
                        let made = await Task.detached(priority: .userInitiated, operation: { Photos.both(data: data) }).value {
                         put(made)
@@ -466,7 +467,7 @@ struct ShotRow: View {
                         failed += 1
                     }
                 }
-                if failed > 0 {
+                if failed > 0 && photos.count < PhotoSet.limit {
                     trouble = failed == 1 ? "1 photo could not be added. Try it again, or with an internet connection."
                                           : "\(failed) photos could not be added. Try them again, or with an internet connection."
                 }

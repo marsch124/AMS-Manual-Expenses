@@ -150,7 +150,8 @@ struct BackupScreen: View {
             for item in missing { context.insert(item.made()) }
             let have = Set(cashEvents.map { BackupCashEvent(kind: $0.kind, amount: $0.amount, currency: $0.currency, date: $0.date, source: $0.source).key })
             for c in Backup.missingCash(in: file, existingKeys: have) {
-                context.insert(CashEvent(kind: CashMove.Kind(rawValue: c.kind) ?? .count, amount: c.amount, currency: c.currency, date: c.date, source: c.source))
+                guard let kind = CashMove.Kind(rawValue: c.kind) else { continue }
+                context.insert(CashEvent(kind: kind, amount: c.amount, currency: c.currency, date: c.date, source: c.source))
             }
             try? context.save()
             let there = file.expenses.count - missing.count

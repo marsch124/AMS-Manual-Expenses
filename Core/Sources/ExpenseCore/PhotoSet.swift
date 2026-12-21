@@ -58,14 +58,15 @@ public struct PhotoSet: Codable, Equatable, Sendable {
     public var stored: (first: Data?, firstThumb: Data?, more: Data?, keepsakeThumb: Data?) {
         let first = receipts.first
         let rest = PhotoSet(receipts: Array(receipts.dropFirst()), keepsakes: keepsakes)
-        let more = rest.isEmpty ? unreadable : (try? JSONEncoder().encode(rest)) ?? unreadable
+        // An unreadable field is never overwritten (adding is refused while it is there).
+        let more = unreadable ?? (rest.isEmpty ? nil : try? JSONEncoder().encode(rest))
         return (first?.photo, first?.thumb, more, keepsakes.first?.thumb)
     }
 
     /// False when the expense already has `limit` photos.
     @discardableResult
     public mutating func add(_ shot: Shot, as kind: ShotKind) -> Bool {
-        guard count < Self.limit else { return false }
+        guard count < Self.limit, unreadable == nil || (kind == .receipt && receipts.isEmpty) else { return false }
         self[kind].append(shot)
         return true
     }
