@@ -146,7 +146,7 @@ final class StewardSender: ObservableObject {
                 return nil
             }.value
             let line = problem
-                ?? StewardHandover.sentLine(entries: built.count, receipts: named.filter { $0.kind == .receipt }.count,
+                ?? StewardHandover.sentLine(entries: built.count, cards: built.cards, receipts: named.filter { $0.kind == .receipt }.count,
                                            keepsakes: named.filter { $0.kind == .keepsake }.count,
                                            incomplete: incomplete, month: monthName)
             result = (key, line)
@@ -217,8 +217,10 @@ enum StewardList {
 extension Expense {
     /// The expense as the handover file needs it.
     func handover(sek: Double?) -> HandoverExpense {
-        HandoverExpense(createdAt: createdAt, heard: heard, date: date, title: title, amount: amount,
+        var out = HandoverExpense(createdAt: createdAt, heard: heard, date: date, title: title, amount: amount,
                         currency: currency, category: category, who: consumer, note: "",
                         tags: Tags.parse(tags), hasPhoto: photoThumb != nil || keepsakeThumb != nil || photo != nil || morePhotos != nil, sek: sek, paidByCard: paidBy == .card, line: line)
+        out.shop = visitedPlace   // 1.58
+        return out
     }
 }

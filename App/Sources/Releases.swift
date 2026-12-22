@@ -9,6 +9,15 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.58", date: "22 December 2026", lines: [
+            "New: “Send to Steward” (Statistics › Monthly report) now sends what you paid by card too, with its receipts and keepsakes. Before (1.47–1.57) card payments stayed on the iPhone.",
+            "Nothing is counted twice: in the file they stand in a list of their own, marked as paid by card. AMS Financial Steward 1.16 makes a purchase note of each one, which waits for the bank row; only the bank row counts. An older Steward does not see them.",
+            "New: the shop you were at goes along for card payments, so Steward finds the right bank row.",
+            "Changed: the line after sending says how many were paid by card, for example “Sent 12 entries (4 paid by card), 5 receipts and 2 photos for November to Steward”.",
+            "Changed: a month with only card payments can be sent now. Before, there was nothing to send.",
+            "Same as before: sending again replaces the month's file, and nothing is sent by itself. For months you sent earlier, press “Send to Steward” once more.",
+            "Guide: How it works (Statistics) explains it.",
+        ]),
         Release(version: "1.57", date: "22 December 2026", lines: [
             "New: “Send to Steward” (Statistics › Monthly report) now sends your photos too: the receipts and the keepsakes of every entry in the file. Before (1.47–1.56) the file only said that there was a photo; the photo itself stayed on the iPhone.",
             "Where they go: the same folder you chose for Steward, in a folder of their own next to the month's file, for example “AMS Manual Expenses 2026-11 photos”. The file says which photo belongs to which entry, and whether it is a receipt or a keepsake. An AMS Financial Steward that can read photos brings them in; an older one reads the entries as before.",
@@ -508,7 +517,8 @@ enum Guide {
         ], lines: [
             .n(1, "Search expenses, Your year and the Monthly report: a coloured bar and rows per category, and a PDF or Excel sheet to share."),
             .plain("Send to Steward (Monthly report): puts the month in one file in the folder chosen in Settings; Steward reads it later."),
-            .plain("Its receipts and keepsakes go too, in a folder next to the file; card payments are not sent."),
+            .plain("Its receipts and keepsakes go too, in a folder next to the file."),
+            .plain("Card payments go along, marked as such: Steward makes a note of each, and only the bank row counts."),
             .plain("The line under the report says how much was sent, and if a photo could not go."),
             .n(2, "Totals for this week, this month and last month, with the average per day."),
             .n(3, "Choose Week, Month, Last month or All for the ring."),

@@ -29,10 +29,12 @@ public struct HandoverExpense: Equatable, Sendable {
     public var hasPhoto: Bool
     /// Value in kronor when a rate is known (nil = none known).
     public var sek: Double?
-    /// 1.47: paid with the card. Those are in the Swedbank file, so they never go to Steward.
+    /// 1.47: paid with the card. Since 1.58 those go under a key of their own (`cardItems`), never among the cash.
     public var paidByCard: Bool
     /// 1.57: the photo files sent with it; empty = no `photos` key.
     public var photos: [HandoverPhoto] = []
+    /// 1.58: the place he picked (a shop, a café); "" = none. Steward compares it with the name on the bank row.
+    public var shop: String = ""
 
     public init(createdAt: Date, heard: String, date: Date, title: String, amount: Double, currency: String,
                 category: String, who: String, note: String = "", tags: [String] = [],
@@ -113,10 +115,11 @@ public enum StewardHandover {
         names.filter { isPhotoName($0) && !keeping.contains($0) }
     }
 
-    /// The line after sending. `incomplete` = entries with a photo that could not be sent.
-    public static func sentLine(entries: Int, receipts: Int, keepsakes: Int, incomplete: Int, month: String) -> String {
+    /// The line after sending. `entries` = all of them, `cards` = how many of those were paid by card.
+    /// `incomplete` = entries with a photo that could not be sent.
+    public static func sentLine(entries: Int, cards: Int = 0, receipts: Int, keepsakes: Int, incomplete: Int, month: String) -> String {
         func n(_ count: Int, _ one: String, _ many: String) -> String { "\(count) \(count == 1 ? one : many)" }
-        var parts = [n(entries, "entry", "entries")]
+        var parts = [n(entries, "entry", "entries") + (cards > 0 ? " (\(cards) paid by card)" : "")]
         if receipts > 0 { parts.append(n(receipts, "receipt", "receipts")) }
         if keepsakes > 0 { parts.append(n(keepsakes, "photo", "photos")) }
         let last = parts.removeLast()
@@ -128,15 +131,17 @@ public enum StewardHandover {
         return line
     }
 
-    /// Does this expense go into that month's file? Not when paid by card (it is in the bank file) or 0.
+    /// Does this expense go into that month's file? Not when it is 0. 1.58: paid by card goes too, apart from the cash.
     public static func goes(_ e: HandoverExpense, year: Int, month: Int) -> Bool {
         let c = calendar.dateComponents([.year, .month], from: e.date)
-        return !e.paidByCard && c.year == year && c.month == month && minor(e.amount, currency: e.currency) > 0
+        return c.year == year && c.month == month && minor(e.amount, currency: e.currency) > 0
     }
 
-    /// The file's bytes and how many entries it holds. Entries of other months, of amount 0 and paid by card (they are in the bank file) are left out.
+    /// The file's bytes and how many entries it holds (`count` = all, `cards` = those paid by card). Entries of other months and of
+    /// amount 0 are left out. 1.58: what was paid by card stands under `cardItems`, a key an older Steward does not read, so it
+    /// can never take one for a cash cost: the bank file already has the money.
     public static func build(year: Int, month: Int, expenses: [HandoverExpense], sentAt: Date,
-                             device: String = "iPhone") -> (data: Data, count: Int) {
+                             device: String = "iPhone") -> (data: Data, count: Int, cards: Int) {
         let cal = calendar
         let day = DateFormatter()
         day.calendar = cal; day.timeZone = cal.timeZone
@@ -149,7 +154,7 @@ public enum StewardHandover {
             let a = day.string(from: $0.date), b = day.string(from: $1.date)
             return a != b ? a < b : ($0.title, stableID($0)) < ($1.title, stableID($1))
         }
-        let items: [[String: Any]] = kept.map { e in
+        func item(_ e: HandoverExpense) -> [String: Any] {
             var d: [String: Any] = [
                 "id": stableID(e),
                 "date": day.string(from: e.date),
@@ -168,15 +173,22 @@ public enum StewardHandover {
                 d["photos"] = ordered.map { ["file": $0.file, "kind": $0.kind.rawValue] }
             }
             if let sek = e.sek, e.currency != "SEK" { d["sekMinor"] = minor(sek, currency: "SEK") }
+            if e.paidByCard {
+                d["payment"] = "card"
+                let shop = e.shop.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !shop.isEmpty { d["shop"] = shop }
+            }
             return d
         }
-        let root: [String: Any] = [
+        let cards = kept.filter(\.paidByCard)
+        var root: [String: Any] = [
             "format": "ams-handover", "version": 1, "source": "manual-expenses",
             "month": monthKey(year: year, month: month), "sentAt": stamp.string(from: sentAt),
-            "device": device, "items": items,
+            "device": device, "items": kept.filter { !$0.paidByCard }.map(item),
         ]
+        if !cards.isEmpty { root["cardItems"] = cards.map(item) }
         let data = (try? JSONSerialization.data(withJSONObject: root,
                     options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])) ?? Data()
-        return (data, kept.count)
+        return (data, kept.count, cards.count)
     }
 }

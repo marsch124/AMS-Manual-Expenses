@@ -1100,7 +1100,7 @@ Before (1.41): a receipt could be read only after starting an expense with a few
 - File `AMS Manual Expenses YYYY-MM.json`, written atomically, overwritten on resend. No change to the SwiftData model.
 - Schema v1 (pretty-printed, sorted keys; Core `StewardHandover`): `format` "ams-handover", `version` 1, `source` "manual-expenses", `month` "2026-11", `sentAt` ISO-8601 UTC, `device` "iPhone", `items`: `id`, `date` (yyyy-MM-dd), `title`, `amountMinor` (positive integer, öre/cents), `currency`, `sekMinor` (only when the currency is not SEK and a rate is known), `category`, `who`, `note` (empty: the app has no note field), `tags`, `hasPhoto`; since 1.57 `photos` (see 1.57 below).
 - `id`: the app has no persistent UUID, so it is a stable hash (two FNV-1a 64) of `createdAt` in milliseconds plus the sentence as heard; both never change after logging, so it survives edits and resends.
-- Only expenses whose date is in that month (Europe/Stockholm calendar); amount 0 skipped; expenses paid with the card skipped (they are in the Swedbank file); sorted by date then title. Photos: since 1.57.
+- Only expenses whose date is in that month (Europe/Stockholm calendar); amount 0 skipped; expenses paid with the card skipped until 1.57 (they are in the Swedbank file; since 1.58 in `cardItems`, see 1.58 below); sorted by date then title. Photos: since 1.57.
 - Test: Core `StewardHandoverTests`.
 
 ## 1.48 · Categories from Steward
@@ -1294,7 +1294,7 @@ Before (1.41): a receipt could be read only after starting an expense with a few
 - "Send to Steward" also sends each entry's photos. Format stays "ams-handover", version 1; older Steward
   versions ignore the new field. An item with photos has `"photos": [{"file": "<name>", "kind": "receipt" |
   "keepsake"}, …]`, receipts first, then keepsakes, each in their own order. No photos: no `photos` key.
-  `hasPhoto` is unchanged. Card-paid expenses are not in the file, nor are their photos.
+  `hasPhoto` is unchanged. Card-paid expenses are not in the file (until 1.58), nor are their photos.
 - `<name>` = `<item id>-<first 16 lowercase hex letters of SHA-256 of the photo's bytes>.jpg`: the same photo
   has the same name on every send. The same picture twice in one entry is one file, listed once.
 - The full photos (not the small copies) go into `AMS Manual Expenses YYYY-MM photos` inside the chosen folder.
@@ -1310,3 +1310,11 @@ Before (1.41): a receipt could be read only after starting an expense with a few
   Send again to try once more." JSON not written: "Could not send. Choose the folder again in Settings."
 - URL scheme `amsexpenses` (CFBundleURLTypes): `amsexpenses://` opens the app. No other link behaviour.
 - Tests: Core `StewardPhotosTests`.
+
+## 1.58 · Card payments go to Steward too
+- `StewardHandover.build` also takes expenses paid with the card. They stand in a list of their own, `cardItems` (key only when there is one), with the same fields as `items` plus `payment` "card" and, when known, `shop` (the visited place). `format` and `version` unchanged: an AMS Financial Steward before 1.16 reads only `items` and never takes a card payment for cash.
+- Their photos go into the same "… photos" folder, with `file` and `kind` as since 1.57. The clean-up of that folder counts them in.
+- `items` and `cardItems` never share an entry: one that changes from cash to card moves to the other list with the same `id`.
+- Line after sending: "Sent 12 entries (4 paid by card), 5 receipts and 2 photos for November to Steward"; without card payments as before. A month with only card payments can be sent.
+- Steward 1.16 makes a purchase note of each (`note:me:<id>`), which waits for its bank row and never counts itself.
+- No change to the stored data. Test: Core `StewardHandoverTests` (`testAMonthOfOnlyCardEntries`).

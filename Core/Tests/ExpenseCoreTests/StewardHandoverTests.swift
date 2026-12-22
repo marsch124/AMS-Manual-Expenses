@@ -16,8 +16,9 @@ final class StewardHandoverTests: XCTestCase {
                                     title: "Bread", amount: 30, currency: "SEK", category: "Food", who: "")
         let card = HandoverExpense(createdAt: at("2026-11-07T08:00:00Z"), heard: "taxi 180", date: at("2026-11-07T08:00:00Z"),
                                    title: "Taxi", amount: 180, currency: "SEK", category: "Travel", who: "", paidByCard: true)
-        let (data, count) = StewardHandover.build(year: 2026, month: 11, expenses: [a, other, card, b], sentAt: at("2026-12-05T09:12:00Z"))
-        XCTAssertEqual(count, 2)
+        let (data, count, cards) = StewardHandover.build(year: 2026, month: 11, expenses: [a, other, card, b], sentAt: at("2026-12-05T09:12:00Z"))
+        XCTAssertEqual(count, 3)
+        XCTAssertEqual(cards, 1)
         let root = try JSONSerialization.jsonObject(with: data) as! [String: Any]
         XCTAssertEqual(root["format"] as? String, "ams-handover")
         XCTAssertEqual(root["month"] as? String, "2026-11")
@@ -28,9 +29,35 @@ final class StewardHandoverTests: XCTestCase {
         XCTAssertEqual(items[0]["hasPhoto"] as? Bool, true)
         XCTAssertEqual(items[0]["date"] as? String, "2026-11-05")
         XCTAssertEqual(items[1]["tags"] as? [String], ["work", "tax"])
+        // 1.58: paid by card stands apart, so an older Steward can never read it as cash.
+        let paid = root["cardItems"] as! [[String: Any]]
+        XCTAssertEqual(paid.map { $0["title"] as? String }, ["Taxi"])
+        XCTAssertEqual(paid[0]["payment"] as? String, "card")
+        XCTAssertNil(items[0]["payment"])
         let again = StewardHandover.build(year: 2026, month: 11, expenses: [b, a], sentAt: at("2026-12-06T00:00:00Z"))
         let items2 = try (JSONSerialization.jsonObject(with: again.data) as! [String: Any])["items"] as! [[String: Any]]
         XCTAssertEqual(items.map { $0["id"] as? String }, items2.map { $0["id"] as? String })
         XCTAssertEqual(StewardHandover.fileName(year: 2026, month: 11), "AMS Manual Expenses 2026-11.json")
+    }
+
+    /// 1.58: a month with only card-paid entries is a file too; its place goes along; no card entry = no key at all.
+    func testAMonthOfOnlyCardEntries() throws {
+        var e = HandoverExpense(createdAt: at("2026-11-07T08:00:00Z"), heard: "shoes", date: at("2026-11-07T08:00:00Z"),
+                                title: "Shoes", amount: 50, currency: "EUR", category: "Sport", who: "", sek: 550, paidByCard: true)
+        e.shop = " Sample Sports "
+        e.photos = [HandoverPhoto(file: "a.jpg", kind: .receipt)]
+        let built = StewardHandover.build(year: 2026, month: 11, expenses: [e], sentAt: at("2026-12-05T09:12:00Z"))
+        XCTAssertEqual(built.count, 1); XCTAssertEqual(built.cards, 1)
+        let root = try JSONSerialization.jsonObject(with: built.data) as! [String: Any]
+        XCTAssertEqual((root["items"] as! [Any]).count, 0)
+        let item = (root["cardItems"] as! [[String: Any]])[0]
+        XCTAssertEqual(item["shop"] as? String, "Sample Sports")
+        XCTAssertEqual(item["sekMinor"] as? Int, 55000)
+        XCTAssertEqual((item["photos"] as! [[String: String]])[0]["kind"], "receipt")
+        XCTAssertEqual(StewardHandover.sentLine(entries: 1, cards: 1, receipts: 1, keepsakes: 0, incomplete: 0, month: "November"),
+                       "Sent 1 entry (1 paid by card) and 1 receipt for November to Steward")
+        e.paidByCard = false
+        let cash = StewardHandover.build(year: 2026, month: 11, expenses: [e], sentAt: at("2026-12-05T09:12:00Z"))
+        XCTAssertNil((try JSONSerialization.jsonObject(with: cash.data) as! [String: Any])["cardItems"])
     }
 }
