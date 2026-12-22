@@ -207,7 +207,7 @@ struct ExpenseMapScreen: View {
                 }
                 .accessibilityIdentifier("map-open")
             } footer: {
-                Text("The position stays on this iPhone.")
+                Text("The position stays on your own devices and in your own iCloud.")
             }
         }
         .navigationTitle("Where")

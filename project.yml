@@ -64,11 +64,11 @@ targets:
             CFBundleURLSchemes: [amsexpenses]
         LSApplicationCategoryType: public.app-category.finance
         ITSAppUsesNonExemptEncryption: false
-        NSCameraUsageDescription: The camera takes a photo of a receipt or of what you bought, kept with the expense on this iPhone only.
+        NSCameraUsageDescription: The camera takes a photo of a receipt or of what you bought, kept with the expense. It stays on your own devices and in your own iCloud.
         NSPhotoLibraryAddUsageDescription: Photos you take in the app are also saved to your photo library.
         NSMicrophoneUsageDescription: The microphone is used to dictate expenses.
         NSSpeechRecognitionUsageDescription: Your dictation is turned into text to log the expense.
-        NSLocationWhenInUseUsageDescription: Your location picks the local currency (for example SEK in Sweden, EUR in Spain) and is saved with each expense, on this iPhone only, to offer the places you visited nearby.
+        NSLocationWhenInUseUsageDescription: Your location picks the local currency (for example SEK in Sweden, EUR in Spain) and is saved with each expense, on your own devices and in your own iCloud, to offer the places you visited nearby.
         UILaunchScreen:
           UIColorName: ""
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]

@@ -18,6 +18,7 @@ enum Releases {
             "Sending again replaces the month's file. Photos already there are not copied again, and photos you have since removed from an entry are taken out of that month's photos folder. Other files in the folder are never touched.",
             "Same as before: expenses paid by card are not sent, and neither are their photos (they are in the bank file). Nothing is sent by itself.",
             "New: a link that starts with “amsexpenses://” opens this app, for example from a shortcut or another app. It does nothing else.",
+            "Fixed: the texts that ask for the camera and your location said “on this iPhone only”. Since 1.38 your own iCloud has a copy too; now they say so.",
             "Guide: How it works (Statistics) explains that the photos go along.",
         ]),
         Release(version: "1.56", date: "21 December 2026", lines: [

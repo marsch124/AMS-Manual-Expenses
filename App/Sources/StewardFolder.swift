@@ -36,12 +36,12 @@ enum StewardFolder {
 
     /// 1.57: one entry's photos into the month's photos folder. Gives back the ones that are there
     /// (a file of the same name and size is left as it is) and whether any could not be written.
-    static func writePhotos(first: Data?, more: Data?, hadPhoto: Bool, id: String,
+    static func writePhotos(first: Data?, more: Data?, missing: Bool, id: String,
                             into folder: URL) -> (sent: [HandoverPhoto], incomplete: Bool) {
         let set = PhotoSet(first: first, firstThumb: nil, more: more)
         let wanted = StewardHandover.photos(of: set, id: id)
-        // A photos field that cannot be read, or a small picture without its photo: said, not hidden.
-        var incomplete = set.unreadable != nil || (hadPhoto && wanted.isEmpty)
+        // A photos field that cannot be read, or a small picture whose photo is not here yet: said, not hidden.
+        var incomplete = set.unreadable != nil || missing || wanted.isEmpty
         guard !wanted.isEmpty else { return ([], incomplete) }
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         var sent: [HandoverPhoto] = []
@@ -49,7 +49,9 @@ enum StewardFolder {
             let file = folder.appendingPathComponent(photo.entry.file)
             let size = (try? FileManager.default.attributesOfItem(atPath: file.path))?[.size] as? Int
             do {
-                if size != photo.data.count { try write(photo.data, to: file) }
+                // The name holds the picture's own fingerprint: one that iCloud took off the iPhone is still the same one.
+                let away = FileManager.default.fileExists(atPath: folder.appendingPathComponent(".\(photo.entry.file).icloud").path)
+                if size != photo.data.count, !away { try write(photo.data, to: file) }
                 sent.append(photo.entry)
             } catch {
                 incomplete = true
@@ -80,6 +82,13 @@ final class StewardSender: ObservableObject {
     /// What happened, and the month (its key) it happened to.
     @Published var result: (month: String, line: String)?
 
+    private var background = UIBackgroundTaskIdentifier.invalid
+    private func endBackground() {
+        guard background != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(background)
+        background = .invalid
+    }
+
     /// The photos go first, the file last, so the file never names a photo that is not on its way.
     /// Photos are taken from the store one expense at a time; the file work is off the main thread.
     func send(year: Int, month: Int, monthName: String, expenses: [Expense], sek: (Expense) -> Double?) {
@@ -93,13 +102,14 @@ final class StewardSender: ObservableObject {
         sending = true
         result = nil
         // A little more time if the app is put away while sending.
-        let background = UIApplication.shared.beginBackgroundTask()
+        // When that time is up the send goes on once the app is opened again; without this iOS would close the app.
+        background = UIApplication.shared.beginBackgroundTask { [weak self] in Task { @MainActor in self?.endBackground() } }
         Task {
             let scoped = folder.startAccessingSecurityScopedResource()
             defer {
                 if scoped { folder.stopAccessingSecurityScopedResource() }
                 sending = false
-                UIApplication.shared.endBackgroundTask(background)
+                endBackground()
             }
             var items: [HandoverExpense] = []
             var incomplete = 0
@@ -109,8 +119,10 @@ final class StewardSender: ObservableObject {
                 guard !expense.isDeleted, expense.modelContext != nil else { continue }
                 if item.hasPhoto {
                     let first = expense.photo, more = expense.morePhotos, id = StewardHandover.stableID(item)
+                    // The small pictures are here but a big one is not (still on its way from iCloud).
+                    let missing = (expense.photoThumb != nil && first == nil) || (expense.keepsakeThumb != nil && more == nil)
                     let written = await Task.detached(priority: .userInitiated) {
-                        StewardFolder.writePhotos(first: first, more: more, hadPhoto: true, id: id, into: photosFolder)
+                        StewardFolder.writePhotos(first: first, more: more, missing: missing, id: id, into: photosFolder)
                     }.value
                     item.photos = written.sent
                     if written.incomplete { incomplete += 1 }
@@ -119,20 +131,23 @@ final class StewardSender: ObservableObject {
             }
             let built = StewardHandover.build(year: year, month: month, expenses: items, sentAt: Date())
             let named = items.flatMap(\.photos)
-            let good = await Task.detached(priority: .userInitiated) {
+            // Only after a complete send is anything removed: a picture this iPhone could not read now stays.
+            let complete = incomplete == 0
+            let problem: String? = await Task.detached(priority: .userInitiated) {
                 do {
                     try StewardFolder.write(built.data, to: file)
-                } catch {
-                    return false
+                } catch let e as NSError {
+                    return e.domain == NSCocoaErrorDomain && e.code == NSFileWriteOutOfSpaceError
+                        ? "Could not send: the iPhone is full. Make some room and send again."
+                        : "Could not send. Try again; if it stays so, choose the folder again in Settings."
                 }
-                StewardFolder.clean(photosFolder, keeping: Set(named.map(\.file)))
-                return true
+                if complete { StewardFolder.clean(photosFolder, keeping: Set(named.map(\.file))) }
+                return nil
             }.value
-            let line = good
-                ? StewardHandover.sentLine(entries: built.count, receipts: named.filter { $0.kind == .receipt }.count,
+            let line = problem
+                ?? StewardHandover.sentLine(entries: built.count, receipts: named.filter { $0.kind == .receipt }.count,
                                            keepsakes: named.filter { $0.kind == .keepsake }.count,
                                            incomplete: incomplete, month: monthName)
-                : "Could not send. Choose the folder again in Settings."
             result = (key, line)
         }
     }

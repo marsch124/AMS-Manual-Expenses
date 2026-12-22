@@ -113,7 +113,7 @@ time, else the default category (§11).
 
 ## 7. Data (`Expense.swift`)
 
-SwiftData, on the iPhone only. An expense: title, amount, currency, date, time-zone id
+SwiftData, on the iPhone and (since 1.38) in his own iCloud. An expense: title, amount, currency, date, time-zone id
 and place at the moment it was logged, the sentence heard, created-at, category (1.3, a
 name; "" = none), consumer (1.6), latitude and longitude (1.7, the GPS fix; nil = none) and
 the place visited (1.7, `visitedPlace`; "" = none), and the fix's accuracy in metres (1.8,
@@ -231,7 +231,7 @@ Apple's map (MapKit). Nothing is sent anywhere by the app; Apple's map loads its
 - **C · Where** (`ExpenseMapScreen`): a big map (it moves) with the dot; rows: description and
   amount, When, Place, Area, Position (`map-position`, six decimals), Accuracy (`map-accuracy`,
   when known); **Open in Maps** (`map-open`) opens `https://maps.apple.com/?ll=<lat>,<lon>&q=<place>`.
-  Footer: "The position stays on this iPhone."
+  Footer: "The position stays on your own devices and in your own iCloud."
 - **B · Today on the map** (`TodayMapScreen`; since 1.25 titled "On the map" with a span switch `map-span`, see §1.25) (since 1.26 pins coloured by day in the week spans, see §1.26) (1.27: day buttons and routes, see §1.27) (1.28: route on Today, see §1.28) (1.29: dotted routes along streets, see §1.29) (1.30: route length and arrows, see §1.30): today's expenses, oldest first, numbered 1, 2 …
   only those with a fix; all on one map (fitted to them), then the list (`todaymap-row-0` …:
   number or a grey "–", description, time · place or "no position", amount) with Today's total
@@ -300,7 +300,7 @@ Apple's map (MapKit). Nothing is sent anywhere by the app; Apple's map loads its
 - List row (`ExpenseRow`, Today, Yesterday, Statistics' day lists): the small copy 30×30, rounded,
   left of the amount; accessibility label "Photo".
 - Camera permission text: "The camera takes a photo of a receipt or of what you bought, kept with
-  the expense on this iPhone only."
+  the expense. It stays on your own devices and in your own iCloud."
 - Test: `testAPhotoIsKeptWithTheExpense`.
 
 ## 1.14 · Quieter Yesterday, icon photo buttons (his asks, 4 Nov 2026)
