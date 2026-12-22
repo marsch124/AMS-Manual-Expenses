@@ -1098,9 +1098,9 @@ Before (1.41): a receipt could be read only after starting an expense with a few
 ## 1.47 · Send to Steward
 - Statistics › Monthly report: button `report-send-steward` ("Send to Steward", `paperplane`) sends the month shown. Settings › Your expenses: `settings-steward-folder` ("Steward handover folder", shows the folder name or "Not chosen"); folder chosen once with the system folder picker, kept as a bookmark in UserDefaults on this iPhone only. No folder: the picker opens first. Confirmation line `report-steward-sent`: "Sent 12 entries for November to Steward".
 - File `AMS Manual Expenses YYYY-MM.json`, written atomically, overwritten on resend. No change to the SwiftData model.
-- Schema v1 (pretty-printed, sorted keys; Core `StewardHandover`): `format` "ams-handover", `version` 1, `source` "manual-expenses", `month` "2026-11", `sentAt` ISO-8601 UTC, `device` "iPhone", `items`: `id`, `date` (yyyy-MM-dd), `title`, `amountMinor` (positive integer, öre/cents), `currency`, `sekMinor` (only when the currency is not SEK and a rate is known), `category`, `who`, `note` (empty: the app has no note field), `tags`, `hasPhoto`.
+- Schema v1 (pretty-printed, sorted keys; Core `StewardHandover`): `format` "ams-handover", `version` 1, `source` "manual-expenses", `month` "2026-11", `sentAt` ISO-8601 UTC, `device` "iPhone", `items`: `id`, `date` (yyyy-MM-dd), `title`, `amountMinor` (positive integer, öre/cents), `currency`, `sekMinor` (only when the currency is not SEK and a rate is known), `category`, `who`, `note` (empty: the app has no note field), `tags`, `hasPhoto`; since 1.57 `photos` (see 1.57 below).
 - `id`: the app has no persistent UUID, so it is a stable hash (two FNV-1a 64) of `createdAt` in milliseconds plus the sentence as heard; both never change after logging, so it survives edits and resends.
-- Only expenses whose date is in that month (Europe/Stockholm calendar); amount 0 skipped; expenses paid with the card skipped (they are in the Swedbank file); sorted by date then title. No photos in v1.
+- Only expenses whose date is in that month (Europe/Stockholm calendar); amount 0 skipped; expenses paid with the card skipped (they are in the Swedbank file); sorted by date then title. Photos: since 1.57.
 - Test: Core `StewardHandoverTests`.
 
 ## 1.48 · Categories from Steward
@@ -1288,3 +1288,25 @@ Before (1.41): a receipt could be read only after starting an expense with a few
   Statistics › Cash says how many cash expenses have no exchange rate yet.
 - The old 1.53–1.55 count is forgotten only after the new event is saved. Send to Steward reads only the small
   pictures (`hasPhoto` = any photo).
+
+## 1.57 · Photos go to Steward, and the link amsexpenses://
+
+- "Send to Steward" also sends each entry's photos. Format stays "ams-handover", version 1; older Steward
+  versions ignore the new field. An item with photos has `"photos": [{"file": "<name>", "kind": "receipt" |
+  "keepsake"}, …]`, receipts first, then keepsakes, each in their own order. No photos: no `photos` key.
+  `hasPhoto` is unchanged. Card-paid expenses are not in the file, nor are their photos.
+- `<name>` = `<item id>-<first 16 lowercase hex letters of SHA-256 of the photo's bytes>.jpg`: the same photo
+  has the same name on every send. The same picture twice in one entry is one file, listed once.
+- The full photos (not the small copies) go into `AMS Manual Expenses YYYY-MM photos` inside the chosen folder.
+- Order: photos first, the JSON last. A file already there with the same size is not written again. A photo
+  that cannot be written is left out of `photos`. After a good JSON write, files in that month's photos folder
+  with our own name pattern that the JSON does not name are removed; nothing else is ever removed.
+- All writes and removals use NSFileCoordinator, off the main thread; photos are taken one expense at a time.
+  One send at a time (`StewardSender.shared`); the button says "Sending…" and takes no tap meanwhile.
+- A photos field that cannot be read (`PhotoSet.unreadable`): what can be read is sent. The line says for how
+  many entries not every photo went.
+- Line (`report-steward-sent`): "Sent 12 entries, 5 receipts and 2 photos for November to Steward" (parts that
+  are 0 are left out; "photos" = keepsakes), plus, if needed, ". Not every photo could be sent for 1 entry.
+  Send again to try once more." JSON not written: "Could not send. Choose the folder again in Settings."
+- URL scheme `amsexpenses` (CFBundleURLTypes): `amsexpenses://` opens the app. No other link behaviour.
+- Tests: Core `StewardPhotosTests`.

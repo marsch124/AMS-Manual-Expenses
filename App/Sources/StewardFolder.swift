@@ -1,5 +1,6 @@
 import ExpenseCore
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 
 /// 1.46 (draft): the folder in iCloud Drive where "Send to Steward" puts its file.
@@ -23,12 +24,117 @@ enum StewardFolder {
 
     static var name: String? { resolve()?.lastPathComponent }
 
-    /// Writes the file atomically into the chosen folder.
-    static func write(_ data: Data, fileName: String) throws {
-        guard let folder = resolve() else { throw CocoaError(.fileNoSuchFile) }
-        let scoped = folder.startAccessingSecurityScopedResource()
-        defer { if scoped { folder.stopAccessingSecurityScopedResource() } }
-        try data.write(to: folder.appendingPathComponent(fileName), options: .atomic)
+    /// Writes the file atomically, coordinated with iCloud. The caller holds the folder's access.
+    static func write(_ data: Data, to file: URL) throws {
+        var failure: Error?
+        var error: NSError?
+        NSFileCoordinator().coordinate(writingItemAt: file, options: .forReplacing, error: &error) { url in
+            do { try data.write(to: url, options: .atomic) } catch { failure = error }
+        }
+        if let problem = error ?? failure { throw problem }
+    }
+
+    /// 1.57: one entry's photos into the month's photos folder. Gives back the ones that are there
+    /// (a file of the same name and size is left as it is) and whether any could not be written.
+    static func writePhotos(first: Data?, more: Data?, hadPhoto: Bool, id: String,
+                            into folder: URL) -> (sent: [HandoverPhoto], incomplete: Bool) {
+        let set = PhotoSet(first: first, firstThumb: nil, more: more)
+        let wanted = StewardHandover.photos(of: set, id: id)
+        // A photos field that cannot be read, or a small picture without its photo: said, not hidden.
+        var incomplete = set.unreadable != nil || (hadPhoto && wanted.isEmpty)
+        guard !wanted.isEmpty else { return ([], incomplete) }
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        var sent: [HandoverPhoto] = []
+        for photo in wanted {
+            let file = folder.appendingPathComponent(photo.entry.file)
+            let size = (try? FileManager.default.attributesOfItem(atPath: file.path))?[.size] as? Int
+            do {
+                if size != photo.data.count { try write(photo.data, to: file) }
+                sent.append(photo.entry)
+            } catch {
+                incomplete = true
+            }
+        }
+        return (sent, incomplete)
+    }
+
+    /// 1.57: after a good send, the month's photos that the new file no longer names are removed.
+    /// Only files with our own names; anything else in the folder stays.
+    static func clean(_ folder: URL, keeping: Set<String>) {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        for name in StewardHandover.stalePhotos(inFolder: names, keeping: keeping) {
+            var error: NSError?
+            NSFileCoordinator().coordinate(writingItemAt: folder.appendingPathComponent(name),
+                                           options: .forDeleting, error: &error) { url in
+                try? FileManager.default.removeItem(at: url)
+            }
+        }
+    }
+}
+
+/// 1.57: "Send to Steward". One send at a time, also when the page is left and opened again.
+@MainActor
+final class StewardSender: ObservableObject {
+    static let shared = StewardSender()
+    @Published private(set) var sending = false
+    /// What happened, and the month (its key) it happened to.
+    @Published var result: (month: String, line: String)?
+
+    /// The photos go first, the file last, so the file never names a photo that is not on its way.
+    /// Photos are taken from the store one expense at a time; the file work is off the main thread.
+    func send(year: Int, month: Int, monthName: String, expenses: [Expense], sek: (Expense) -> Double?) {
+        guard !sending, let folder = StewardFolder.resolve() else { return }
+        let going = expenses.map { ($0, $0.handover(sek: sek($0))) }
+            .filter { StewardHandover.goes($0.1, year: year, month: month) }
+        let key = StewardHandover.monthKey(year: year, month: month)
+        let photosFolder = folder.appendingPathComponent(StewardHandover.photosFolderName(year: year, month: month),
+                                                         isDirectory: true)
+        let file = folder.appendingPathComponent(StewardHandover.fileName(year: year, month: month))
+        sending = true
+        result = nil
+        // A little more time if the app is put away while sending.
+        let background = UIApplication.shared.beginBackgroundTask()
+        Task {
+            let scoped = folder.startAccessingSecurityScopedResource()
+            defer {
+                if scoped { folder.stopAccessingSecurityScopedResource() }
+                sending = false
+                UIApplication.shared.endBackgroundTask(background)
+            }
+            var items: [HandoverExpense] = []
+            var incomplete = 0
+            for (expense, value) in going {
+                var item = value
+                // Removed while we were sending: it does not go.
+                guard !expense.isDeleted, expense.modelContext != nil else { continue }
+                if item.hasPhoto {
+                    let first = expense.photo, more = expense.morePhotos, id = StewardHandover.stableID(item)
+                    let written = await Task.detached(priority: .userInitiated) {
+                        StewardFolder.writePhotos(first: first, more: more, hadPhoto: true, id: id, into: photosFolder)
+                    }.value
+                    item.photos = written.sent
+                    if written.incomplete { incomplete += 1 }
+                }
+                items.append(item)
+            }
+            let built = StewardHandover.build(year: year, month: month, expenses: items, sentAt: Date())
+            let named = items.flatMap(\.photos)
+            let good = await Task.detached(priority: .userInitiated) {
+                do {
+                    try StewardFolder.write(built.data, to: file)
+                } catch {
+                    return false
+                }
+                StewardFolder.clean(photosFolder, keeping: Set(named.map(\.file)))
+                return true
+            }.value
+            let line = good
+                ? StewardHandover.sentLine(entries: built.count, receipts: named.filter { $0.kind == .receipt }.count,
+                                           keepsakes: named.filter { $0.kind == .keepsake }.count,
+                                           incomplete: incomplete, month: monthName)
+                : "Could not send. Choose the folder again in Settings."
+            result = (key, line)
+        }
     }
 }
 

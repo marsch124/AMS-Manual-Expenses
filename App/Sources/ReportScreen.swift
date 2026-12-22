@@ -13,7 +13,7 @@ struct ReportScreen: View {
     @State private var xlsxURL: URL?
     /// 1.46 (draft): hand the month over to AMS Finance Steward.
     @State private var choosingFolder = false
-    @State private var sentLine: String?
+    @ObservedObject private var sender = StewardSender.shared
 
     enum Choice: String, CaseIterable, Identifiable {
         case thisMonth = "This month", lastMonth = "Last month"
@@ -90,16 +90,19 @@ struct ReportScreen: View {
             }
 
             if r.count > 0, let url = pdfURL {
-                if let sentLine {
-                    Text(sentLine)
+                if let result = sender.result, result.month == monthKey {
+                    Text(result.line)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal)
                         .accessibilityIdentifier("report-steward-sent")
                 }
                 Button { sendToSteward() } label: {
-                    Label("Send to Steward", systemImage: "paperplane").frame(maxWidth: .infinity)
+                    Label(sender.sending ? "Sending…" : "Send to Steward", systemImage: "paperplane")
+                        .frame(maxWidth: .infinity)
                 }
+                // Blocked while sending, but not greyed: the word says what is going on.
+                .allowsHitTesting(!sender.sending)
                 .buttonStyle(.borderedProminent)
                 .tint(.indigo)
                 .controlSize(.large)
@@ -128,26 +131,27 @@ struct ReportScreen: View {
         .navigationTitle("Monthly report")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: fileKey) { writeFile() }
-        .onChange(of: choice) { _, _ in sentLine = nil }
+        .onChange(of: choice) { _, _ in sender.result = nil }
+        .onDisappear { sender.result = nil }
         .fileImporter(isPresented: $choosingFolder, allowedContentTypes: [.folder]) { result in
             if case .success(let url) = result { StewardFolder.save(url); sendToSteward() }
         }
     }
 
-    /// 1.46 (draft): one JSON file for the month shown, written into the chosen folder (see docs/spec.md).
+    private var monthKey: String {
+        let comps = calendar.dateComponents([.year, .month], from: report.interval.start)
+        return StewardHandover.monthKey(year: comps.year ?? 0, month: comps.month ?? 0)
+    }
+
+    /// 1.46: the month shown, as one JSON file (1.57: and its photos) in the chosen folder (see docs/spec.md).
     private func sendToSteward() {
         guard StewardFolder.resolve() != nil else { choosingFolder = true; return }
         let c = calendar
         let comps = c.dateComponents([.year, .month], from: report.interval.start)
         guard let year = comps.year, let month = comps.month else { return }
-        let items = expenses.map { $0.handover(sek: rates.table.kronor($0.spend, calendar: c)) }
-        let built = StewardHandover.build(year: year, month: month, expenses: items, sentAt: Date())
-        do {
-            try StewardFolder.write(built.data, fileName: StewardHandover.fileName(year: year, month: month))
-            let name = Self.title(report.interval.start, calendar: c).components(separatedBy: " ").first ?? ""
-            sentLine = "Sent \(built.count) \(built.count == 1 ? "entry" : "entries") for \(name) to Steward"
-        } catch {
-            sentLine = "Could not send. Choose the folder again in Settings."
+        let name = Self.title(report.interval.start, calendar: c).components(separatedBy: " ").first ?? ""
+        sender.send(year: year, month: month, monthName: name, expenses: expenses) {
+            rates.table.kronor($0.spend, calendar: c)
         }
     }
 

@@ -9,6 +9,17 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.57", date: "22 December 2026", lines: [
+            "New: “Send to Steward” (Statistics › Monthly report) now sends your photos too: the receipts and the keepsakes of every entry in the file. Before (1.47–1.56) the file only said that there was a photo; the photo itself stayed on the iPhone.",
+            "Where they go: the same folder you chose for Steward, in a folder of their own next to the month's file, for example “AMS Manual Expenses 2026-11 photos”. The file says which photo belongs to which entry, and whether it is a receipt or a keepsake. An AMS Financial Steward that can read photos brings them in; an older one reads the entries as before.",
+            "Changed: the line after sending now says what went, for example “Sent 12 entries, 5 receipts and 2 photos for November to Steward”. Before it named only the entries.",
+            "New: if a photo cannot be sent, the line says for how many entries. Send again to try once more. The entries themselves are still sent.",
+            "New: while it sends, the button says “Sending…” and a second tap does nothing.",
+            "Sending again replaces the month's file. Photos already there are not copied again, and photos you have since removed from an entry are taken out of that month's photos folder. Other files in the folder are never touched.",
+            "Same as before: expenses paid by card are not sent, and neither are their photos (they are in the bank file). Nothing is sent by itself.",
+            "New: a link that starts with “amsexpenses://” opens this app, for example from a shortcut or another app. It does nothing else.",
+            "Guide: How it works (Statistics) explains that the photos go along.",
+        ]),
         Release(version: "1.56", date: "21 December 2026", lines: [
             "New: several photos per expense, in two rows kept apart. Receipts (orange) are the proof of the price. Keepsakes (pink, a heart) are photos to remember it by: what you bought, the place, the people. Before (1.13–1.55) an expense had one photo only.",
             "Each row has “Take” (the camera) and “Choose” (the photo library, up to 10 at once). The photos sit side by side as small squares, with the number of photos next to the row's name, for example “Receipts 2”.",
@@ -496,6 +507,8 @@ enum Guide {
         ], lines: [
             .n(1, "Search expenses, Your year and the Monthly report: a coloured bar and rows per category, and a PDF or Excel sheet to share."),
             .plain("Send to Steward (Monthly report): puts the month in one file in the folder chosen in Settings; Steward reads it later."),
+            .plain("Its receipts and keepsakes go too, in a folder next to the file; card payments are not sent."),
+            .plain("The line under the report says how much was sent, and if a photo could not go."),
             .n(2, "Totals for this week, this month and last month, with the average per day."),
             .n(3, "Choose Week, Month, Last month or All for the ring."),
             .n(4, "The ring shows your categories; tap one to see its expenses."),

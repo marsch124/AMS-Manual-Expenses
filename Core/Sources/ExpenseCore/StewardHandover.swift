@@ -1,4 +1,16 @@
+import CryptoKit
 import Foundation
+
+/// 1.57: one photo of an entry, as the handover file names it.
+public struct HandoverPhoto: Equatable, Sendable {
+    public var file: String
+    public var kind: ShotKind
+
+    public init(file: String, kind: ShotKind) {
+        self.file = file
+        self.kind = kind
+    }
+}
 
 /// One expense as the handover file needs it (pure values; the app fills them from its store).
 public struct HandoverExpense: Equatable, Sendable {
@@ -19,6 +31,8 @@ public struct HandoverExpense: Equatable, Sendable {
     public var sek: Double?
     /// 1.47: paid with the card. Those are in the Swedbank file, so they never go to Steward.
     public var paidByCard: Bool
+    /// 1.57: the photo files sent with it; empty = no `photos` key.
+    public var photos: [HandoverPhoto] = []
 
     public init(createdAt: Date, heard: String, date: Date, title: String, amount: Double, currency: String,
                 category: String, who: String, note: String = "", tags: [String] = [],
@@ -63,6 +77,63 @@ public enum StewardHandover {
         return String(format: "%016llx%016llx", fnv(0), fnv(0x9e3779b97f4a7c15))
     }
 
+    // MARK: 1.57 · photos
+
+    public static func photosFolderName(year: Int, month: Int) -> String {
+        "AMS Manual Expenses \(monthKey(year: year, month: month)) photos"
+    }
+
+    /// The same photo of the same entry has the same name on every send.
+    public static func photoName(id: String, photo: Data) -> String {
+        let hex = SHA256.hash(data: photo).prefix(8).map { String(format: "%02x", $0) }.joined()
+        return "\(id)-\(hex).jpg"
+    }
+
+    /// An entry's photos with their names: receipts first, then keepsakes, each in their own order.
+    /// The same picture twice is one file, listed once.
+    public static func photos(of set: PhotoSet, id: String) -> [(entry: HandoverPhoto, data: Data)] {
+        var seen: Set<String> = []
+        var out: [(entry: HandoverPhoto, data: Data)] = []
+        for kind in [ShotKind.receipt, .keepsake] {
+            for shot in set[kind] where !shot.photo.isEmpty {
+                let name = photoName(id: id, photo: shot.photo)
+                if seen.insert(name).inserted { out.append((HandoverPhoto(file: name, kind: kind), shot.photo)) }
+            }
+        }
+        return out
+    }
+
+    /// True only for names made by `photoName`: 32 hex letters, "-", 16 hex letters, ".jpg".
+    public static func isPhotoName(_ name: String) -> Bool {
+        name.range(of: "^[0-9a-f]{32}-[0-9a-f]{16}\\.jpg$", options: .regularExpression) != nil
+    }
+
+    /// The files of a photos folder that may be removed: our own names that the new file does not name.
+    public static func stalePhotos(inFolder names: [String], keeping: Set<String>) -> [String] {
+        names.filter { isPhotoName($0) && !keeping.contains($0) }
+    }
+
+    /// The line after sending. `incomplete` = entries with a photo that could not be sent.
+    public static func sentLine(entries: Int, receipts: Int, keepsakes: Int, incomplete: Int, month: String) -> String {
+        func n(_ count: Int, _ one: String, _ many: String) -> String { "\(count) \(count == 1 ? one : many)" }
+        var parts = [n(entries, "entry", "entries")]
+        if receipts > 0 { parts.append(n(receipts, "receipt", "receipts")) }
+        if keepsakes > 0 { parts.append(n(keepsakes, "photo", "photos")) }
+        let last = parts.removeLast()
+        let list = parts.isEmpty ? last : parts.joined(separator: ", ") + " and " + last
+        var line = "Sent \(list) for \(month) to Steward"
+        if incomplete > 0 {
+            line += ". Not every photo could be sent for \(n(incomplete, "entry", "entries")). Send again to try once more."
+        }
+        return line
+    }
+
+    /// Does this expense go into that month's file? Not when paid by card (it is in the bank file) or 0.
+    public static func goes(_ e: HandoverExpense, year: Int, month: Int) -> Bool {
+        let c = calendar.dateComponents([.year, .month], from: e.date)
+        return !e.paidByCard && c.year == year && c.month == month && minor(e.amount, currency: e.currency) > 0
+    }
+
     /// The file's bytes and how many entries it holds. Entries of other months, of amount 0 and paid by card (they are in the bank file) are left out.
     public static func build(year: Int, month: Int, expenses: [HandoverExpense], sentAt: Date,
                              device: String = "iPhone") -> (data: Data, count: Int) {
@@ -74,10 +145,7 @@ public enum StewardHandover {
         stamp.timeZone = TimeZone(identifier: "UTC")
         stamp.formatOptions = [.withInternetDateTime]
 
-        let kept = expenses.filter {
-            let c = cal.dateComponents([.year, .month], from: $0.date)
-            return !$0.paidByCard && c.year == year && c.month == month && minor($0.amount, currency: $0.currency) > 0
-        }.sorted {
+        let kept = expenses.filter { goes($0, year: year, month: month) }.sorted {
             let a = day.string(from: $0.date), b = day.string(from: $1.date)
             return a != b ? a < b : ($0.title, stableID($0)) < ($1.title, stableID($1))
         }
@@ -95,6 +163,10 @@ public enum StewardHandover {
                 "hasPhoto": e.hasPhoto,
             ]
             if !e.line.isEmpty { d["line"] = e.line }
+            if !e.photos.isEmpty {
+                let ordered = e.photos.filter { $0.kind == .receipt } + e.photos.filter { $0.kind == .keepsake }
+                d["photos"] = ordered.map { ["file": $0.file, "kind": $0.kind.rawValue] }
+            }
             if let sek = e.sek, e.currency != "SEK" { d["sekMinor"] = minor(sek, currency: "SEK") }
             return d
         }
