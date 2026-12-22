@@ -62,9 +62,9 @@ enum StewardFolder {
 
     /// 1.57: after a good send, the month's photos that the new file no longer names are removed.
     /// Only files with our own names; anything else in the folder stays.
-    static func clean(_ folder: URL, keeping: Set<String>) {
+    static func clean(_ folder: URL, keeping: Set<String>, of doubtful: Set<String>) {
         let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
-        for name in StewardHandover.stalePhotos(inFolder: names, keeping: keeping) {
+        for name in StewardHandover.stalePhotos(inFolder: names, keeping: keeping) where !doubtful.contains(where: { name.hasPrefix($0 + "-") }) {
             var error: NSError?
             NSFileCoordinator().coordinate(writingItemAt: folder.appendingPathComponent(name),
                                            options: .forDeleting, error: &error) { url in
@@ -103,7 +103,7 @@ final class StewardSender: ObservableObject {
         result = nil
         // A little more time if the app is put away while sending.
         // When that time is up the send goes on once the app is opened again; without this iOS would close the app.
-        background = UIApplication.shared.beginBackgroundTask { [weak self] in Task { @MainActor in self?.endBackground() } }
+        background = UIApplication.shared.beginBackgroundTask { [weak self] in MainActor.assumeIsolated { self?.endBackground() } }
         Task {
             let scoped = folder.startAccessingSecurityScopedResource()
             defer {
@@ -113,6 +113,7 @@ final class StewardSender: ObservableObject {
             }
             var items: [HandoverExpense] = []
             var incomplete = 0
+            var doubtful: Set<String> = []   // entries with a picture this iPhone could not read now
             for (expense, value) in going {
                 var item = value
                 // Removed while we were sending: it does not go.
@@ -125,14 +126,14 @@ final class StewardSender: ObservableObject {
                         StewardFolder.writePhotos(first: first, more: more, missing: missing, id: id, into: photosFolder)
                     }.value
                     item.photos = written.sent
-                    if written.incomplete { incomplete += 1 }
+                    if written.incomplete { incomplete += 1; doubtful.insert(id) }
                 }
                 items.append(item)
             }
             let built = StewardHandover.build(year: year, month: month, expenses: items, sentAt: Date())
             let named = items.flatMap(\.photos)
-            // Only after a complete send is anything removed: a picture this iPhone could not read now stays.
-            let complete = incomplete == 0
+            // The pictures of an entry that did not go whole stay where they are: only what is surely old is removed.
+            let keepAll = doubtful
             let problem: String? = await Task.detached(priority: .userInitiated) {
                 do {
                     try StewardFolder.write(built.data, to: file)
@@ -141,7 +142,7 @@ final class StewardSender: ObservableObject {
                         ? "Could not send: the iPhone is full. Make some room and send again."
                         : "Could not send. Try again; if it stays so, choose the folder again in Settings."
                 }
-                if complete { StewardFolder.clean(photosFolder, keeping: Set(named.map(\.file))) }
+                StewardFolder.clean(photosFolder, keeping: Set(named.map(\.file)), of: keepAll)
                 return nil
             }.value
             let line = problem
