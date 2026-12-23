@@ -40,6 +40,18 @@ final class StewardHandoverTests: XCTestCase {
         XCTAssertEqual(StewardHandover.fileName(year: 2026, month: 11), "AMS Manual Expenses 2026-11.json")
     }
 
+    /// 1.59: his Notes go along, for cash and for card.
+    func testNotesGoAlong() throws {
+        func e(_ title: String, card: Bool) -> HandoverExpense {
+            HandoverExpense(createdAt: at("2026-11-07T08:00:00Z"), heard: title, date: at("2026-11-07T08:00:00Z"), title: title, amount: 50,
+                            currency: "SEK", category: "Food", who: "AMS", note: "With \(title)\nby the sea", paidByCard: card)
+        }
+        let built = StewardHandover.build(year: 2026, month: 11, expenses: [e("cake", card: false), e("tea", card: true)], sentAt: at("2026-12-05T09:12:00Z"))
+        let root = try JSONSerialization.jsonObject(with: built.data) as! [String: Any]
+        XCTAssertEqual((root["items"] as! [[String: Any]])[0]["note"] as? String, "With cake\nby the sea")
+        XCTAssertEqual((root["cardItems"] as! [[String: Any]])[0]["note"] as? String, "With tea\nby the sea")
+    }
+
     /// 1.58: a month with only card-paid entries is a file too; its place goes along; no card entry = no key at all.
     func testAMonthOfOnlyCardEntries() throws {
         var e = HandoverExpense(createdAt: at("2026-11-07T08:00:00Z"), heard: "shoes", date: at("2026-11-07T08:00:00Z"),

@@ -42,6 +42,8 @@ final class Expense {
     @Attribute(.externalStorage) var morePhotos: Data?
     /// Since 1.56: the first keepsake's small copy, for the list rows when there is no receipt.
     var keepsakeThumb: Data?
+    /// Since 1.59: Notes, in his own words; goes to Steward as "Our note". "" = none. (iCloud: `CD_notes`, live since 23 Dec 2026.)
+    var notes: String = ""
 
     init(title: String, amount: Double, currency: String, date: Date, place: String, heard: String,
          category: String = "", consumer: String = Consumers.initial, payment: String = Payment.initial.rawValue,
@@ -120,6 +122,7 @@ extension Expense {
         tags = Tags.stored(Tags.parse(d.tagsText))
         itemsText = d.itemsText
         line = d.line
+        notes = d.storedNotes
     }
 }
 
@@ -128,13 +131,13 @@ struct DeletedExpense {
     let id = UUID()
     let title: String, amount: Double, currency: String, date: Date, timeZoneID: String
     let place: String, heard: String, createdAt: Date, category: String, consumer: String
-    let payment: String, tags: String, itemsText: String, line: String
+    let payment: String, tags: String, itemsText: String, line: String, notes: String
     let fix: Fix?, visitedPlace: String, photo: Data?, photoThumb: Data?, morePhotos: Data?, keepsakeThumb: Data?
 
     init(_ e: Expense) {
         title = e.title; amount = e.amount; currency = e.currency; date = e.date; timeZoneID = e.timeZoneID
         place = e.place; heard = e.heard; createdAt = e.createdAt; category = e.category; consumer = e.consumer
-        payment = e.payment; tags = e.tags; itemsText = e.itemsText; line = e.line
+        payment = e.payment; tags = e.tags; itemsText = e.itemsText; line = e.line; notes = e.notes
         fix = e.fix; visitedPlace = e.visitedPlace; photo = e.photo; photoThumb = e.photoThumb
         morePhotos = e.morePhotos; keepsakeThumb = e.keepsakeThumb
     }
@@ -151,6 +154,7 @@ struct DeletedExpense {
         e.tags = tags
         e.itemsText = itemsText
         e.line = line
+        e.notes = notes
         return e
     }
 }
@@ -191,6 +195,9 @@ struct Draft: Identifiable {
     var settled = false
     /// 1.41: the tags as typed ("birthday, garden").
     var tagsText: String = ""
+    /// 1.59: Notes as typed; a long one is cut, so iCloud always takes it.
+    var notes: String = ""
+    var storedNotes: String { String(notes.trimmingCharacters(in: .whitespacesAndNewlines).prefix(2000)) }
     /// 1.42: what the receipt scan read, said under the photo when the sheet opens.
     var receiptNote: String? = nil
     /// 1.45: the receipt's items as stored (see `ReceiptItems`). UI tests can start with two (`-itemsSample`).
@@ -226,6 +233,7 @@ extension Draft {
                   visitedPlace: e.visitedPlace, fix: e.fix, area: e.place, photos: e.photoSet,
                   loggedAt: e.createdAt, loggedFix: e.fix, tagsText: Tags.shown(e.tags), itemsText: e.itemsText)
         line = e.line
+        notes = e.notes
     }
 }
 

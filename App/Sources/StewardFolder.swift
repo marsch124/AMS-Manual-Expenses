@@ -218,7 +218,7 @@ extension Expense {
     /// The expense as the handover file needs it.
     func handover(sek: Double?) -> HandoverExpense {
         var out = HandoverExpense(createdAt: createdAt, heard: heard, date: date, title: title, amount: amount,
-                        currency: currency, category: category, who: consumer, note: "",
+                        currency: currency, category: category, who: consumer, note: notes,
                         tags: Tags.parse(tags), hasPhoto: photoThumb != nil || keepsakeThumb != nil || photo != nil || morePhotos != nil, sek: sek, paidByCard: paidBy == .card, line: line)
         out.shop = visitedPlace   // 1.58
         return out

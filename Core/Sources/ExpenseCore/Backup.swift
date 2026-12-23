@@ -28,12 +28,15 @@ public struct BackupExpense: Codable, Equatable, Sendable {
     /// 1.56: the other photos (see `PhotoSet`) and the first keepsake's small copy; nil before 1.56.
     public var morePhotos: Data?
     public var keepsakeThumb: Data?
+    /// 1.59: his Notes; nil in a backup made before 1.59.
+    public var notes: String?
 
     public init(title: String, amount: Double, currency: String, date: Date, timeZoneID: String, place: String,
                 heard: String, createdAt: Date, category: String, consumer: String, payment: String,
                 latitude: Double?, longitude: Double?, locationAccuracy: Double?, visitedPlace: String,
                 photo: Data?, photoThumb: Data?, tags: String? = nil, items: String? = nil, line: String? = nil,
-                morePhotos: Data? = nil, keepsakeThumb: Data? = nil) {
+                morePhotos: Data? = nil, keepsakeThumb: Data? = nil, notes: String? = nil) {
+        self.notes = notes
         self.line = line
         self.morePhotos = morePhotos; self.keepsakeThumb = keepsakeThumb
         self.title = title; self.amount = amount; self.currency = currency; self.date = date

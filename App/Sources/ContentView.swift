@@ -923,6 +923,7 @@ struct ContentView: View {
             e.tags = Tags.stored(Tags.parse(d.tagsText))
             e.itemsText = d.itemsText
             e.line = d.line
+            e.notes = d.storedNotes
             context.insert(e)
         }
     }
@@ -1080,6 +1081,16 @@ struct EntryEditor: View {
         return Tags.popular(everyExpense.map(\.tags), limit: 8).filter { !typed.contains($0) }
     }
 
+    /// 1.59 (his ask): Notes, above the tags. Return makes a new line; only Save saves.
+    private var notesRow: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: "note.text").foregroundStyle(.secondary).accessibilityHidden(true)
+            TextField("Notes", text: $draft.notes, axis: .vertical)
+                .lineLimit(1...6)
+                .accessibilityIdentifier("entry-notes")
+        }
+    }
+
     private var tagsRow: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
@@ -1214,6 +1225,7 @@ struct EntryEditor: View {
                         .accessibilityIdentifier("entry-line")
                     }
                     // 1.41 (his pick): his own tags, with the words he used most as small buttons to tap.
+                    notesRow
                     tagsRow
                     // 1.6 (his ask): who it was for, under the category. 1.31 (his ask): four buttons on
                     // one line, one tap chooses — no list to open any more.

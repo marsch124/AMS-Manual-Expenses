@@ -21,7 +21,7 @@ extension BackupExpense {
                   place: e.place, heard: e.heard, createdAt: e.createdAt, category: e.category, consumer: e.consumer,
                   payment: e.payment, latitude: e.latitude, longitude: e.longitude, locationAccuracy: e.locationAccuracy,
                   visitedPlace: e.visitedPlace, photo: e.photo, photoThumb: e.photoThumb, tags: e.tags, items: e.itemsText, line: e.line,
-                  morePhotos: e.morePhotos, keepsakeThumb: e.keepsakeThumb)
+                  morePhotos: e.morePhotos, keepsakeThumb: e.keepsakeThumb, notes: e.notes)
     }
 
     func made() -> Expense {
@@ -37,6 +37,7 @@ extension BackupExpense {
         e.tags = tags ?? ""
         e.itemsText = items ?? ""
         e.line = line ?? ""
+        e.notes = notes ?? ""
         return e
     }
 }

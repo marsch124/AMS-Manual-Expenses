@@ -873,6 +873,27 @@ final class AMSExpensesUITests: XCTestCase {
         waitForExpectations(timeout: 10)
     }
 
+    /// 1.59: Notes on the check sheet: Return is a new line, Save keeps it, it is there when the expense opens again.
+    func testNotesAreKept() {
+        let app = launch()
+        let field = app.textFields["home-type-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("Cinnamonbun 45 kronor")
+        app.buttons["home-type-go"].tap()
+        let notes = app.descendants(matching: .any)["entry-notes"]
+        reveal(app, notes)
+        notes.tap()
+        notes.typeText("Best in town\nby the sea")
+        app.buttons["entry-save"].tap()
+        let row = app.staticTexts["Cinnamonbun"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "the expense is not in the list")
+        row.tap()
+        let again = app.descendants(matching: .any)["entry-notes"]
+        reveal(app, again)
+        XCTAssertEqual(again.value as? String, "Best in town\nby the sea")
+    }
+
     /// 1.41: a tag typed on the check sheet is found by the search; a photo can be read as a receipt
     /// (the test picture has no text: the note says so); "Your year" opens with its total.
     func testTagsReceiptAndYear() {

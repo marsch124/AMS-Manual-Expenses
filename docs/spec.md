@@ -1318,3 +1318,10 @@ Before (1.41): a receipt could be read only after starting an expense with a few
 - Line after sending: "Sent 12 entries (4 paid by card), 5 receipts and 2 photos for November to Steward"; without card payments as before. A month with only card payments can be sent.
 - Steward 1.16 makes a purchase note of each (`note:me:<id>`), which waits for its bank row and never counts itself.
 - No change to the stored data. Test: Core `StewardHandoverTests` (`testAMonthOfOnlyCardEntries`).
+
+## 1.59 · Notes
+- His ask (23 Dec 2026). `Expense.notes` (String, default ""), synced through iCloud: `CD_notes` (String) on `CD_Expense`, deployed to Production 23 Dec 2026 before the release.
+- Check sheet: the row `entry-notes` (grey `note.text`, placeholder "Notes", one to six lines) stands between the category line and the tags. Return = new line, never saves; Save and Cancel as for every other field. Spaces round it are cut; at most 2 000 characters are kept (`Draft.storedNotes`).
+- Search looks in it. The backup file has `notes` (nil before 1.59). Undo of a removed expense brings it back. "Same again" leaves it out. Not in the CSV, the PDF or the Excel sheet.
+- "Send to Steward": the item's `note` (there since 1.47, always "" until now) carries it, line breaks and all, in `items` and `cardItems`. Steward 1.20 shows it as "Our note".
+- Tests: Core `testNotesGoAlong`; screen `testNotesAreKept`.

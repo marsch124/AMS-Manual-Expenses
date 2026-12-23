@@ -9,6 +9,14 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.59", date: "23 December 2026", lines: [
+            "New: Notes. When you check or edit an expense, a line “Notes” stands above the tags. Write what you want to remember; Return makes a new line, and Save keeps it. Before, there was no place for your own words except the description.",
+            "New: your note goes to AMS Financial Steward with “Send to Steward”, for cash and for card. Steward 1.20 shows it in the column “Our note”. For a month you sent earlier, press “Send to Steward” once more.",
+            "New: Search finds words in your notes.",
+            "Your notes are kept in iCloud and in the backup file, and Undo brings them back with the expense. An older backup file still restores; its expenses just have no notes.",
+            "“Same again” does not copy the note: it belongs to that one time. A note can be 2 000 characters long.",
+            "Guide: How it works (Check it) and Signs in this app explain it.",
+        ]),
         Release(version: "1.58", date: "22 December 2026", lines: [
             "New: “Send to Steward” (Statistics › Monthly report) now sends what you paid by card too, with its receipts and keepsakes. Before (1.47–1.57) card payments stayed on the iPhone.",
             "Nothing is counted twice: in the file they stand in a list of their own, marked as paid by card. AMS Financial Steward 1.16 makes a purchase note of each one, which waits for the bank row; only the bank row counts. An older Steward does not see them.",
@@ -482,6 +490,7 @@ enum Guide {
             .plain("With a receipt photo, “Read the receipt” fills amount, date, currency and shop; check the amount."),
             .plain("The scan symbol on the main screen does the same from the camera; nothing is saved until you tap Save."),
             .plain("The items of the receipt are listed under the photo; “Translate to English” adds the English words."),
+            .plain("Notes: write what you want to remember; it goes to Steward as “Our note”."),
             .plain("Tags: write words like birthday or garden under the category, or tap a purple #word you used before."),
         ]),
         GuidePart(title: "Place visited", lines: [
@@ -585,6 +594,7 @@ enum Guide {
             .plain("Green “On” next to “Backup in iCloud”: your expenses are kept in iCloud; orange “Off”: only on this iPhone."),
             .plain("Orange “Last backup”: 14 days or more ago, or never."),
             .plain("In the monthly report, a colour is always a category (the same as its icon); the small coloured label is who it was for."),
+            .plain("A grey note symbol: your Notes for this expense."),
             .plain("A purple tag symbol or #word: a tag you wrote."),
             .plain("Orange “Steward’s list changed · Update”: Steward has other categories than this app; tap it to see and update. Nothing changes by itself."),
             .plain("Full-colour scan symbol (a document in a frame): starts a new expense from a receipt photo (the microphone starts one by voice)."),
