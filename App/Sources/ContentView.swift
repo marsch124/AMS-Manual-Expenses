@@ -1007,6 +1007,9 @@ struct EntryEditor: View {
     @State private var draft: Draft
     /// 1.49: the lines of each category in Steward's file (read when the sheet opens).
     @State private var stewardLines: [String: [String]] = [:]
+    /// 1.60: Steward's file is being read; the category changed meanwhile, so the line waits for it.
+    @State private var readingLines = false
+    @State private var lineUnchecked = false
     @State private var showWhen = false
     @State private var pickedDate = Date()
     /// 1.41: reading a receipt photo.
@@ -1142,6 +1145,7 @@ struct EntryEditor: View {
             .monospacedDigit()
             .font(.subheadline.weight(.medium))
             .lineLimit(1)
+            .minimumScaleFactor(0.6)
             .foregroundStyle(.primary)
             .padding(.horizontal, 8)
             .frame(minHeight: 32)
@@ -1180,6 +1184,7 @@ struct EntryEditor: View {
                     .frame(height: typeSize.isAccessibilitySize ? 0 : 34)
                     .contentShape(Rectangle())
                     .onTapGesture { amountFocused = true }
+                    .layoutPriority(-1)   // only what the sum leaves over
                     .accessibilityHidden(true)
                 PaymentButtons(selection: $draft.payment)
             }
@@ -1413,16 +1418,26 @@ struct EntryEditor: View {
             // 1.35 (his ask): a chosen place's position wins; entered later keeps no phone position.
             // 1.60: read beside the screen, so a file still in iCloud never holds up the sheet.
             .task {
+                guard !readingLines, stewardLines.isEmpty else { return }
+                readingLines = true
                 let read = await Task.detached(priority: .userInitiated) { StewardList.readLines() }.value
                 stewardLines = read
                 if draft.fitsLine {
                     draft.line = StewardCategories.fittedLine(draft.line, category: draft.category, in: read)
-                    draft.fitsLine = false
+                } else if lineUnchecked {
+                    draft.line = StewardCategories.keptLine(draft.line, category: draft.category, in: read)
                 }
+                draft.fitsLine = false
+                lineUnchecked = false
+                readingLines = false
             }
             .onChange(of: draft.category) { _, _ in
                 draft.fitsLine = false
-                draft.line = StewardCategories.keptLine(draft.line, category: draft.category, in: stewardLines)
+                if readingLines {
+                    lineUnchecked = true   // worked out when the list has arrived
+                } else {
+                    draft.line = StewardCategories.keptLine(draft.line, category: draft.category, in: stewardLines)
+                }
             }
             .onChange(of: draft.photos.receipts.isEmpty) { _, none in if none { receiptNote = nil } }
             .onChange(of: draft.visitedPlace) { _, _ in draft.settlePosition(visits: visits) }
@@ -1436,6 +1451,8 @@ struct EntryEditor: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
+                        // The list has not arrived: a line of the category he left is not kept.
+                        if lineUnchecked { draft.line = "" }
                         onSave(draft)
                         dismiss()
                     }
