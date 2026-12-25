@@ -11,7 +11,7 @@ enum Releases {
     static let all: [Release] = [
         Release(version: "1.61", date: "25 December 2026", lines: [
             "Changed: the line fills itself in. When you choose a category that has just one line in Steward, like Fika, that line is there at once. Before, it said “No line” and you had to pick it.",
-            "The same for every new expense, spoken, typed or from a receipt: if its category has just one line, the line is already filled in.",
+            "The same for every new expense, spoken, typed or from a receipt: if its category has just one line, the line is already filled in. If iCloud is slow, it comes a moment later; an expense saved before that has no line.",
             "A category with several lines still says “No line” until you pick one. You can always choose “No line” yourself.",
             "Same as before: your saved expenses are not changed by themselves. To give an old one its line, open it, tap the category, choose it again and tap Save.",
             "Changed: the clock and the date are gone from the top line of the main screen. The town, the wallet and the currency stay, and the town is a little larger.",

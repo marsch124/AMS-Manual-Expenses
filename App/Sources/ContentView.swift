@@ -403,11 +403,6 @@ struct ContentView: View {
         }
     }
 
-    /// 1.11 (his ask "tighten things up"): one block — the time, under it the date and the place
-    /// on one grey line, the currency on the right.
-    /// 1.32 (his ask): the currency sits beside the time only, so the date and place line has the
-    /// whole width of the card. Before, the currency stood beside both lines and the line was cut
-    /// off ("Sun, 22… · Benalm…"). The date never shrinks; only a very long place is shortened.
     /// 1.53 (his ask): everything on one line — the town, the cash wallet, the currency.
     private var header: some View {
         // 1.61 (his ask): no clock and no date here; the iPhone shows them itself. The town has their room.
@@ -1040,9 +1035,10 @@ struct EntryEditor: View {
     /// 1.61 (his ask): choosing a category fills in its only line, also when he taps the one it already has.
     private var chosenCategory: Binding<String> {
         Binding(get: { draft.category }, set: { name in
-            if name == draft.category, !lineUnchecked {
+            // The same category again only fills an empty line; it never takes a line away.
+            if name == draft.category, !lineUnchecked, draft.line.isEmpty {
                 if readingLines { draft.fitsLine = true }
-                else { draft.line = StewardCategories.fittedLine(draft.line, category: name, in: stewardLines) }
+                else { draft.line = StewardCategories.fittedLine("", category: name, in: stewardLines) }
             }
             draft.category = name
         })
