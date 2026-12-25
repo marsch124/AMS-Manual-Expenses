@@ -38,6 +38,8 @@ final class Expense {
     var itemsText: String = ""
     /// Since 1.49: the line inside the category, a name from Steward's file (see `StewardCategories`); "" = none.
     var line: String = ""
+    /// 1.60: copied from an old expense — the sheet fits the line to the list Steward has today.
+    var fitsLine = false
     /// Since 1.56: every photo but the first receipt (more receipts, and keepsakes), together (see `PhotoSet`).
     @Attribute(.externalStorage) var morePhotos: Data?
     /// Since 1.56: the first keepsake's small copy, for the list rows when there is no receipt.
@@ -171,6 +173,8 @@ struct Draft: Identifiable {
     var category: String = ""
     /// 1.49: the line inside the category ("" = none).
     var line: String = ""
+    /// 1.60: copied from an old expense — the sheet fits the line to the list Steward has today.
+    var fitsLine = false
     var consumer: String = Consumers.initial
     /// 1.36: "Cash" (a new expense) or "Card".
     var payment: String = Payment.initial.rawValue

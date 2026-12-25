@@ -18,7 +18,7 @@ enum Releases {
             "Changed: every row on that page starts with a round coloured picture: category, line, notes, tags, place.",
             "Changed: less empty space above and below, in every list of the app. All lists now follow one rule.",
             "Changed: a category with a red icon gives a steel blue card, because red means an alarm.",
-            "Changed: the three quick buttons on the main screen, and “Same again”, now follow Steward’s list of lines. The old line is kept when Steward still has it. If it is gone and the category has just one line, that one is used; otherwise it says “No line” and you pick. Before, an old line was copied even when Steward no longer had it.",
+            "Changed: the three quick buttons on the main screen, and “Same again”, now follow Steward’s list of lines. The old line is kept when Steward still has it. If it is gone and the category has just one line, that one is used; if the category has several, it says “No line” and you pick; a category Steward does not have gets no line. Before, an old line was copied even when Steward no longer had it.",
             "Same as before: your saved expenses are not changed.",
             "Guide: How it works (Check it) and Signs in this app explain it.",
         ]),

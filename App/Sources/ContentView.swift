@@ -136,7 +136,7 @@ struct ContentView: View {
                             }
                             Spacer(minLength: 0)
                         }
-                        .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 6, trailing: 16))
+                        .listRowInsets(EdgeInsets(top: 2, leading: 14, bottom: 6, trailing: 14))
                         .listRowSeparator(.hidden)
                     }
                 }
@@ -165,14 +165,14 @@ struct ContentView: View {
                             WeekBars(days: weekDays)
                         }
                         // 1.11 (his ask): tight — no extra space, and no "This week" line under the card.
-                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                        .listRowInsets(EdgeInsets(top: 4, leading: 14, bottom: 4, trailing: 14))
                         .listRowBackground(FramedRow(top: true, bottom: todays.isEmpty))
                     }
                     ForEach(Array(todays.enumerated()), id: \.element.id) { index, expense in
                         Button { draft = Draft(editing: expense) } label: { ExpenseRow(expense: expense) }
                             .tint(.primary)
                             // 1.11 (his ask): slimmer rows.
-                            .listRowInsets(EdgeInsets(top: 3, leading: 16, bottom: 3, trailing: 16))
+                            .listRowInsets(EdgeInsets(top: 3, leading: 14, bottom: 3, trailing: 14))
                             .accessibilityIdentifier("expense-row-\(index)")
                             .listRowBackground(FramedRow(top: false, bottom: index == todays.count - 1))
                             // 1.9: swipe to the right = log the same one again now.
@@ -235,7 +235,7 @@ struct ContentView: View {
                             }
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
-                            .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                            .listRowInsets(EdgeInsets(top: 4, leading: 14, bottom: 4, trailing: 14))
                         }
                         let rows = open == .yesterday ? yesterdays : (open == .thisWeek ? thisWeeks : lastWeeks).sorted { $0.date > $1.date }
                         // 1.23 (his ask): a week's five highest get a light teal row.
@@ -246,7 +246,7 @@ struct ContentView: View {
                                 ExpenseRow(expense: expense, wholeAmount: open != .yesterday, showsWeekday: open != .yesterday)
                             }
                                 .tint(.primary)
-                                .listRowInsets(EdgeInsets(top: 3, leading: 16, bottom: 3, trailing: 16))
+                                .listRowInsets(EdgeInsets(top: 3, leading: 14, bottom: 3, trailing: 14))
                                 .topFiveTint(top.contains(index))
                                 .accessibilityIdentifier("\(open.id)-row-\(index)")
                                 // 1.19 (his pick): Same again on older rows too.
@@ -462,7 +462,7 @@ struct ContentView: View {
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         // 1.56: a count kept on this iPhone before 1.56 becomes the first event of its wallet.
         .onAppear { moveOldCashCount() }
-        .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+        .listRowInsets(EdgeInsets(top: 6, leading: 14, bottom: 6, trailing: 14))
         // The count opens only after the camera has gone, else the sheet may not show at all.
         .fullScreenCover(isPresented: $showCashCamera, onDismiss: {
             if let shot = cashShot { cashShot = nil; cashImage = CashImage(image: shot) }
@@ -719,7 +719,7 @@ struct ContentView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+        .listRowInsets(EdgeInsets(top: 8, leading: 14, bottom: 8, trailing: 14))
         .fullScreenCover(isPresented: $showScanCamera) {
             CameraPicker { image in
                 // As with "Take photo" on the sheet: the picture also goes to Apple Photos.
@@ -898,8 +898,9 @@ struct ContentView: View {
                       payment: e.paidBy.rawValue, visitedPlace: e.visitedPlace,
                       fix: fix, area: location.placeName ?? "")
         d.tagsText = Tags.shown(e.tags)
-        // 1.60 (his ask): the line follows Steward's list of today, not what the old expense had.
-        d.line = StewardCategories.fittedLine(e.line, category: e.category, in: StewardList.readLines())
+        // 1.60 (his ask): the sheet then fits the line to Steward's list of today.
+        d.line = e.line
+        d.fitsLine = true
         d.loggedFix = fix
         d.settlePosition(visits: expenses.map(\.visit))
         draft = d
@@ -1012,6 +1013,8 @@ struct EntryEditor: View {
     @State private var readingReceipt = false
     /// Review 1.56: photos still being added; Save waits for them.
     @State private var addingPhotos = 0
+    @FocusState private var amountFocused: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// 1.60: his icon and colour per category, for the head card.
     @AppStorage(Looks.iconsKey) private var iconsText = ""
     @State private var receiptNote: String?
@@ -1046,10 +1049,10 @@ struct EntryEditor: View {
     }
 
     /// A small tinted label, like the currency on the main screen (category, consumer).
-    private func pill(_ text: String, filled: Bool, color: Color, wide: Bool = false) -> some View {
+    private func pill(_ text: String, filled: Bool, color: Color, ink: Color? = nil, wide: Bool = false) -> some View {
         Text(text)
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(filled ? color : Color.secondary)
+            .foregroundStyle(filled ? (ink ?? color) : Color.secondary)
             .frame(maxWidth: wide ? .infinity : nil, alignment: .leading)
             .padding(.horizontal, 11)
             .padding(.vertical, 5)
@@ -1146,10 +1149,15 @@ struct EntryEditor: View {
     }
 
     /// 1.60 (his ask): the sheet's colour is the category's own (steel blue while there is none).
-    private var headColour: Color {
-        guard !draft.category.isEmpty else { return Looks.place }
+    private var headColour: Color { headColourName.map(Looks.color) ?? Looks.place }
+    /// The same colour for words: darker by day where the colour itself is too pale to read.
+    private var headInk: Color { headColourName.map(Looks.ink) ?? Looks.place }
+
+    /// nil = steel blue.
+    private var headColourName: String? {
+        guard !draft.category.isEmpty else { return nil }
         let name = CategoryLooks.look(for: draft.category, custom: CategoryLooks.decode(iconsText)).color
-        return name == "red" ? Looks.place : Looks.color(name)   // a whole red card would look like an alarm
+        return name == "red" ? nil : name   // a whole red card would look like an alarm
     }
 
     /// 1.60 (his asks 2, 3, 4): one card with what matters most — the description; the currency beside the
@@ -1159,12 +1167,20 @@ struct EntryEditor: View {
             TextField("Description", text: $draft.title)
                 .font(.headline)
                 .accessibilityIdentifier("entry-title")
-            HStack(spacing: 8) {
+            // Very large text: Cash and Card go under the sum.
+            let line = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 0))
+            line {
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
                     amountField
                     currencyMenu
                 }
-                Spacer(minLength: 0)
+                // The empty space beside a short sum opens the sum too.
+                Color.clear
+                    .frame(maxWidth: .infinity)
+                    .frame(height: typeSize.isAccessibilitySize ? 0 : 34)
+                    .contentShape(Rectangle())
+                    .onTapGesture { amountFocused = true }
+                    .accessibilityHidden(true)
                 PaymentButtons(selection: $draft.payment)
             }
             // Very large text: who it was for goes under the date instead of being cut off.
@@ -1180,7 +1196,32 @@ struct EntryEditor: View {
                 }
             }
         }
-        .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
+        .sheet(isPresented: $showWhen) {
+            NavigationStack {
+                DatePicker("Time", selection: $pickedDate)
+                    .datePickerStyle(.graphical)
+                    .labelsHidden()
+                    .padding(.horizontal)
+                    .accessibilityIdentifier("entry-time-picker")
+                    .navigationTitle("Date and time")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Cancel") { showWhen = false }
+                                .accessibilityIdentifier("entry-time-cancel")
+                        }
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Done") {
+                                draft.date = pickedDate
+                                showWhen = false
+                            }
+                            .accessibilityIdentifier("entry-time-done")
+                        }
+                    }
+            }
+            .presentationDetents([.large])
+        }
+        .listRowInsets(EdgeInsets(top: 8, leading: 14, bottom: 8, trailing: 14))
         .listRowBackground(
             ZStack {
                 Color(.secondarySystemGroupedBackground)
@@ -1201,6 +1242,7 @@ struct EntryEditor: View {
             .overlay(alignment: .leading) {
                 TextField("Amount", text: $draft.amountText)
                     .keyboardType(.decimalPad)
+                    .focused($amountFocused)
                     .minimumScaleFactor(0.5)
                     .padding(.trailing, -16)   // room for the cursor, so the sum is not made smaller
                     .accessibilityIdentifier("entry-amount")
@@ -1220,7 +1262,7 @@ struct EntryEditor: View {
                 Text(draft.currency).font(.subheadline.weight(.semibold))
                 Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold))
             }
-            .foregroundStyle(headColour)
+            .foregroundStyle(headInk)
             // A finger-sized place to tap, without making the line higher.
             .padding(.vertical, 8)
             .padding(.trailing, 10)
@@ -1248,31 +1290,6 @@ struct EntryEditor: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("entry-time")
-        .sheet(isPresented: $showWhen) {
-            NavigationStack {
-                DatePicker("Time", selection: $pickedDate)
-                    .datePickerStyle(.graphical)
-                    .labelsHidden()
-                    .padding(.horizontal)
-                    .accessibilityIdentifier("entry-time-picker")
-                    .navigationTitle("Date and time")
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button("Cancel") { showWhen = false }
-                                .accessibilityIdentifier("entry-time-cancel")
-                        }
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button("Done") {
-                                draft.date = pickedDate
-                                showWhen = false
-                            }
-                            .accessibilityIdentifier("entry-time-done")
-                        }
-                    }
-            }
-            .presentationDetents([.large])
-        }
     }
 
     var body: some View {
@@ -1284,7 +1301,7 @@ struct EntryEditor: View {
                         // 1.4: a slim line (his ask: "the heard pill is too high").
                         Text(draft.heard).italic()
                             .foregroundStyle(.secondary)
-                            .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                            .listRowInsets(EdgeInsets(top: 4, leading: 14, bottom: 4, trailing: 14))
                             .accessibilityIdentifier("entry-heard")
                     }
                 }
@@ -1296,7 +1313,7 @@ struct EntryEditor: View {
                     NavigationLink { CategoryChooser(selection: $draft.category) } label: {
                         HStack(spacing: 10) {
                             CategoryIcon(name: draft.category, size: 30)
-                            pill(draft.category.isEmpty ? "No category" : draft.category, filled: !draft.category.isEmpty, color: headColour)
+                            pill(draft.category.isEmpty ? "No category" : draft.category, filled: !draft.category.isEmpty, color: headColour, ink: headInk)
                                 .accessibilityIdentifier("entry-category-value")
                         }
                     }
@@ -1306,7 +1323,7 @@ struct EntryEditor: View {
                         NavigationLink { LineChooser(selection: $draft.line, lines: stewardLinesOfCategory) } label: {
                             HStack(spacing: 10) {
                                 RowIcon(symbol: "list.bullet", colour: headColour)
-                                pill(draft.line.isEmpty ? "No line" : draft.line, filled: !draft.line.isEmpty, color: headColour)
+                                pill(draft.line.isEmpty ? "No line" : draft.line, filled: !draft.line.isEmpty, color: headColour, ink: headInk)
                                     .accessibilityIdentifier("entry-line-value")
                             }
                         }
@@ -1394,8 +1411,17 @@ struct EntryEditor: View {
             }
             .tightList()
             // 1.35 (his ask): a chosen place's position wins; entered later keeps no phone position.
-            .onAppear { stewardLines = StewardList.readLines() }
+            // 1.60: read beside the screen, so a file still in iCloud never holds up the sheet.
+            .task {
+                let read = await Task.detached(priority: .userInitiated) { StewardList.readLines() }.value
+                stewardLines = read
+                if draft.fitsLine {
+                    draft.line = StewardCategories.fittedLine(draft.line, category: draft.category, in: read)
+                    draft.fitsLine = false
+                }
+            }
             .onChange(of: draft.category) { _, _ in
+                draft.fitsLine = false
                 draft.line = StewardCategories.keptLine(draft.line, category: draft.category, in: stewardLines)
             }
             .onChange(of: draft.photos.receipts.isEmpty) { _, none in if none { receiptNote = nil } }

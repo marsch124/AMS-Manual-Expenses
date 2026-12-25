@@ -30,6 +30,27 @@ enum Looks {
         }
     }
 
+    /// 1.60: a category colour for words on a light tint of itself — darker by day, the colour itself by night.
+    static func ink(_ name: String) -> Color {
+        let less: CGFloat
+        switch name {
+        case "yellow": less = 0.55
+        case "mint", "cyan": less = 0.65
+        case "green", "teal": less = 0.7
+        case "orange": less = 0.75
+        case "brown": less = 0.85
+        default: return color(name)
+        }
+        let base = UIColor(color(name))
+        return Color(UIColor { trait in
+            let c = base.resolvedColor(with: trait)
+            guard trait.userInterfaceStyle != .dark else { return c }
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            c.getRed(&r, green: &g, blue: &b, alpha: &a)
+            return UIColor(red: r * less, green: g * less, blue: b * less, alpha: a)
+        })
+    }
+
     /// Who it was for: the label's fill, and its text colour (dark on yellow, so it can be read).
     /// By place in the list of names; a name not in the list (and Others) is grey.
     static func consumer(_ name: String) -> (fill: Color, text: Color) {

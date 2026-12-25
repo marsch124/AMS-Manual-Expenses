@@ -69,7 +69,7 @@ struct PhotoSection: View {
                         .clipShape(RoundedRectangle(cornerRadius: 8))
                 }
                 .buttonStyle(.plain)
-                .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                .listRowInsets(EdgeInsets(top: 6, leading: 14, bottom: 6, trailing: 14))
                 .accessibilityLabel("Photo")
                 .accessibilityIdentifier(id)
                 .sheet(isPresented: $showBig) {
@@ -129,7 +129,7 @@ struct PhotoSection: View {
                     .buttonStyle(.borderless)
                     .accessibilityIdentifier(id + "-choose")
                 }
-                .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                .listRowInsets(EdgeInsets(top: 6, leading: 14, bottom: 6, trailing: 14))
                 .photosPicker(isPresented: $showLibrary, selection: $libraryItem, matching: .images)
                 .onChange(of: libraryItem) { _, item in
                     guard let item else { return }
@@ -412,7 +412,7 @@ struct ShotsSection: View {
                 Button { onRead() } label: {
                     Label(reading ? "Reading…" : "Read the receipt", systemImage: "text.viewfinder")
                         .fontWeight(.semibold)
-                        .foregroundStyle(Self.colour(.receipt))
+                        .foregroundStyle(Self.colour(.receipt).opacity(reading ? 0.4 : 1))
                 }
                 .disabled(reading)
                 .accessibilityIdentifier("entry-receipt-read")
@@ -522,7 +522,7 @@ struct ShotRow: View {
                 .sheet(item: $big) { PhotoViewer(image: $0.image) }
             }
         }
-        .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+        .listRowInsets(EdgeInsets(top: 6, leading: 14, bottom: 6, trailing: 14))
         .photosPicker(isPresented: $showLibrary, selection: $libraryItems, maxSelectionCount: 10,
                       selectionBehavior: .ordered, matching: .images)
         .onChange(of: libraryItems) { _, items in

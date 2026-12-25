@@ -433,7 +433,6 @@ struct IconChoice<Icon: View>: View {
         // Each button takes its own tap (a plain row would pass every tap to all of them).
         .buttonStyle(.plain)
         .accessibilityValue(chosen ? "Chosen" : "")
-        .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 }
 
