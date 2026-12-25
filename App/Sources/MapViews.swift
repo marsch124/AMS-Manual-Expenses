@@ -106,7 +106,7 @@ struct FixDot: View {
     var size: CGFloat = 16
     var body: some View {
         Circle()
-            .fill(Color.accentColor)
+            .fill(Looks.main)
             .frame(width: size, height: size)
             .overlay(Circle().stroke(.white, lineWidth: size / 5))
             .shadow(radius: 1)
@@ -133,8 +133,8 @@ struct PlacesMap: View {
                                 .padding(.horizontal, 5)
                                 .padding(.vertical, 2)
                                 .background(.background, in: Capsule())
-                                .foregroundStyle(p.name == selection ? Color.accentColor : .primary)
-                            Circle().fill(Color.accentColor.opacity(0.8)).frame(width: 8, height: 8)
+                                .foregroundStyle(p.name == selection ? Looks.main : .primary)
+                            Circle().fill(Looks.main.opacity(0.8)).frame(width: 8, height: 8)
                         }
                     }
                     .buttonStyle(.plain)
@@ -282,7 +282,7 @@ struct TodayMapScreen: View {
         let drawn = routes.map { route in
             (index: route.index,
              legs: roads.legs(through: route.items.map { $0.expense.fix! }),
-             colour: route.index < 0 ? Color.accentColor : Looks.color(DayColours.names[route.index]))
+             colour: route.index < 0 ? Looks.main : Looks.color(DayColours.names[route.index]))
         }
         let routeLength = drawn.flatMap(\.legs).reduce(0) { $0 + RouteShape.length($1) }
         let shown = rows.map(\.expense)

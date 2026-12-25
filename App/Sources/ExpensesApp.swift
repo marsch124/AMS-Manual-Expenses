@@ -55,6 +55,8 @@ struct ExpensesApp: App {
         WindowGroup {
             ContentView()
                 .environmentObject(rates)
+                // 1.63: every word and mark that takes the app's colour takes the same main colour.
+                .tint(Looks.main)
         }
         .modelContainer(container ?? (try! ModelContainer(for: Expense.self, PlacePhoto.self, CashEvent.self,
                                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))))

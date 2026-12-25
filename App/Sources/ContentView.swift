@@ -182,7 +182,7 @@ struct ContentView: View {
                                 Button { sameAgain(expense) } label: {
                                     Label("Same again", systemImage: "arrow.clockwise")
                                 }
-                                .tint(.accentColor)
+                                .tint(Looks.main)
                                 .accessibilityIdentifier("row-same-again")
                             }
                             // A row with its own swipe actions loses the automatic Delete: so it is here too.
@@ -256,7 +256,7 @@ struct ContentView: View {
                                     Button { sameAgain(expense) } label: {
                                         Label("Same again", systemImage: "arrow.clockwise")
                                     }
-                                    .tint(.accentColor)
+                                    .tint(Looks.main)
                                 }
                                 .swipeActions(edge: .trailing) {
                                     Button(role: .destructive) { remove(expense) } label: {
@@ -348,7 +348,7 @@ struct ContentView: View {
                 .foregroundStyle(.white)
                 .padding(.leading, 16)
                 .padding(.trailing, 2)
-                .background(RoundedRectangle(cornerRadius: 12).fill(Color.accentColor))
+                .background(RoundedRectangle(cornerRadius: 12).fill(Looks.main))
                 .shadow(radius: 4)
                 .padding(.horizontal, 16)
                 .padding(.bottom, 8)
@@ -364,7 +364,7 @@ struct ContentView: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 10)
-                    .background(Capsule().fill(Color.accentColor))
+                    .background(Capsule().fill(Looks.main))
                     .shadow(radius: 4)
                     .padding(.top, 8)
                     .transition(.move(edge: .top).combined(with: .opacity))
@@ -629,7 +629,7 @@ struct ContentView: View {
                 .bold()
                 .padding(.horizontal, 8)
                 .frame(height: 26)
-                .background(Capsule().fill(Color.accentColor.opacity(0.15)))
+                .background(Capsule().fill(Looks.main.opacity(0.15)))
         }
         .font(.footnote)
         .fixedSize()
@@ -648,7 +648,7 @@ struct ContentView: View {
                     .font(.system(size: 28))
                     .foregroundStyle(.white)
                     .frame(width: 64, height: 64)
-                    .background(Circle().fill(speech.isRecording ? Color.red : Color.accentColor))
+                    .background(Circle().fill(speech.isRecording ? Color.red : Looks.main))
             }
             .buttonStyle(.borderless)
             .accessibilityLabel(speech.isRecording ? "Stop" : "Dictate expense")
@@ -670,7 +670,7 @@ struct ContentView: View {
                             .foregroundStyle(.white)
                             .padding(.horizontal, 14)
                             .frame(height: 30)
-                            .background(Capsule().fill(Color("AccentColor").opacity(typedEmpty ? 0.45 : 1)))
+                            .background(Capsule().fill(Looks.main.opacity(typedEmpty ? 0.45 : 1)))
                     }
                     .buttonStyle(.plain)
                     .fixedSize()
@@ -694,7 +694,8 @@ struct ContentView: View {
                             .foregroundStyle(.white)
                             .padding(.horizontal, 14)
                             .frame(height: 30)
-                            .background(Capsule().fill(Color.accentColor))
+                            // 1.63: pale while a receipt is read, like Go when nothing is typed (the named colour does not grey by itself).
+                            .background(Capsule().fill(Looks.main.opacity(scanning ? 0.45 : 1)))
                     }
                     .accessibilityLabel("Scan receipt")
                     .buttonStyle(.borderless)
@@ -1514,7 +1515,7 @@ extension View {
     /// The value says "Top five" so the screen tests (and VoiceOver) can find them.
     @ViewBuilder func topFiveTint(_ on: Bool) -> some View {
         if on {
-            self.listRowBackground(Color.accentColor.opacity(0.14))
+            self.listRowBackground(Looks.main.opacity(0.14))
                 .accessibilityValue("Top five")
         } else {
             self
@@ -1547,7 +1548,7 @@ struct DayTile: View {
         var color: Color {
             switch self {
             case .yesterday: .orange
-            case .thisWeek: .accentColor
+            case .thisWeek: Looks.main
             case .lastWeek: .indigo
             }
         }
@@ -1623,8 +1624,8 @@ struct TopFiveNote: View {
     var body: some View {
         HStack(spacing: 4) {
             RoundedRectangle(cornerRadius: 3)
-                .fill(Color.accentColor.opacity(0.14))
-                .overlay(RoundedRectangle(cornerRadius: 3).stroke(Color.accentColor.opacity(0.4), lineWidth: 0.5))
+                .fill(Looks.main.opacity(0.14))
+                .overlay(RoundedRectangle(cornerRadius: 3).stroke(Looks.main.opacity(0.4), lineWidth: 0.5))
                 .frame(width: 16, height: 10)
             Text("= the 5 highest")
         }
@@ -1663,7 +1664,7 @@ struct WeekBars: View {
                         .frame(height: barHeight, alignment: .bottom)
                     Text(day.date.formatted(.dateTime.weekday(.narrow)))
                         .font(.system(size: 10, weight: day.isToday ? .bold : .regular))
-                        .foregroundStyle(day.isToday ? Color.accentColor : Color.secondary)
+                        .foregroundStyle(day.isToday ? Looks.main : Color.secondary)
                 }
             }
         }
@@ -1683,7 +1684,7 @@ struct WeekBars: View {
     /// 1.23 (his ask): today's bar is as light as the other days — only its letter is marked.
     private func color(_ day: Day) -> Color {
         if day.isFuture || day.kronor == 0 { return Color.secondary.opacity(0.2) }
-        return Color.accentColor.opacity(0.35)
+        return Looks.main.opacity(0.35)
     }
 }
 
@@ -1701,7 +1702,7 @@ struct FramedRow: View {
         ZStack {
             Color(.secondarySystemGroupedBackground)
             shape
-                .strokeBorder(Color.accentColor.opacity(0.55), lineWidth: line)
+                .strokeBorder(Looks.main.opacity(0.55), lineWidth: line)
                 // Open edges are pushed outside the row, so the frame runs on unbroken from row to row.
                 .padding(.top, top ? 0 : -2)
                 .padding(.bottom, bottom ? 0 : -2)

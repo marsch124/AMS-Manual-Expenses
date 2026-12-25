@@ -109,7 +109,7 @@ struct PhotoSection: View {
                             .foregroundStyle(.white)
                             .padding(.horizontal, 10)
                             .frame(height: 32)
-                            .background(Capsule().fill(Color.accentColor))
+                            .background(Capsule().fill(Looks.main))
                         }
                         .buttonStyle(.borderless)
                         .accessibilityIdentifier(id + "-camera")
@@ -121,10 +121,10 @@ struct PhotoSection: View {
                             LineIcon(shape: PictureGlyph(), size: 18)
                             Text("Choose photo").font(.subheadline.weight(.semibold))
                         }
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(Looks.main)
                         .padding(.horizontal, 10)
                         .frame(height: 32)
-                        .background(Capsule().fill(Color.accentColor.opacity(0.15)))
+                        .background(Capsule().fill(Looks.main.opacity(0.15)))
                     }
                     .buttonStyle(.borderless)
                     .accessibilityIdentifier(id + "-choose")

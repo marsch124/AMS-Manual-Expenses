@@ -165,7 +165,7 @@ struct StatisticsScreen: View {
                                         overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
                                 Text("Today")
                                     .font(.caption2.bold())
-                                    .foregroundStyle(Color.accentColor)
+                                    .foregroundStyle(Looks.main)
                                     .accessibilityIdentifier("stats-chart-today")
                             }
                     }

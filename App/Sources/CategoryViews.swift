@@ -59,7 +59,7 @@ struct LineChooser: View {
                 Text(label)
                 Spacer()
                 if selection == value {
-                    Image(systemName: "checkmark").foregroundStyle(Color.accentColor)
+                    Image(systemName: "checkmark").foregroundStyle(Looks.main)
                 }
             }
         }
@@ -151,7 +151,7 @@ struct CategoryChooser: View {
                 Text(label)
                 Spacer()
                 if selection == value {
-                    Image(systemName: "checkmark").foregroundStyle(Color.accentColor)
+                    Image(systemName: "checkmark").foregroundStyle(Looks.main)
                 }
             }
         }
@@ -577,7 +577,7 @@ struct PlaceChooser: View {
                         .accessibilityIdentifier("place-distance-\(id.replacingOccurrences(of: "place-choice-", with: ""))")
                 }
                 if selection == value {
-                    Image(systemName: "checkmark").foregroundStyle(Color.accentColor)
+                    Image(systemName: "checkmark").foregroundStyle(Looks.main)
                 }
             }
         }

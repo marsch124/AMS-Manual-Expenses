@@ -153,7 +153,7 @@ struct GuidePage: View {
             if let course = URL(string: "https://claude.ai/artifact/8U8HWHvUNAma25738Utyma") {
                 Link(destination: course) {
                     Text("Course: learn it with a practice screen")
-                        .font(.headline).foregroundStyle(Color.accentColor)
+                        .font(.headline).foregroundStyle(Looks.main)
                 }
                 .accessibilityIdentifier("guide-course")
             }

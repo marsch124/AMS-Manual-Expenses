@@ -8,6 +8,13 @@ enum Looks {
     /// UserDefaults key of his category icon choices ("name<TAB>symbol" per line).
     static let iconsKey = "categoryIcons"
 
+    /// 1.63: the app's main colour (microphone, Go, Saved, This week), named here so that every screen
+    /// takes the same one. The colour itself is the asset "AccentColor" (day and night).
+    static let main = Color("AccentColor")
+
+    /// 1.63: the Share PDF button: the orange-brown of the PDF's band and of the app icon (#D2693A).
+    static let pdf = Color(red: 0.824, green: 0.412, blue: 0.227)
+
     /// 1.60: the place, and the check sheet's own tint: steel blue (he does not want teal in new work).
     static let place = Color(UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(red: 0.50, green: 0.68, blue: 0.92, alpha: 1) : UIColor(red: 0.20, green: 0.38, blue: 0.62, alpha: 1) })

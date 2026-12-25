@@ -9,6 +9,15 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.63", date: "25 December 2026", lines: [
+            "Changed: the app\u{2019}s main colour is green now, a clear leaf green. Before, it was a blue-green (teal). You picked green from a picture with blue, green and berry.",
+            "Green now: the round microphone button, Go, the Scan receipt button, the Saved sign and the Undo bar, the words on the quick buttons, the currency button at the top, Map, Statistics and Settings at the bottom, the thin frame round Today, the small day bars and the bold letter of today, the This week card, the light rows of a week\u{2019}s five highest expenses, the Today word in the Last 30 days chart, the route line of Today on the map, the dot where an expense was logged, Take photo and Choose photo, the ticks in the lists you choose from, and Cancel, Save and Done at the top of every page.",
+            "Same as before: every other colour. Yesterday is orange and Last week is violet; the wallet is brown; the name tags are blue, yellow and green; categories keep their own colours; the microphone turns red while it listens.",
+            "Changed: in the monthly report, Share PDF is orange-brown now, like the band at the top of the PDF. Before, it had the main colour; in green it would have looked the same as the green Share Excel sheet beside it.",
+            "Good to know: the green name tag (the third name) is a lighter, brighter green than the main colour. By night the two are close; a name tag is a small pill with a name, never a button.",
+            "Changed: while a receipt is being read, the Scan receipt button turns pale, like Go when nothing is typed. Before, it turned grey.",
+            "Not yet changed: How it works and Signs in this app still say teal and show the old pictures. They are brought up to date in January, together with the other changes of these weeks.",
+        ]),
         Release(version: "1.62", date: "25 December 2026", lines: [
             "Fixed: after you save an expense you typed, the keyboard stays away. Before, it came back within a second and covered Map, Statistics and Settings at the bottom, so you had to press the tick key first.",
             "Now you see Saved, today\u{2019}s total and the three buttons at once. A tap on the typing field brings the keyboard back.",

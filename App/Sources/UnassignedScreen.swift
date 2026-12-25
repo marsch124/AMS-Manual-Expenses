@@ -92,7 +92,7 @@ struct UnassignedScreen: View {
                             Text("Set to \(ask.to)").font(.subheadline.weight(.semibold))
                                 .frame(maxWidth: .infinity).padding(.vertical, 8)
                                 .foregroundStyle(.white)
-                                .background(Capsule().fill(Color.accentColor))
+                                .background(Capsule().fill(Looks.main))
                                 .contentShape(Capsule())
                         }
                         .buttonStyle(.borderless)

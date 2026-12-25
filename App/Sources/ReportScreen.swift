@@ -117,6 +117,8 @@ struct ReportScreen: View {
                         Label("Share PDF", systemImage: "doc.richtext").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
+                    // 1.63: the orange-brown of the PDF's own band, so it does not look like the green Excel button beside it.
+                    .tint(Looks.pdf)
                     .controlSize(.large)
                     .accessibilityIdentifier("report-share")
                     if let sheet = xlsxURL {
