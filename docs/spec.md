@@ -1345,3 +1345,12 @@ Before (1.41): a receipt could be read only after starting an expense with a few
 - Save before the list has arrived (slow iCloud): a new expense is saved without the filled-in line.
 - **Top line** of the main screen: town (`home-place`, subheadline), wallet, currency button. No time and no date (`home-date` is gone).
 - Tests: Core `Release161Tests`; screen tests `testTheOnlyLineComesByItself`, `testTheTopLineHasTheTownAndNoDate`.
+
+## 1.62 · The keyboard stays away after Save
+- His pick (25 Dec 2026), after a look on the simulator: saving a TYPED expense brought the keyboard back within a second (the typing field kept its cursor under the check page and iOS gave the keyboard back when the page closed); it covered Map, Statistics and Settings (`home-map`, `home-statistics`, `home-settings`).
+- **Rule.** `handle(_:)` (Go, or the keyboard's Done): the typing field lets go of the keyboard BEFORE the check page opens — `typingFocused = false` plus `resignFirstResponder` sent through `UIApplication`, so the page has nothing to give back — and remembers in `keyboardBackOnCancel` whether the keyboard was up.
+- **Save** (`save(_:)`): `keyboardBackOnCancel = false`; the keyboard stays away. A tap on the field brings it back.
+- **Cancel** (the sheet's `onDismiss`): when `keyboardBackOnCancel` is still true the field takes the keyboard again, as before 1.62.
+- A Home Screen action or the Shortcuts action that closes an open check page (`draft = nil`) clears `keyboardBackOnCancel` first; `sameAgain` and a finished receipt scan clear it too (their page can replace an open typed one).
+- Spoken, scanned, cash and Same again expenses never had the keyboard up; nothing changes for them. Setting `typingFocused = false` in `save` alone does NOT work (tried: iOS still gives the keyboard back).
+- Tests: screen test `testTheKeyboardStaysAwayAfterSavingATypedExpense` (no keyboard 3 s after Save, Statistics can be tapped, a tap on the field brings it back, Cancel brings it back); `testACategoryChosenAtEntryIsCountedByCategory` is green again (red on GitHub since 1.53).

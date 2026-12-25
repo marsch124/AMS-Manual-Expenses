@@ -9,6 +9,12 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.62", date: "25 December 2026", lines: [
+            "Fixed: after you save an expense you typed, the keyboard stays away. Before, it came back within a second and covered Map, Statistics and Settings at the bottom, so you had to press the tick key first.",
+            "Now you see Saved, today\u{2019}s total and the three buttons at once. A tap on the typing field brings the keyboard back.",
+            "Same as before: after Cancel on the check page the keyboard is there again, so you can type the sentence anew.",
+            "Nothing changes for an expense you speak, scan or take from Same again.",
+        ]),
         Release(version: "1.61", date: "25 December 2026", lines: [
             "Changed: the line fills itself in. When you choose a category that has just one line in Steward, like Fika, that line is there at once. Before, it said “No line” and you had to pick it.",
             "The same for every new expense, spoken, typed or from a receipt: if its category has just one line, the line is already filled in. If iCloud is slow, it comes a moment later; an expense saved before that has no line.",

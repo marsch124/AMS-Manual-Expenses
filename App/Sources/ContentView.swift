@@ -42,6 +42,8 @@ struct ContentView: View {
     @ObservedObject private var dictationRequest = DictationRequest.shared
     @ObservedObject private var quickAction = QuickActions.shared
     @FocusState private var typingFocused: Bool
+    /// 1.62: the open check page came from the typing field while the keyboard was up, and is not saved yet.
+    @State private var keyboardBackOnCancel = false
     /// UI tests cannot use the microphone: there a request is only counted (`home-dictate` value).
     @State private var testRequests = 0
     /// 1.9: counts saves, for the little vibration and the "Saved" check mark.
@@ -300,7 +302,13 @@ struct ContentView: View {
             .sheet(isPresented: $showSettings) {
                 SettingsScreen(csv: csv)
             }
-            .sheet(item: $draft) { d in
+            .sheet(item: $draft, onDismiss: {
+                // 1.62: Cancel on a typed expense gives the keyboard back (as before); Save does not.
+                if keyboardBackOnCancel {
+                    keyboardBackOnCancel = false
+                    typingFocused = true
+                }
+            }) { d in
                 EntryEditor(
                     draft: d,
                     currencies: currencyOptions,
@@ -755,6 +763,8 @@ struct ContentView: View {
             d.itemsText = ReceiptItems.encode(ReceiptItems.parse(lines: lines))
             d.loggedFix = fix
             d.settlePosition(visits: expenses.map(\.visit))
+            // 1.62: a receipt read meanwhile may replace a typed page: its page never asks for the keyboard.
+            keyboardBackOnCancel = false
             draft = d
             scanning = false
         }
@@ -824,12 +834,14 @@ struct ContentView: View {
         case .dictate:
             dictationRequest.pending = true
         case .type:
+            keyboardBackOnCancel = false
             draft = nil
             Task {
                 try? await Task.sleep(for: .milliseconds(500))
                 typingFocused = true
             }
         case .map:
+            keyboardBackOnCancel = false
             draft = nil
             pictureMap = true
         case .sameAgain:
@@ -841,6 +853,7 @@ struct ContentView: View {
     private func takeDictationRequest() {
         guard dictationRequest.pending else { return }
         dictationRequest.pending = false
+        keyboardBackOnCancel = false
         draft = nil
         showSettings = false
         if ExpensesApp.uiTesting {
@@ -871,12 +884,21 @@ struct ContentView: View {
                       autoPlace: near?.place ?? "", autoPlaceMetres: near?.metres)
         d.loggedFix = fix
         d.settlePosition(visits: expenses.map(\.visit))
+        // 1.62 (his pick, 25 Dec 2026): after Save the keyboard stays away. Before, the typing field kept
+        // its cursor under the check page; when the page closed, iOS gave the keyboard back within a
+        // second and it covered Map, Statistics and Settings. So the field lets go of the keyboard BEFORE
+        // the page opens (the page then has nothing to give back), and only Cancel asks for it again.
+        keyboardBackOnCancel = typingFocused
+        typingFocused = false
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         draft = d
         typed = ""
     }
 
     /// 1.9: the same expense again, now and here — opened for checking like any new one.
     private func sameAgain(_ e: Expense) {
+        // 1.62: this page replaces a typed one that may still be open: it never asks for the keyboard.
+        keyboardBackOnCancel = false
         let fix = location.fix
         var d = Draft(title: e.title, amountText: Draft.format(e.amount), currency: e.currency, date: Date(),
                       heard: "", category: e.category, consumer: e.consumer,
@@ -893,6 +915,8 @@ struct ContentView: View {
 
     private func save(_ d: Draft) {
         guard let amount = d.amount else { return }
+        // 1.62: saved, so the keyboard stays away when the check page closes (see `handle`).
+        keyboardBackOnCancel = false
         saves += 1
         withAnimation { showSaved = true }
         let shown = saves

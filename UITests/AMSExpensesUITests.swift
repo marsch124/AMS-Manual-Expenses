@@ -253,6 +253,37 @@ final class AMSExpensesUITests: XCTestCase {
         XCTAssertTrue(app.textFields["home-type-field"].waitForExistence(timeout: 10))
     }
 
+    /// 1.62 (his pick): after saving a typed expense the keyboard stays away, so Map, Statistics and
+    /// Settings at the bottom can be tapped at once. Before, it came back within a second.
+    func testTheKeyboardStaysAwayAfterSavingATypedExpense() {
+        let app = launch()
+        let field = app.textFields["home-type-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("Coffee 45 kronor")
+        XCTAssertEqual(app.keyboards.count, 1, "typing shows the keyboard")
+        app.buttons["home-type-go"].tap()
+        let save = app.buttons["entry-save"]
+        XCTAssertTrue(save.waitForExistence(timeout: 10), "the check sheet did not open")
+        save.tap()
+        let statistics = app.buttons["home-statistics"]
+        XCTAssertTrue(statistics.waitForExistence(timeout: 10))
+        // The old keyboard was back after about a second: look after three.
+        sleep(3)
+        XCTAssertEqual(app.keyboards.count, 0, "the keyboard came back after Save")
+        XCTAssertTrue(statistics.isHittable, "Statistics is covered after Save")
+        // A tap on the field brings the keyboard back.
+        field.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "a tap on the field did not bring the keyboard back")
+        // Cancel is as before: the keyboard is there again, to type the sentence anew.
+        field.typeText("Tea 30 kronor")
+        app.buttons["home-type-go"].tap()
+        let cancel = app.buttons["entry-cancel"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 10), "the check sheet did not open the second time")
+        cancel.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "after Cancel the keyboard did not come back")
+    }
+
     /// 1.3: a category chosen on the check sheet is what Statistics › By category counts.
     func testACategoryChosenAtEntryIsCountedByCategory() {
         let app = launch()
