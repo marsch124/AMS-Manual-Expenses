@@ -1325,3 +1325,15 @@ Before (1.41): a receipt could be read only after starting an expense with a few
 - Search looks in it. The backup file has `notes` (nil before 1.59). Undo of a removed expense brings it back. "Same again" leaves it out. Not in the CSV, the PDF or the Excel sheet.
 - "Send to Steward": the item's `note` (there since 1.47, always "" until now) carries it, line breaks and all, in `items` and `cardItems`. Steward 1.20 shows it as "Our note".
 - Tests: Core `testNotesGoAlong`; screen `testNotesAreKept`.
+
+## 1.60 · New look of the check sheet, tight lists, lines that fit Steward
+- His asks (25 Dec 2026). This section wins over the older layouts in §5, 1.31, 1.36 and 1.53.
+- Order: Heard; the head card; category (`entry-category`), Steward line (`entry-line`), notes, tags, place (`entry-place`), map; photos; receipt items; Same again / Delete.
+- **Head card** (`headCard`, one list row): Description (headline); the sum (`entry-amount`, large title, rounded, bold; shrinks to half when long), the currency right after it (`entry-currency`, a menu: small word and two small arrows, no background), `PaymentButtons` at the right; then date and time (`entry-time`) with `ConsumerButtons` at the right (under it when the text is too large for one line).
+- Colour (`headColour`): the category's colour, as a gradient 34 % to 12 %; steel blue `Looks.place` for no category and for a red one (red = alarm only). The category and line labels and the currency use it too; the place is always `Looks.place`. Nothing on the sheet's labels uses the teal accent.
+- **Icon buttons** (`IconChoice`, 42 × 34, icon 26): coins / bank card; man / couple / woman = place 1 / 2 / 3 of the names. Hand-drawn on the 24-point grid (`CoinsGlyph`, `BankCardGlyph`, `ManGlyph`, `CoupleGlyph`, `WomanGlyph`). Identifiers and the value "Chosen" as before; VoiceOver says "Cash", "Card" and the names.
+- `RowIcon`: white symbol in a 30-point full-colour circle at the left of line, notes (grey), tags (purple), place.
+- **Spacing**: `tightRows()` on everything in a list (4 above and below, 14 at the sides; a row's own insets win) and `tightList()` on every List and Form (lowest row 34, 8 between sections, 4 at the top), both in Looks.swift.
+- **Copied lines**: quick buttons, Same again (row, sheet, Home Screen) set the line with `StewardCategories.fittedLine`: kept when Steward's file has it (its spelling), else the category's only line, else none. No file or no lines in it: the old line stays. Saved expenses are never changed.
+- Picture mode: `-show edit` opens the check sheet at its top.
+- Tests: Core `Release160Tests`; the screen tests for cash/card, for whom, line, place, tags.

@@ -9,6 +9,19 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.60", date: "25 December 2026", lines: [
+            "New look for the page where you check or edit an expense: one card at the top holds what matters most — the description, the sum, how you paid, when, and who it was for. The card takes the colour of the category. Before, these were plain white rows.",
+            "Changed: Cash and Card are pictures now, coins and a bank card, on the line of the sum. Before, they were words beside the place.",
+            "Changed: the sum is large and stands first; the currency stands right after it, small, in the card’s colour. Tap it to choose another one. Before, the currency was at the far right.",
+            "Changed: who it was for is a picture now, on the line of the date: a man is Martin, a couple is AMS, a woman is Anna. The colours are the same as before (blue, yellow, green). Before, the names stood on a line of their own. The lists still show the names.",
+            "Changed: the place has the whole line, so a long name can be read. Before, it shared the line with Cash and Card.",
+            "Changed: every row on that page starts with a round coloured picture: category, line, notes, tags, place.",
+            "Changed: less empty space above and below, in every list of the app. All lists now follow one rule.",
+            "Changed: a category with a red icon gives a steel blue card, because red means an alarm.",
+            "Changed: the three quick buttons on the main screen, and “Same again”, now follow Steward’s list of lines. The old line is kept when Steward still has it. If it is gone and the category has just one line, that one is used; otherwise it says “No line” and you pick. Before, an old line was copied even when Steward no longer had it.",
+            "Same as before: your saved expenses are not changed.",
+            "Guide: How it works (Check it) and Signs in this app explain it.",
+        ]),
         Release(version: "1.59", date: "23 December 2026", lines: [
             "New: Notes. When you check or edit an expense, a line “Notes” stands above the tags. Write what you want to remember; Return makes a new line, and Save keeps it. Before, there was no place for your own words except the description.",
             "New: your note goes to AMS Financial Steward with “Send to Steward”, for cash and for card. Steward 1.20 shows it in the column “Our note”. For a month you sent earlier, press “Send to Steward” once more.",
@@ -480,10 +493,11 @@ enum Guide {
         GuidePart(title: "Check it", picture: "check", lines: [
             .plain("Every expense opens for checking before it is saved."),
             .plain("You see the description, amount, currency, time, category, for whom and place."),
-            .plain("Right of the place, “Cash” or “Card” says how you paid; a new expense starts with Cash."),
+            .plain("Beside the sum: coins for cash, a bank card for card; a new expense starts with cash."),
             .plain("Save keeps it; Cancel throws it away."),
             .plain("The time is now, or say one: “at 7 pm”, “3 hours ago”, “yesterday”."),
-            .plain("The currency is the one you say, or that of the country you are in."),
+            .plain("The currency is the one you say, or that of the country you are in; tap the small word after the sum to change it."),
+            .plain("Beside the date: a man is Martin, a couple is AMS, a woman is Anna."),
             .plain("Photos come in two rows: Receipts (proof of the price) and Keepsakes (to remember it by)."),
             .plain("Each row: “Take” uses the camera, “Choose” the photo library; add as many as you like."),
             .plain("Tap a photo to see it big; press and hold it to move it to the other row or remove it."),
@@ -494,7 +508,7 @@ enum Guide {
             .plain("Tags: write words like birthday or garden under the category, or tap a purple #word you used before."),
         ]),
         GuidePart(title: "Place visited", lines: [
-            .plain("The last line of the check sheet is the place; tap it, choose one or add a new one."),
+            .plain("The line with the map pin on the check sheet is the place; tap it, choose one or add a new one."),
             .plain("Places you used near here are listed first, with how far away they are."),
             .plain("A place can have a photo: Settings › Places › tap the place › Photo."),
             .plain("The photo shows as a small round picture beside the place’s name, here and on the check sheet."),
@@ -535,7 +549,7 @@ enum Guide {
             .plain("Further down: the last 30 days, By tag (tap a tag to see its expenses), what you spend most on and earlier days."),
         ]),
         GuidePart(title: "Categories and for whom", lines: [
-            .plain("The category is the last line of the check sheet; “New category…” adds one."),
+            .plain("The category is the first line under the top card of the check sheet; “New category…” adds one."),
             .plain("The same description gets its last category by itself."),
             .plain("Settings › Categories: rename, delete, reorder, and choose icon and colour."),
             .plain("Steward’s categories: when Steward has left its list in the chosen folder, Settings › Categories offers “Use Steward’s categories”."),
@@ -573,8 +587,10 @@ enum Guide {
         GuidePart(title: "Signs in this app", lines: [
             .plain("Amber, teal, indigo card: Yesterday, This week, Last week; full colour is the open one."),
             .plain("Blue, yellow and green tags: who it was for (Martin, AMS, Anna). A grey tag is an older expense with another name, kept as it was; Statistics › Not assigned changes them."),
-            .plain("The four buttons on the check sheet: the full-colour one is chosen."),
-            .plain("Brown “Cash” and indigo “Card” buttons: how it was paid; the full-colour one is chosen."),
+            .plain("A man, a couple, a woman on the check sheet: Martin, AMS, Anna; the full-colour one is chosen."),
+            .plain("Brown coins and an indigo bank card: paid in cash or by card; the full-colour one is chosen."),
+            .plain("The small currency word with two arrows after the sum: tap it to choose another currency."),
+            .plain("The colour of the top card on the check sheet: the category’s colour (steel blue for a red category or none)."),
             .plain("Brown wallet on the top line: the cash left; tap it for the Wallet page, press and hold for quick actions."),
             .plain("The thin line at the bottom of the wallet: how much is left since the last count or Add cash; full width = nothing spent."),
             .plain("Yellow wallet: less cash left than your “Warn below” amount."),
@@ -594,8 +610,8 @@ enum Guide {
             .plain("Green “On” next to “Backup in iCloud”: your expenses are kept in iCloud; orange “Off”: only on this iPhone."),
             .plain("Orange “Last backup”: 14 days or more ago, or never."),
             .plain("In the monthly report, a colour is always a category (the same as its icon); the small coloured label is who it was for."),
-            .plain("A grey note symbol: your Notes for this expense."),
-            .plain("A purple tag symbol or #word: a tag you wrote."),
+            .plain("A white note in a grey circle: your Notes for this expense."),
+            .plain("A white tag in a purple circle, or a purple #word: a tag you wrote."),
             .plain("Orange “Steward’s list changed · Update”: Steward has other categories than this app; tap it to see and update. Nothing changes by itself."),
             .plain("Full-colour scan symbol (a document in a frame): starts a new expense from a receipt photo (the microphone starts one by voice)."),
             .plain("Green “Share Excel sheet”: the month as a spreadsheet."),

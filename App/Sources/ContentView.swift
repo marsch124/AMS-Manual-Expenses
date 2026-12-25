@@ -1147,8 +1147,9 @@ struct EntryEditor: View {
 
     /// 1.60 (his ask): the sheet's colour is the category's own (steel blue while there is none).
     private var headColour: Color {
-        draft.category.isEmpty ? Looks.place
-            : Looks.color(CategoryLooks.look(for: draft.category, custom: CategoryLooks.decode(iconsText)).color)
+        guard !draft.category.isEmpty else { return Looks.place }
+        let name = CategoryLooks.look(for: draft.category, custom: CategoryLooks.decode(iconsText)).color
+        return name == "red" ? Looks.place : Looks.color(name)   // a whole red card would look like an alarm
     }
 
     /// 1.60 (his asks 2, 3, 4): one card with what matters most — the description; the currency beside the
@@ -1159,32 +1160,11 @@ struct EntryEditor: View {
                 .font(.headline)
                 .accessibilityIdentifier("entry-title")
             HStack(spacing: 8) {
-                Menu {
-                    Picker("Currency", selection: $draft.currency) {
-                        ForEach(options, id: \.self) { Text($0).tag($0) }
-                    }
-                } label: {
-                    HStack(spacing: 3) {
-                        Text(draft.currency).font(.subheadline.weight(.bold))
-                        Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.bold))
-                    }
-                    .foregroundStyle(.primary)
-                    .padding(.horizontal, 9)
-                    .frame(height: 32)
-                    .background(Capsule().fill(Color(.systemBackground).opacity(0.75)))
-                    .contentShape(Capsule())
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                    amountField
+                    currencyMenu
                 }
-                .tint(.primary)
-                .fixedSize()
-                .accessibilityLabel("Currency")
-                .accessibilityValue(draft.currency)
-                .accessibilityIdentifier("entry-currency")
-                TextField("Amount", text: $draft.amountText)
-                    .keyboardType(.decimalPad)
-                    .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                    .minimumScaleFactor(0.5)
-                    .monospacedDigit()
-                    .accessibilityIdentifier("entry-amount")
+                Spacer(minLength: 0)
                 PaymentButtons(selection: $draft.payment)
             }
             // Very large text: who it was for goes under the date instead of being cut off.
@@ -1208,6 +1188,50 @@ struct EntryEditor: View {
                                startPoint: .topLeading, endPoint: .bottomTrailing)
             }
         )
+    }
+
+    /// 1.60: as wide as the sum itself, so the currency stands right after it; a long sum shrinks.
+    private var amountField: some View {
+        Text(draft.amountText.isEmpty ? "Amount" : draft.amountText)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .frame(minWidth: 24, alignment: .leading)
+            .hidden()
+            .accessibilityHidden(true)
+            .overlay(alignment: .leading) {
+                TextField("Amount", text: $draft.amountText)
+                    .keyboardType(.decimalPad)
+                    .minimumScaleFactor(0.5)
+                    .padding(.trailing, -16)   // room for the cursor, so the sum is not made smaller
+                    .accessibilityIdentifier("entry-amount")
+            }
+            .font(.system(.largeTitle, design: .rounded, weight: .bold))
+            .monospacedDigit()
+    }
+
+    /// 1.60 (his ask): the currency after the sum, almost invisible.
+    private var currencyMenu: some View {
+        Menu {
+            Picker("Currency", selection: $draft.currency) {
+                ForEach(options, id: \.self) { Text($0).tag($0) }
+            }
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(draft.currency).font(.subheadline.weight(.semibold))
+                Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold))
+            }
+            .foregroundStyle(headColour)
+            // A finger-sized place to tap, without making the line higher.
+            .padding(.vertical, 8)
+            .padding(.trailing, 10)
+            .contentShape(Rectangle())
+            .padding(.vertical, -8)
+        }
+        .tint(.primary)
+        .fixedSize()
+        .accessibilityLabel("Currency")
+        .accessibilityValue(draft.currency)
+        .accessibilityIdentifier("entry-currency")
     }
 
     /// 1.4 (his ask): the date and time without the word "Time"; a tap opens the calendar with the time underneath.
