@@ -52,6 +52,16 @@ public enum StewardCategories {
         return lines(of: category, in: all).first { key($0) == k } ?? ""
     }
 
+    /// 1.60: the line for a new expense copied from an old one (the quick buttons, Same again): the old line
+    /// when Steward still has it; else the category's only line, when it has just one; else none.
+    /// No file to compare with (`all` empty): the old line stays.
+    public static func fittedLine(_ line: String, category: String, in all: [String: [String]]) -> String {
+        guard !all.isEmpty else { return line }
+        let kept = keptLine(line, category: category, in: all)
+        let offered = lines(of: category, in: all)
+        return kept.isEmpty && offered.count == 1 ? offered[0] : kept
+    }
+
     /// A name compared without capitals and accents.
     public static func key(_ name: String) -> String {
         name.trimmingCharacters(in: .whitespacesAndNewlines)

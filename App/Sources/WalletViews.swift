@@ -54,6 +54,7 @@ struct WalletPage: View {
     var body: some View {
         NavigationStack {
             List {
+                Group {
                 if wallets.count > 1 {
                     Picker("Wallet", selection: $currency) {
                         ForEach(wallets, id: \.self) { Text($0).tag($0) }
@@ -79,8 +80,10 @@ struct WalletPage: View {
                     Text("Below this amount the wallet turns yellow. Empty: no warning.")
                 }
                 history
+                }
+                .tightRows()
             }
-            .listSectionSpacing(.compact)
+            .tightList()
             .navigationTitle("Wallet")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -246,6 +249,7 @@ struct AddCashSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                Group {
                 Section {
                     HStack {
                         Text("Amount")
@@ -278,7 +282,10 @@ struct AddCashSheet: View {
                         Text("Added to what is in the wallet now. It is not an expense. To start from a real count, use Count.")
                     }
                 }
+                }
+                .tightRows()
             }
+            .tightList()
             .navigationTitle("Add cash")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -362,6 +369,7 @@ struct CashStatsScreen: View {
 
     var body: some View {
         List {
+            Group {
             if !wallets.isEmpty {
                 Section("Wallets now") {
                     ForEach(wallets, id: \.currency) { w in
@@ -410,7 +418,10 @@ struct CashStatsScreen: View {
                     }
                 }
             }
+            }
+            .tightRows()
         }
+        .tightList()
         .navigationTitle("Cash")
         .navigationBarTitleDisplayMode(.inline)
     }

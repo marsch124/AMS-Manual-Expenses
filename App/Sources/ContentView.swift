@@ -120,6 +120,7 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             List {
+                Group {
                 Section { header }
                 Section {
                     dictation
@@ -263,10 +264,11 @@ struct ContentView: View {
                         }
                     }
                 }
+                }
+                .tightRows()
             }
+            .tightList()
             // 1.11 (his ask): less space between the parts of the screen and between rows.
-            .listSectionSpacing(.compact)
-            .environment(\.defaultMinListRowHeight, 34)
             // 1.53 (his ask): no app name in the header; the language moved to Settings.
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
@@ -364,7 +366,7 @@ struct ContentView: View {
         .onAppear {
             speech.onFinish = { handle($0) }
             if !ExpensesApp.isolated { location.refresh() }
-            if ExpensesApp.picture.screen == .wallet || ExpensesApp.picture.screen == .check {
+            if [.wallet, .check, .edit].contains(ExpensesApp.picture.screen) {
                 Task {
                     try? await Task.sleep(for: .milliseconds(700))
                     if ExpensesApp.picture.screen == .wallet { showWallet = true }
@@ -896,7 +898,8 @@ struct ContentView: View {
                       payment: e.paidBy.rawValue, visitedPlace: e.visitedPlace,
                       fix: fix, area: location.placeName ?? "")
         d.tagsText = Tags.shown(e.tags)
-        d.line = e.line
+        // 1.60 (his ask): the line follows Steward's list of today, not what the old expense had.
+        d.line = StewardCategories.fittedLine(e.line, category: e.category, in: StewardList.readLines())
         d.loggedFix = fix
         d.settlePosition(visits: expenses.map(\.visit))
         draft = d
@@ -1009,6 +1012,8 @@ struct EntryEditor: View {
     @State private var readingReceipt = false
     /// Review 1.56: photos still being added; Save waits for them.
     @State private var addingPhotos = 0
+    /// 1.60: his icon and colour per category, for the head card.
+    @AppStorage(Looks.iconsKey) private var iconsText = ""
     @State private var receiptNote: String?
     private let currencies: [String]
     private let visits: [Visit]
@@ -1041,11 +1046,12 @@ struct EntryEditor: View {
     }
 
     /// A small tinted label, like the currency on the main screen (category, consumer).
-    private func pill(_ text: String, filled: Bool, color: Color = .accentColor) -> some View {
+    private func pill(_ text: String, filled: Bool, color: Color, wide: Bool = false) -> some View {
         Text(text)
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(filled ? color : Color.secondary)
-            .padding(.horizontal, 12)
+            .frame(maxWidth: wide ? .infinity : nil, alignment: .leading)
+            .padding(.horizontal, 11)
             .padding(.vertical, 5)
             .background(Capsule().fill(filled ? color.opacity(0.15) : Color.secondary.opacity(0.12)))
     }
@@ -1083,8 +1089,8 @@ struct EntryEditor: View {
 
     /// 1.59 (his ask): Notes, above the tags. Return makes a new line; only Save saves.
     private var notesRow: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "note.text").foregroundStyle(.secondary).accessibilityHidden(true)
+        HStack(spacing: 10) {
+            RowIcon(symbol: "note.text", colour: .gray)
             TextField("Notes", text: $draft.notes, axis: .vertical)
                 .lineLimit(1...6)
                 .accessibilityIdentifier("entry-notes")
@@ -1092,9 +1098,9 @@ struct EntryEditor: View {
     }
 
     private var tagsRow: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                Image(systemName: "tag.fill").foregroundStyle(.purple)
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 10) {
+                RowIcon(symbol: "tag.fill", colour: .purple)
                 TextField("Tags, like birthday or garden", text: $draft.tagsText)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -1131,15 +1137,124 @@ struct EntryEditor: View {
     private func whenLabel(_ text: String) -> some View {
         Text(text)
             .monospacedDigit()
+            .font(.subheadline.weight(.medium))
+            .lineLimit(1)
             .foregroundStyle(.primary)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(Capsule().fill(Color.secondary.opacity(0.08)))
+            .padding(.horizontal, 8)
+            .frame(minHeight: 32)
+            .background(Capsule().fill(Color(.systemBackground).opacity(0.75)))
+    }
+
+    /// 1.60 (his ask): the sheet's colour is the category's own (steel blue while there is none).
+    private var headColour: Color {
+        draft.category.isEmpty ? Looks.place
+            : Looks.color(CategoryLooks.look(for: draft.category, custom: CategoryLooks.decode(iconsText)).color)
+    }
+
+    /// 1.60 (his asks 2, 3, 4): one card with what matters most — the description; the currency beside the
+    /// sum, with Cash and Card on the same line; the date and time, with who it was for on the same line.
+    private var headCard: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            TextField("Description", text: $draft.title)
+                .font(.headline)
+                .accessibilityIdentifier("entry-title")
+            HStack(spacing: 8) {
+                Menu {
+                    Picker("Currency", selection: $draft.currency) {
+                        ForEach(options, id: \.self) { Text($0).tag($0) }
+                    }
+                } label: {
+                    HStack(spacing: 3) {
+                        Text(draft.currency).font(.subheadline.weight(.bold))
+                        Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.bold))
+                    }
+                    .foregroundStyle(.primary)
+                    .padding(.horizontal, 9)
+                    .frame(height: 32)
+                    .background(Capsule().fill(Color(.systemBackground).opacity(0.75)))
+                    .contentShape(Capsule())
+                }
+                .tint(.primary)
+                .fixedSize()
+                .accessibilityLabel("Currency")
+                .accessibilityValue(draft.currency)
+                .accessibilityIdentifier("entry-currency")
+                TextField("Amount", text: $draft.amountText)
+                    .keyboardType(.decimalPad)
+                    .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                    .minimumScaleFactor(0.5)
+                    .monospacedDigit()
+                    .accessibilityIdentifier("entry-amount")
+                PaymentButtons(selection: $draft.payment)
+            }
+            // Very large text: who it was for goes under the date instead of being cut off.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) {
+                    whenButton
+                    Spacer(minLength: 4)
+                    ConsumerButtons(selection: $draft.consumer)
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    whenButton
+                    ConsumerButtons(selection: $draft.consumer)
+                }
+            }
+        }
+        .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
+        .listRowBackground(
+            ZStack {
+                Color(.secondarySystemGroupedBackground)
+                LinearGradient(colors: [headColour.opacity(0.34), headColour.opacity(0.12)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+            }
+        )
+    }
+
+    /// 1.4 (his ask): the date and time without the word "Time"; a tap opens the calendar with the time underneath.
+    private var whenButton: some View {
+        Button {
+            pickedDate = draft.date
+            showWhen = true
+        } label: {
+            HStack(spacing: 5) {
+                whenLabel(draft.date.formatted(.dateTime.day().month(.abbreviated).year()))
+                whenLabel(draft.date.formatted(.dateTime.hour().minute()))
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("entry-time")
+        .sheet(isPresented: $showWhen) {
+            NavigationStack {
+                DatePicker("Time", selection: $pickedDate)
+                    .datePickerStyle(.graphical)
+                    .labelsHidden()
+                    .padding(.horizontal)
+                    .accessibilityIdentifier("entry-time-picker")
+                    .navigationTitle("Date and time")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Cancel") { showWhen = false }
+                                .accessibilityIdentifier("entry-time-cancel")
+                        }
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Done") {
+                                draft.date = pickedDate
+                                showWhen = false
+                            }
+                            .accessibilityIdentifier("entry-time-done")
+                        }
+                    }
+            }
+            .presentationDetents([.large])
+        }
     }
 
     var body: some View {
         NavigationStack { ScrollViewReader { scroller in
             Form {
+                Group {
                 if !draft.heard.isEmpty {
                     Section("Heard") {
                         // 1.4: a slim line (his ask: "the heard pill is too high").
@@ -1150,66 +1265,14 @@ struct EntryEditor: View {
                     }
                 }
                 Section {
-                    TextField("Description", text: $draft.title)
-                        .accessibilityIdentifier("entry-title")
-                    HStack {
-                        TextField("Amount", text: $draft.amountText)
-                            .keyboardType(.decimalPad)
-                            .font(.title3.weight(.semibold))
-                            .monospacedDigit()
-                            .accessibilityIdentifier("entry-amount")
-                        Picker("Currency", selection: $draft.currency) {
-                            ForEach(options, id: \.self) { Text($0).tag($0) }
-                        }
-                        .labelsHidden()
-                        .fixedSize()
-                        .accessibilityIdentifier("entry-currency")
-                    }
-                    // 1.4 (his ask): no "Time" word, the date and time on the left.
-                    // 1.4: quiet labels instead of the system's grey pills (his ask); a tap
-                    // opens the calendar with the time underneath.
-                    Button {
-                        pickedDate = draft.date
-                        showWhen = true
-                    } label: {
-                        HStack(spacing: 8) {
-                            whenLabel(draft.date.formatted(.dateTime.day().month(.abbreviated).year()))
-                            whenLabel(draft.date.formatted(.dateTime.hour().minute()))
-                            Spacer()
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("entry-time")
-                    .sheet(isPresented: $showWhen) {
-                        NavigationStack {
-                            DatePicker("Time", selection: $pickedDate)
-                                .datePickerStyle(.graphical)
-                                .labelsHidden()
-                                .padding(.horizontal)
-                                .accessibilityIdentifier("entry-time-picker")
-                                .navigationTitle("Date and time")
-                                .navigationBarTitleDisplayMode(.inline)
-                                .toolbar {
-                                    ToolbarItem(placement: .cancellationAction) {
-                                        Button("Cancel") { showWhen = false }
-                                            .accessibilityIdentifier("entry-time-cancel")
-                                    }
-                                    ToolbarItem(placement: .confirmationAction) {
-                                        Button("Done") {
-                                            draft.date = pickedDate
-                                            showWhen = false
-                                        }
-                                        .accessibilityIdentifier("entry-time-done")
-                                    }
-                                }
-                        }
-                        .presentationDetents([.large])
-                    }
+                    headCard
+                }
+                Section {
                     // 1.4 (his ask): the category last, without the word "Category".
                     NavigationLink { CategoryChooser(selection: $draft.category) } label: {
                         HStack(spacing: 10) {
-                            CategoryIcon(name: draft.category, size: 28)
-                            pill(draft.category.isEmpty ? "No category" : draft.category, filled: !draft.category.isEmpty)
+                            CategoryIcon(name: draft.category, size: 30)
+                            pill(draft.category.isEmpty ? "No category" : draft.category, filled: !draft.category.isEmpty, color: headColour)
                                 .accessibilityIdentifier("entry-category-value")
                         }
                     }
@@ -1218,7 +1281,8 @@ struct EntryEditor: View {
                     if !stewardLinesOfCategory.isEmpty {
                         NavigationLink { LineChooser(selection: $draft.line, lines: stewardLinesOfCategory) } label: {
                             HStack(spacing: 10) {
-                                pill(draft.line.isEmpty ? "No line" : draft.line, filled: !draft.line.isEmpty)
+                                RowIcon(symbol: "list.bullet", colour: headColour)
+                                pill(draft.line.isEmpty ? "No line" : draft.line, filled: !draft.line.isEmpty, color: headColour)
                                     .accessibilityIdentifier("entry-line-value")
                             }
                         }
@@ -1227,48 +1291,41 @@ struct EntryEditor: View {
                     // 1.41 (his pick): his own tags, with the words he used most as small buttons to tap.
                     notesRow
                     tagsRow
-                    // 1.6 (his ask): who it was for, under the category. 1.31 (his ask): four buttons on
-                    // one line, one tap chooses — no list to open any more.
-                    ConsumerButtons(selection: $draft.consumer)
                     // 1.7 (his ask): the place visited, a pill like the others; the places near
                     // this expense's GPS fix come first in the chooser.
-                    // 1.36 (his ask): Cash / Card on the same line, to the right of the place.
-                    HStack(spacing: 8) {
-                        NavigationLink { PlaceChooser(selection: $draft.visitedPlace, fix: draft.fix, visits: visits) } label: {
-                            HStack(spacing: 6) {
-                                if !draft.visitedPlace.isEmpty,
-                                   let thumb = placePhotos.first(where: { $0.key == PlacePhoto.key(draft.visitedPlace) })?.thumb {
-                                    PlaceThumb(data: thumb, size: 28)
-                                        .accessibilityIdentifier("entry-place-photo")
-                                }
-                                VStack(alignment: .leading, spacing: 2) {
-                                    pill(draft.visitedPlace.isEmpty ? "No place" : draft.visitedPlace, filled: !draft.visitedPlace.isEmpty)
-                                        .lineLimit(1)
-                                        .accessibilityIdentifier("entry-place-value")
-                                    // 1.8: says when the app filled the place in by itself, and how near.
-                                    if !draft.autoPlace.isEmpty, draft.visitedPlace == draft.autoPlace, let m = draft.autoPlaceMetres {
-                                        Text("auto · \(Int(m.rounded())) m away")
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                            .accessibilityIdentifier("entry-place-auto")
-                                    }
-                                }
-                                Spacer(minLength: 0)
+                    // 1.60 (his ask 5): the whole line is the place's; Cash and Card moved up to the amount.
+                    NavigationLink { PlaceChooser(selection: $draft.visitedPlace, fix: draft.fix, visits: visits) } label: {
+                        HStack(spacing: 10) {
+                            if !draft.visitedPlace.isEmpty,
+                               let thumb = placePhotos.first(where: { $0.key == PlacePhoto.key(draft.visitedPlace) })?.thumb {
+                                PlaceThumb(data: thumb, size: 30)
+                                    .accessibilityIdentifier("entry-place-photo")
+                            } else {
+                                RowIcon(symbol: "mappin.and.ellipse", colour: Looks.place)
                             }
-                            .contentShape(Rectangle())
+                            VStack(alignment: .leading, spacing: 1) {
+                                pill(draft.visitedPlace.isEmpty ? "No place" : draft.visitedPlace, filled: !draft.visitedPlace.isEmpty,
+                                     color: Looks.place, wide: true)
+                                    .lineLimit(1)
+                                    .accessibilityIdentifier("entry-place-value")
+                                // 1.8: says when the app filled the place in by itself, and how near.
+                                if !draft.autoPlace.isEmpty, draft.visitedPlace == draft.autoPlace, let m = draft.autoPlaceMetres {
+                                    Text("auto · \(Int(m.rounded())) m away")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .accessibilityIdentifier("entry-place-auto")
+                                }
+                            }
                         }
-                        // Each button takes its own tap (a plain row would pass every tap to all of them).
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("entry-place")
-                        PaymentButtons(selection: $draft.payment, compact: true)
                     }
+                    .accessibilityIdentifier("entry-place")
                     // 1.8 (concept A): a small map of where it was logged; a tap opens the big one (C).
                     if let fix = draft.fix {
                         NavigationLink {
                             ExpenseMapScreen(title: draft.title, amount: mapAmount, date: draft.date, area: draft.area,
                                              place: draft.visitedPlace, fix: fix)
                         } label: {
-                            VStack(alignment: .leading, spacing: 6) {
+                            VStack(alignment: .leading, spacing: 4) {
                                 FixPreview(fix: fix)
                                 // 1.35: says when the position is the place's own, not the phone's.
                                 Label(draft.fixFromPlace ? "Position of \(draft.visitedPlace)"
@@ -1278,7 +1335,6 @@ struct EntryEditor: View {
                                     .foregroundStyle(.secondary)
                                     .accessibilityIdentifier("entry-map-caption")
                             }
-                            .padding(.vertical, 4)
                         }
                         .accessibilityIdentifier("entry-map")
                     } else if draft.isLater {
@@ -1309,10 +1365,10 @@ struct EntryEditor: View {
                         .accessibilityIdentifier("entry-delete")
                     }
                 }
+                }
+                .tightRows()
             }
-            // Lets the Heard line be slimmer than a normal row, and the sections sit closer.
-            .environment(\.defaultMinListRowHeight, 30)
-            .listSectionSpacing(.compact)
+            .tightList()
             // 1.35 (his ask): a chosen place's position wins; entered later keeps no phone position.
             .onAppear { stewardLines = StewardList.readLines() }
             .onChange(of: draft.category) { _, _ in
@@ -1339,12 +1395,12 @@ struct EntryEditor: View {
             }
             // Picture mode (-show check): the guide's picture shows the photo rows.
             .task {
-                guard ExpensesApp.picture.screen == .check else { return }
+                guard ExpensesApp.picture.screen == .check else { return }   // -show edit stays at the top
                 try? await Task.sleep(for: .milliseconds(600))
                 withAnimation { scroller.scrollTo("entry-photos", anchor: .center) }
             }
         } }
-        .presentationDetents(ExpensesApp.picture.screen == .check ? [.large] : [.medium, .large])
+        .presentationDetents([.check, .edit].contains(ExpensesApp.picture.screen) ? [.large] : [.medium, .large])
     }
 }
 

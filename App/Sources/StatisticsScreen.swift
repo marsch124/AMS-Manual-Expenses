@@ -67,6 +67,7 @@ struct StatisticsScreen: View {
 
     var body: some View {
         List {
+            Group {
             // 1.19 (his picks): search every expense, and the month as a PDF.
             Section {
                 NavigationLink { ExpenseSearchScreen() } label: { Text("Search expenses") }
@@ -229,7 +230,10 @@ struct StatisticsScreen: View {
                      : "Totals are in kronor. Other currencies are counted at the European Central Bank's rate of their day.")
                     .accessibilityIdentifier("stats-rates-note")
             }
+            }
+            .tightRows()
         }
+        .tightList()
         .navigationTitle("Statistics")
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -296,6 +300,7 @@ struct ExpenseListScreen: View {
 
     var body: some View {
         List {
+            Group {
             Section {
                 if items.isEmpty {
                     Text("Nothing left here.").foregroundStyle(.secondary)
@@ -317,7 +322,10 @@ struct ExpenseListScreen: View {
                         .accessibilityIdentifier("list-total")
                 }
             }
+            }
+            .tightRows()
         }
+        .tightList()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $draft) { d in

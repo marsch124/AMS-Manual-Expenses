@@ -45,6 +45,7 @@ struct ReportScreen: View {
             .padding(.vertical, 8)
 
             List {
+                Group {
                 if r.count == 0 {
                     Text("Nothing was logged in this month.")
                         .foregroundStyle(.secondary)
@@ -87,7 +88,10 @@ struct ReportScreen: View {
                         }
                     }
                 }
+                }
+                .tightRows()
             }
+            .tightList()
 
             if r.count > 0, let url = pdfURL {
                 if let result = sender.result, result.month == monthKey {

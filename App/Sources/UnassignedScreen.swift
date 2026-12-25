@@ -32,6 +32,7 @@ struct UnassignedScreen: View {
     var body: some View {
         let all = grey
         List {
+            Group {
             if groups.isEmpty {
                 Text("Every expense is for Martin, AMS or Anna.").foregroundStyle(.secondary)
                     .accessibilityIdentifier("unassigned-empty")
@@ -52,7 +53,10 @@ struct UnassignedScreen: View {
                     }
                 }
             }
+            }
+            .tightRows()
         }
+        .tightList()
         .navigationTitle("Not assigned")
         .navigationBarTitleDisplayMode(.inline)
         .animation(.default, value: ask)

@@ -69,6 +69,7 @@ struct BackupScreen: View {
 
     var body: some View {
         List {
+            Group {
             // 1.39 (his yes): the backup in iCloud — expenses, photos and settings follow him to his devices.
             Section {
                 HStack {
@@ -124,7 +125,10 @@ struct BackupScreen: View {
                     Text(message).accessibilityIdentifier("backup-message")
                 }
             }
+            }
+            .tightRows()
         }
+        .tightList()
         .navigationTitle("Backup")
         .navigationBarTitleDisplayMode(.inline)
         .fileExporter(isPresented: $exporting, document: document, contentType: .json, defaultFilename: fileName) { result in

@@ -148,6 +148,7 @@ struct GuidePage: View {
 
     var body: some View {
         List {
+            Group {
             // 1.52: the very first line opens this app's course in the browser.
             if let course = URL(string: "https://claude.ai/artifact/8U8HWHvUNAma25738Utyma") {
                 Link(destination: course) {
@@ -182,7 +183,10 @@ struct GuidePage: View {
                     Text(part.title)
                 }
             }
+            }
+            .tightRows()
         }
+        .tightList()
         .navigationTitle("How it works")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $opened) { GuideViewerView(part: $0) }

@@ -17,6 +17,7 @@ struct SettingsScreen: View {
     var body: some View {
         NavigationStack {
             Form {
+                Group {
                 Section("Your expenses") {
                     NavigationLink { CategoriesScreen() } label: { Text("Categories") }
                         .accessibilityIdentifier("settings-categories")
@@ -74,7 +75,10 @@ struct SettingsScreen: View {
                             .accessibilityIdentifier("settings-version")
                     }
                 }
+                }
+                .tightRows()
             }
+            .tightList()
             .fileImporter(isPresented: $choosingStewardFolder, allowedContentTypes: [.folder]) { result in
                 if case .success(let url) = result { StewardFolder.save(url); stewardFolderName = StewardFolder.name }
             }
@@ -100,6 +104,7 @@ enum AppVersion {
 struct WhatsNewScreen: View {
     var body: some View {
         List {
+            Group {
             ForEach(Array(Releases.all.enumerated()), id: \.element.version) { index, release in
                 Section {
                     ForEach(release.lines, id: \.self) { Text($0) }
@@ -112,7 +117,10 @@ struct WhatsNewScreen: View {
                     }
                 }
             }
+            }
+            .tightRows()
         }
+        .tightList()
         .navigationTitle("What's new")
         .navigationBarTitleDisplayMode(.inline)
     }

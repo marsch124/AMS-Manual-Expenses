@@ -8,6 +8,10 @@ enum Looks {
     /// UserDefaults key of his category icon choices ("name<TAB>symbol" per line).
     static let iconsKey = "categoryIcons"
 
+    /// 1.60: the place, and the check sheet's own tint: steel blue (he does not want teal in new work).
+    static let place = Color(UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0.50, green: 0.68, blue: 0.92, alpha: 1) : UIColor(red: 0.20, green: 0.38, blue: 0.62, alpha: 1) })
+
     static func color(_ name: String) -> Color {
         switch name {
         case "brown": .brown
@@ -40,7 +44,8 @@ enum Looks {
     /// Who it was for, as writing on a light tint of its colour: the colour itself, but a dark
     /// yellow for the second place (yellow writing cannot be read).
     static func consumerInk(_ name: String) -> Color {
-        Consumers.names.firstIndex(of: name) == 1 ? Color(red: 0.6, green: 0.45, blue: 0) : consumer(name).fill
+        Consumers.names.firstIndex(of: name) == 1
+            ? Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.95, green: 0.78, blue: 0.2, alpha: 1) : UIColor(red: 0.6, green: 0.45, blue: 0, alpha: 1) }) : consumer(name).fill
     }
 }
 
@@ -58,6 +63,36 @@ struct CategoryIcon: View {
             .frame(width: size, height: size)
             .background(Circle().fill(Looks.color(look.color).gradient))
             .accessibilityHidden(true)
+    }
+}
+
+/// 1.60: the icon at the left of a check sheet row — white in a full-colour circle, like the category's.
+struct RowIcon: View {
+    let symbol: String
+    let colour: Color
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: 30, height: 30)
+            .background(Circle().fill(colour.gradient))
+            .accessibilityHidden(true)
+    }
+}
+
+/// 1.60 (his ask 1): less space above and below, in every list of the app — one rule in one place.
+extension View {
+    /// On everything inside a list: rows as tall as their words.
+    func tightRows() -> some View {
+        listRowInsets(EdgeInsets(top: 4, leading: 14, bottom: 4, trailing: 14))
+    }
+
+    /// On the list itself: low rows, parts close together, no empty strip at the top.
+    func tightList() -> some View {
+        environment(\.defaultMinListRowHeight, 34)
+            .listSectionSpacing(8)
+            .contentMargins(.top, 4, for: .scrollContent)
     }
 }
 

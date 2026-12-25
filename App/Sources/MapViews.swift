@@ -179,6 +179,7 @@ struct ExpenseMapScreen: View {
 
     var body: some View {
         List {
+            Group {
             Section {
                 Map(initialPosition: .region(MKCoordinateRegion(center: fix.coordinate, latitudinalMeters: 500, longitudinalMeters: 500))) {
                     Annotation(place, coordinate: fix.coordinate) { FixDot(size: 20) }
@@ -209,7 +210,10 @@ struct ExpenseMapScreen: View {
             } footer: {
                 Text("The position stays on your own devices and in your own iCloud.")
             }
+            }
+            .tightRows()
         }
+        .tightList()
         .navigationTitle("Where")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -283,6 +287,7 @@ struct TodayMapScreen: View {
         let routeLength = drawn.flatMap(\.legs).reduce(0) { $0 + RouteShape.length($1) }
         let shown = rows.map(\.expense)
         List {
+            Group {
             Picker("Show", selection: $span) {
                 ForEach(Span.allCases) { Text($0.rawValue).tag($0) }
             }
@@ -379,7 +384,10 @@ struct TodayMapScreen: View {
                     Text(Money.text(Statistics.total(shown.map(\.spend), rates: rates.table, calendar: .current)))
                 }
             }
+            }
+            .tightRows()
         }
+        .tightList()
         .onChange(of: span) { day = nil }
         .navigationTitle("On the map")
         .navigationBarTitleDisplayMode(.inline)

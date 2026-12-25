@@ -64,6 +64,7 @@ struct StewardCategoriesPage: View {
 
     var body: some View {
         List {
+            Group {
             Section {
                 ForEach(Array(steward.enumerated()), id: \.element) { index, name in
                     HStack(spacing: 12) {
@@ -108,7 +109,10 @@ struct StewardCategoriesPage: View {
                     Text("Choose where the expenses of each old name go. “Keep as it is” leaves them with their old name.")
                 }
             }
+            }
+            .tightRows()
         }
+        .tightList()
         .navigationTitle("Steward’s categories")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)

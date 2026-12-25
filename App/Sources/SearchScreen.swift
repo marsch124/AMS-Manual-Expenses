@@ -22,6 +22,7 @@ struct ExpenseSearchScreen: View {
     var body: some View {
         let results = found
         List {
+            Group {
             if isBlank {
                 Text("Type a word: what it was, a place, a category, a tag, a note or who it was for.")
                     .foregroundStyle(.secondary)
@@ -45,7 +46,10 @@ struct ExpenseSearchScreen: View {
                         .accessibilityIdentifier("search-summary")
                 }
             }
+            }
+            .tightRows()
         }
+        .tightList()
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search expenses")
         .navigationTitle("Search")
         .navigationBarTitleDisplayMode(.inline)

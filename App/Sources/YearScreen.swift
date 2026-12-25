@@ -27,6 +27,7 @@ struct YearScreen: View {
     var body: some View {
         let r = review
         List {
+            Group {
             if years.count > 1 {
                 Picker("Year", selection: Binding(get: { year }, set: { chosen = $0 })) {
                     ForEach(years, id: \.self) { Text(String($0)).tag($0) }
@@ -113,7 +114,10 @@ struct YearScreen: View {
                     }
                 }
             }
+            }
+            .tightRows()
         }
+        .tightList()
         .navigationTitle("Your year")
         .navigationBarTitleDisplayMode(.inline)
     }

@@ -141,6 +141,7 @@ struct CashCountSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                Group {
                 Section {
                     HStack(spacing: 12) {
                         Image(uiImage: image)
@@ -187,7 +188,10 @@ struct CashCountSheet: View {
                         Text("Tap − or + where the count is wrong. The photo is read on this iPhone and not kept. Later cash expenses come off the wallet; tap it for the details.")
                     }
                 }
+                }
+                .tightRows()
             }
+            .tightList()
             .navigationTitle("Count cash")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

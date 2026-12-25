@@ -302,6 +302,78 @@ struct PictureGlyph: Shape {
     }
 }
 
+// 1.60 (his ask): the check sheet's buttons without words, drawn on the same 24-point grid.
+
+private func man(_ p: inout Path, x: CGFloat) {
+    p.addEllipse(in: CGRect(x: x - 2.3, y: 2.2, width: 4.6, height: 4.6))
+    // Square shoulders and two straight legs.
+    p.move(to: CGPoint(x: x - 4, y: 14.5))
+    p.addLine(to: CGPoint(x: x - 4, y: 11.2))
+    p.addQuadCurve(to: CGPoint(x: x - 2, y: 9.4), control: CGPoint(x: x - 4, y: 9.4))
+    p.addLine(to: CGPoint(x: x + 2, y: 9.4))
+    p.addQuadCurve(to: CGPoint(x: x + 4, y: 11.2), control: CGPoint(x: x + 4, y: 9.4))
+    p.addLine(to: CGPoint(x: x + 4, y: 14.5))
+    p.move(to: CGPoint(x: x - 1.7, y: 13))
+    p.addLine(to: CGPoint(x: x - 1.7, y: 21.8))
+    p.move(to: CGPoint(x: x + 1.7, y: 13))
+    p.addLine(to: CGPoint(x: x + 1.7, y: 21.8))
+}
+
+private func woman(_ p: inout Path, x: CGFloat) {
+    p.addEllipse(in: CGRect(x: x - 2.3, y: 2.2, width: 4.6, height: 4.6))
+    // A dress, wide at the bottom, and two short legs.
+    p.move(to: CGPoint(x: x - 1.3, y: 9.4))
+    p.addLine(to: CGPoint(x: x + 1.3, y: 9.4))
+    p.addLine(to: CGPoint(x: x + 4.4, y: 17))
+    p.addLine(to: CGPoint(x: x - 4.4, y: 17))
+    p.closeSubpath()
+    p.move(to: CGPoint(x: x - 1.5, y: 17))
+    p.addLine(to: CGPoint(x: x - 1.5, y: 21.8))
+    p.move(to: CGPoint(x: x + 1.5, y: 17))
+    p.addLine(to: CGPoint(x: x + 1.5, y: 21.8))
+}
+
+struct ManGlyph: Shape {
+    func path(in rect: CGRect) -> Path { grid(rect) { man(&$0, x: 12) } }
+}
+
+struct WomanGlyph: Shape {
+    func path(in rect: CGRect) -> Path { grid(rect) { woman(&$0, x: 12) } }
+}
+
+/// The two side by side.
+struct CoupleGlyph: Shape {
+    func path(in rect: CGRect) -> Path { grid(rect) { man(&$0, x: 6); woman(&$0, x: 17.6) } }
+}
+
+/// A pile of three coins.
+struct CoinsGlyph: Shape {
+    func path(in rect: CGRect) -> Path {
+        grid(rect) { p in
+            p.addEllipse(in: CGRect(x: 4, y: 3.6, width: 16, height: 5.6))
+            for y in [6.4, 11.2, 16] as [CGFloat] {
+                p.move(to: CGPoint(x: 4, y: y))
+                p.addLine(to: CGPoint(x: 4, y: y + 1.8))
+                p.addCurve(to: CGPoint(x: 20, y: y + 1.8), control1: CGPoint(x: 4, y: y + 5.6), control2: CGPoint(x: 20, y: y + 5.6))
+                p.addLine(to: CGPoint(x: 20, y: y))
+            }
+        }
+    }
+}
+
+/// A bank card: its stripe and a short line.
+struct BankCardGlyph: Shape {
+    func path(in rect: CGRect) -> Path {
+        grid(rect) { p in
+            p.addRoundedRect(in: CGRect(x: 2.5, y: 5, width: 19, height: 14), cornerSize: CGSize(width: 2.4, height: 2.4))
+            p.move(to: CGPoint(x: 2.5, y: 9.6))
+            p.addLine(to: CGPoint(x: 21.5, y: 9.6))
+            p.move(to: CGPoint(x: 6.2, y: 15))
+            p.addLine(to: CGPoint(x: 10.5, y: 15))
+        }
+    }
+}
+
 /// 1.35 (his ask): a place's photo, small and round, beside its name; nothing without one.
 struct PlaceThumb: View {
     let data: Data?
@@ -340,6 +412,7 @@ struct ShotsSection: View {
                 Button { onRead() } label: {
                     Label(reading ? "Reading…" : "Read the receipt", systemImage: "text.viewfinder")
                         .fontWeight(.semibold)
+                        .foregroundStyle(Self.colour(.receipt))
                 }
                 .disabled(reading)
                 .accessibilityIdentifier("entry-receipt-read")

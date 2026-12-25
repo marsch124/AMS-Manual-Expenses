@@ -35,13 +35,17 @@ struct LineChooser: View {
 
     var body: some View {
         List {
+            Group {
             Section {
                 choice("None", value: "", id: "line-choice-none")
                 ForEach(Array(lines.enumerated()), id: \.element) { index, name in
                     choice(name, value: name, id: "line-choice-\(index)")
                 }
             }
+            }
+            .tightRows()
         }
+        .tightList()
         .navigationTitle("Line")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -81,6 +85,7 @@ struct CategoryChooser: View {
 
     var body: some View {
         List {
+            Group {
             if let stewardChanged {
                 Section { StewardChangedLine(steward: stewardChanged) }
             }
@@ -102,7 +107,10 @@ struct CategoryChooser: View {
                         .accessibilityIdentifier("category-new-note")
                 }
             }
+            }
+            .tightRows()
         }
+        .tightList()
         .navigationTitle("Category")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { refreshSteward() }
@@ -184,6 +192,7 @@ struct CategoriesScreen: View {
 
     var body: some View {
         List {
+            Group {
             if let list = stewardChanged {
                 Section {
                     if stewardApplied { StewardChangedLine(steward: list) } else { StewardCategoriesCard(steward: list) }
@@ -262,7 +271,10 @@ struct CategoriesScreen: View {
                 }
                 .accessibilityIdentifier("categories-add")
             }
+            }
+            .tightRows()
         }
+        .tightList()
         .navigationTitle("Categories")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { refreshSteward() }
@@ -348,74 +360,80 @@ struct CategoriesScreen: View {
     }
 }
 
-/// Who an expense was for (1.6): the three names of the owner's list or Others, each in its colour.
-/// 1.31 (his ask): four buttons on one line of the check sheet instead of a label that opened
-/// a list. One tap chooses; the chosen one is full colour, the others a light tint of theirs.
-/// Equal widths, so the four always fit on one line (a long name shrinks a little first).
+/// Who an expense was for (1.6): the three names of the owner's list, each in its colour.
+/// 1.60 (his ask): hand-drawn figures instead of the names, on the date's line — a man, a couple, a woman.
+/// One tap chooses; the chosen one is full colour, the others a light tint. VoiceOver still says the name.
 struct ConsumerButtons: View {
     @Binding var selection: String
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 5) {
             ForEach(Array(Consumers.all.enumerated()), id: \.element) { index, name in
-                let chosen = selection == name
                 let look = Looks.consumer(name)
-                Button {
-                    withAnimation(.easeOut(duration: 0.15)) { selection = name }
-                } label: {
-                    Text(name)
-                        .font(.subheadline.weight(.semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .foregroundStyle(chosen ? look.text : Looks.consumerInk(name))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
-                        .background(Capsule().fill(chosen ? look.fill : look.fill.opacity(0.15)))
-                        .contentShape(Capsule())
+                IconChoice(chosen: selection == name, fill: look.fill, onFill: look.text, ink: Looks.consumerInk(name)) {
+                    selection = name
+                } icon: {
+                    switch index {
+                    case 0: LineIcon(shape: ManGlyph(), size: 26)
+                    case 1: LineIcon(shape: CoupleGlyph(), size: 26)
+                    default: LineIcon(shape: WomanGlyph(), size: 26)
+                    }
                 }
-                // Each button takes its own tap (a plain row would pass every tap to all four).
-                .buttonStyle(.plain)
-                .accessibilityValue(chosen ? "Chosen" : "")
+                .accessibilityLabel(name)
                 .accessibilityIdentifier("consumer-choice-\(index)")
             }
         }
-        .padding(.vertical, 2)
     }
 }
 
-/// 1.36 (his ask): how it was paid — two buttons on one line, one tap chooses. Cash is brown,
-/// Card indigo (colours no other part of the check sheet uses).
+/// 1.36 (his ask): how it was paid — two buttons, one tap chooses. Cash is brown, Card indigo.
+/// 1.60 (his ask): icons without words, on the amount's line — coins and a bank card.
 struct PaymentButtons: View {
     @Binding var selection: String
-    /// 1.36: small, beside the place on one line (his ask), instead of the whole width.
-    var compact = false
-
-    private static func colour(_ p: Payment) -> Color { p == .cash ? .brown : .indigo }
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 5) {
             ForEach(Payment.allCases, id: \.self) { p in
-                let chosen = Payment(stored: selection) == p
-                let colour = Self.colour(p)
-                Button {
-                    withAnimation(.easeOut(duration: 0.15)) { selection = p.rawValue }
-                } label: {
-                    Text(p.rawValue)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(chosen ? Color.white : colour)
-                        .frame(maxWidth: compact ? nil : .infinity)
-                        .padding(.horizontal, compact ? 12 : 0)
-                        .padding(.vertical, 6)
-                        .background(Capsule().fill(chosen ? colour : colour.opacity(0.15)))
-                        .contentShape(Capsule())
+                let colour: Color = p == .cash ? .brown : .indigo
+                IconChoice(chosen: Payment(stored: selection) == p, fill: colour, onFill: .white, ink: colour) {
+                    selection = p.rawValue
+                } icon: {
+                    if p == .cash { LineIcon(shape: CoinsGlyph(), size: 26) } else { LineIcon(shape: BankCardGlyph(), size: 26) }
                 }
-                .buttonStyle(.plain)
-                .accessibilityValue(chosen ? "Chosen" : "")
+                .accessibilityLabel(p.rawValue)
                 .accessibilityIdentifier("payment-choice-\(p.rawValue.lowercased())")
             }
         }
-        .padding(.vertical, 2)
-        .fixedSize(horizontal: compact, vertical: false)
+        .fixedSize()
+    }
+}
+
+/// One icon button of a small group: full colour when chosen, a light tint when not.
+struct IconChoice<Icon: View>: View {
+    let chosen: Bool
+    let fill: Color
+    let onFill: Color
+    let ink: Color
+    let choose: () -> Void
+    @ViewBuilder let icon: Icon
+
+    var body: some View {
+        Button {
+            withAnimation(.easeOut(duration: 0.15)) { choose() }
+        } label: {
+            icon
+                .foregroundStyle(chosen ? onFill : ink)
+                .frame(width: 42, height: 34)
+                .background {
+                    RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Color(.systemBackground).opacity(0.75))
+                    RoundedRectangle(cornerRadius: 11, style: .continuous).fill(chosen ? fill : fill.opacity(0.15))
+                }
+                .contentShape(Rectangle())
+        }
+        // Each button takes its own tap (a plain row would pass every tap to all of them).
+        .buttonStyle(.plain)
+        .accessibilityValue(chosen ? "Chosen" : "")
+        .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 }
 
@@ -457,6 +475,7 @@ struct PlaceChooser: View {
         let spots = Places.spots(history: visits)
         let onMap = (c.near + c.other).compactMap { n in spots[n.lowercased()].map { (name: n, spot: $0) } }
         List {
+            Group {
             Section {
                 HStack {
                     TextField("New place", text: $newName)
@@ -515,7 +534,10 @@ struct PlaceChooser: View {
                 Text("No place matches “\(search)”.").foregroundStyle(.secondary)
                     .accessibilityIdentifier("place-search-empty")
             }
+            }
+            .tightRows()
         }
+        .tightList()
         .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search places")
         .toolbar {
             if fix != nil {
@@ -589,6 +611,7 @@ struct PlacesScreen: View {
 
     var body: some View {
         List {
+            Group {
             Section {
                 if names.isEmpty {
                     Text("No places yet. Type one under “New place” on the check sheet.")
@@ -622,7 +645,10 @@ struct PlacesScreen: View {
             } footer: {
                 Text("The number is how many expenses have the place. Tap a place to rename it or give it a photo. Swipe to the left to delete it.")
             }
+            }
+            .tightRows()
         }
+        .tightList()
         .navigationTitle("Places")
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("Delete this place?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
@@ -687,6 +713,7 @@ struct PlaceRenameScreen: View {
 
     var body: some View {
         Form {
+            Group {
             Section {
                 TextField("Name", text: $name)
                     .accessibilityIdentifier("places-rename-name")
@@ -698,7 +725,10 @@ struct PlaceRenameScreen: View {
             } footer: {
                 Text("The photo shows small beside the place’s name when you choose a place.")
             }
+            }
+            .tightRows()
         }
+        .tightList()
         .navigationTitle("Place")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden()
