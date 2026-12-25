@@ -233,6 +233,14 @@ final class AMSExpensesUITests: XCTestCase {
         button.tap()
     }
 
+    /// A short drag from low on the screen: it scrolls (or first raises a half-high sheet) without
+    /// flinging, and does not start on a map at the top, which would move the map instead.
+    private func scrollUpALittle(_ app: XCUIApplication) {
+        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
+        let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
+        from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.1)
+    }
+
     private func add(_ app: XCUIApplication, _ sentence: String) {
         let field = app.textFields["home-type-field"]
         XCTAssertTrue(field.waitForExistence(timeout: 10))
@@ -271,8 +279,12 @@ final class AMSExpensesUITests: XCTestCase {
         tapBottom(app, "home-statistics")
         let row = app.buttons["stats-category-0"]
         // 1.41: "Your year" added a line above, so on a small screen By category starts below the fold.
-        _ = row.waitForExistence(timeout: 10)
-        for _ in 0..<4 where !row.exists { app.swipeUp() }
+        XCTAssertTrue(app.staticTexts["stats-week-total"].waitForExistence(timeout: 10), "Statistics did not open")
+        // Short drags: a full swipe can fling the row past the screen, and the list then forgets it.
+        for _ in 0..<8 where !row.exists {
+            scrollUpALittle(app)
+            _ = row.waitForExistence(timeout: 1)
+        }
         XCTAssertTrue(row.waitForExistence(timeout: 10), "By category is empty")
         XCTAssertTrue(row.label.contains(chosen), "the first category reads '\(row.label)', not \(chosen)")
         XCTAssertTrue(row.label.contains("45"), "the category's total reads '\(row.label)'")
@@ -539,9 +551,17 @@ final class AMSExpensesUITests: XCTestCase {
         // Found by its identifier whatever kind of element the map row turns into.
         let map = app.descendants(matching: .any)["entry-map"].firstMatch
         reveal(app, map)
+        // Since 1.60 the map can sit at the very bottom edge, where a tap does not count.
+        for _ in 0..<3 where map.frame.maxY > app.windows.firstMatch.frame.maxY - 40 { scrollUpALittle(app) }
         map.tap()
 
+        // 1.60: the sheet can still be half high here, with the numbers below the big map.
         let position = app.staticTexts["map-position"]
+        _ = position.waitForExistence(timeout: 5)
+        for _ in 0..<4 where !position.exists {
+            scrollUpALittle(app)
+            _ = position.waitForExistence(timeout: 2)
+        }
         XCTAssertTrue(position.waitForExistence(timeout: 10), "the big map shows no position")
         XCTAssertEqual(position.label, "59.343000, 18.049000")
         let accuracy = app.staticTexts["map-accuracy"]
@@ -555,7 +575,7 @@ final class AMSExpensesUITests: XCTestCase {
         let app = launch(fix: "59.3430,18.0490,8")
         add(app, "Coffee 45 kronor")
 
-        app.buttons["home-map"].tap()
+        tapBottom(app, "home-map")
         let count = app.staticTexts["todaymap-count"]
         XCTAssertTrue(count.waitForExistence(timeout: 10), "Today on the map did not open")
         XCTAssertEqual(count.label, "1 of 1 have a position")
@@ -590,7 +610,7 @@ final class AMSExpensesUITests: XCTestCase {
         add(app, "Coffee 45 kronor")
         add(app, "Bread 30 kronor")
 
-        app.buttons["home-map"].tap()
+        tapBottom(app, "home-map")
         let length = app.staticTexts["todaymap-route-length"]
         XCTAssertTrue(length.waitForExistence(timeout: 10), "no route length under the map")
         XCTAssertTrue(length.label.hasPrefix("Route: "), "the length line reads '\(length.label)'")
