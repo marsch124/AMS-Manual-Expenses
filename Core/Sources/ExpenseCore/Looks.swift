@@ -14,6 +14,9 @@ public struct CategoryLook: Equatable, Sendable {
 
 public enum CategoryLooks {
     /// What he can choose from in Settings › Categories, in this order.
+    /// 1.64 (his yes, 25 Dec 2026): no blue-green among them. The airplane was teal, the tram cyan,
+    /// the gift mint; they are lime, slate and berry now. A choice is kept by its symbol, so a
+    /// category that has one of the three takes the new colour by itself.
     public static let choices: [CategoryLook] = [
         CategoryLook("cup.and.saucer.fill", "brown"),
         CategoryLook("cart.fill", "green"),
@@ -23,11 +26,11 @@ public enum CategoryLooks {
         CategoryLook("house.fill", "indigo"),
         CategoryLook("heart.fill", "red"),
         CategoryLook("theatermasks.fill", "purple"),
-        CategoryLook("airplane", "teal"),
+        CategoryLook("airplane", "lime"),
         CategoryLook("square.grid.2x2.fill", "gray"),
-        CategoryLook("tram.fill", "cyan"),
+        CategoryLook("tram.fill", "slate"),
         CategoryLook("fuelpump.fill", "yellow"),
-        CategoryLook("gift.fill", "mint"),
+        CategoryLook("gift.fill", "berry"),
         CategoryLook("book.fill", "brown"),
         CategoryLook("wineglass.fill", "purple"),
         CategoryLook("briefcase.fill", "indigo"),

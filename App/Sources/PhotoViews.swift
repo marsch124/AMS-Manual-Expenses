@@ -34,7 +34,7 @@ enum Photos {
     /// UI tests cannot use the camera or the library: a made-up picture instead.
     static var testImage: UIImage {
         UIGraphicsImageRenderer(size: CGSize(width: 400, height: 300)).image { ctx in
-            UIColor.systemTeal.setFill()
+            UIColor.systemIndigo.setFill()
             ctx.fill(CGRect(x: 0, y: 0, width: 400, height: 300))
         }
     }

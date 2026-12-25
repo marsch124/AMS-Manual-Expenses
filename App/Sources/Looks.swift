@@ -19,6 +19,19 @@ enum Looks {
     static let place = Color(UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(red: 0.50, green: 0.68, blue: 0.92, alpha: 1) : UIColor(red: 0.20, green: 0.38, blue: 0.62, alpha: 1) })
 
+    /// 1.64: three category colours of the app's own, in place of the system's teal, cyan and mint
+    /// (his no-teal rule): a yellow-green, a blue-grey and a red-violet, each by day and by night.
+    private static let lime = dayNight(day: (0.435, 0.639, 0.071), night: (0.525, 0.714, 0.137))
+    private static let slate = dayNight(day: (0.357, 0.463, 0.565), night: (0.455, 0.573, 0.686))
+    private static let berry = dayNight(day: (0.710, 0.208, 0.498), night: (0.859, 0.373, 0.659))
+
+    private static func dayNight(day: (CGFloat, CGFloat, CGFloat), night: (CGFloat, CGFloat, CGFloat)) -> Color {
+        Color(UIColor { trait in
+            let c = trait.userInterfaceStyle == .dark ? night : day
+            return UIColor(red: c.0, green: c.1, blue: c.2, alpha: 1)
+        })
+    }
+
     static func color(_ name: String) -> Color {
         switch name {
         case "brown": .brown
@@ -29,10 +42,10 @@ enum Looks {
         case "indigo": .indigo
         case "red": .red
         case "purple": .purple
-        case "teal": .teal
-        case "cyan": .cyan
         case "yellow": .yellow
-        case "mint": .mint
+        case "lime": lime
+        case "slate": slate
+        case "berry": berry
         default: .gray
         }
     }
@@ -42,8 +55,7 @@ enum Looks {
         let less: CGFloat
         switch name {
         case "yellow": less = 0.55
-        case "mint", "cyan": less = 0.65
-        case "green", "teal": less = 0.7
+        case "green", "lime": less = 0.7
         case "orange": less = 0.75
         case "brown": less = 0.85
         default: return color(name)

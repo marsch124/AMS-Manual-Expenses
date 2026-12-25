@@ -240,7 +240,7 @@ struct ContentView: View {
                             .listRowInsets(EdgeInsets(top: 4, leading: 14, bottom: 4, trailing: 14))
                         }
                         let rows = open == .yesterday ? yesterdays : (open == .thisWeek ? thisWeeks : lastWeeks).sorted { $0.date > $1.date }
-                        // 1.23 (his ask): a week's five highest get a light teal row.
+                        // 1.23 (his ask): a week's five highest get a light green row.
                         let top = open == .yesterday ? Set<Int>() : Statistics.highest(rows.map(\.spend), rates: rates.table, calendar: .current)
                         ForEach(Array(rows.enumerated()), id: \.element.id) { index, expense in
                             Button { draft = Draft(editing: expense) } label: {
@@ -1511,7 +1511,7 @@ extension String {
 }
 
 extension View {
-    /// 1.23 (his ask): a week's five highest expenses get a light teal row, like a highlighter.
+    /// 1.23 (his ask): a week's five highest expenses get a light green row, like a highlighter.
     /// The value says "Top five" so the screen tests (and VoiceOver) can find them.
     @ViewBuilder func topFiveTint(_ on: Bool) -> some View {
         if on {

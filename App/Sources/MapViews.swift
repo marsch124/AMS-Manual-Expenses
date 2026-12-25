@@ -101,7 +101,7 @@ extension Fix {
     var numbers: String { String(format: "%.6f, %.6f", latitude, longitude) }
 }
 
-/// The teal dot with a white ring, drawn where the expense was logged.
+/// The green dot with a white ring, drawn where the expense was logged.
 struct FixDot: View {
     var size: CGFloat = 16
     var body: some View {
@@ -114,7 +114,7 @@ struct FixDot: View {
 }
 
 /// 1.17 (his pick): the small map at the top of the Place page — a dot with its name for
-/// each place still in the list, the teal dot for this expense. Tapping a name chooses it.
+/// each place still in the list, the green dot for this expense. Tapping a name chooses it.
 struct PlacesMap: View {
     let fix: Fix?
     let places: [(name: String, spot: Fix)]
@@ -275,7 +275,7 @@ struct TodayMapScreen: View {
         let chosen = byDay ? day : nil
         let rows = chosen.map { d in weekRows.filter { DayColours.index(of: $0.expense.date, calendar: .current) == d } } ?? weekRows
         let onMap = rows.filter { $0.number != nil }
-        // 1.28 (his yes): Today gets one teal route (index -1); Month none.
+        // 1.28 (his yes): Today gets one green route (index -1); Month none.
         let routes = (byDay ? DayColours.byDay(onMap, date: { $0.expense.date }, calendar: .current)
                       : span == .today ? [(index: -1, items: onMap)] : []).filter { $0.items.count > 1 }
         // 1.30: each route's stretches (streets or bows) and colour, drawn and measured the same.

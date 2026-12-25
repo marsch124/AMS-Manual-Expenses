@@ -1367,3 +1367,14 @@ Before (1.41): a receipt could be read only after starting an expense with a few
 - **Signs**: green now means the main action in full and the second choice in light. The third who-tag is the system's green, a lighter and brighter green; by night the two are close. A tag is a small pill with a name, never a button.
 - How it works and "Signs in this app" are not changed in this release (his pause till 31 Dec 2026): their words say teal and their pictures show teal until the January round.
 - Tests: no new rule. `testTheVersionHasItsWhatsNew`; the home screen tests run unchanged (identifiers are the same).
+
+## 1.64 · No blue-green among the category colours
+- His yes (25 Dec 2026) to "take teal out of the category colours": Travel gets another colour and teal can no longer be picked. The system's cyan and mint are blue-greens next to teal, so they went in the same release (his no-teal rule covers a green-blue close to teal). This section wins over the "Unchanged" line of 1.63 for category colours.
+- **Choices** (`CategoryLooks.choices`, still 17, same order, same symbols): `airplane` teal → `lime`; `tram.fill` cyan → `slate`; `gift.fill` mint → `berry`. The other 14 are unchanged.
+- **Colours** (`Looks.color`, the app's own, sRGB): lime day 0.435 / 0.639 / 0.071 (`#6FA312`), night 0.525 / 0.714 / 0.137 (`#86B623`); slate day 0.357 / 0.463 / 0.565 (`#5B7690`), night 0.455 / 0.573 / 0.686 (`#7492AF`); berry day 0.710 / 0.208 / 0.498 (`#B5357F`), night 0.859 / 0.373 / 0.659 (`#DB5FA8`). The names teal, cyan and mint are no longer known to `Looks.color` (they would be grey).
+- **Words on a light tint** (`Looks.ink`): lime is darkened to 70 % by day, like green; slate and berry are used as they are.
+- **Saved choices**: a choice is kept as name → symbol (`categoryIcons`), never as a colour, so nothing is converted. A category with the airplane, the tram or the gift shows the new colour at once in the lists, the map pins, Statistics, the year page, the monthly report and its PDF.
+- **Travel** on a new install and wherever he has not chosen an icon: airplane in lime.
+- The made-up picture for screen tests (`Photos.testImage`) is indigo (was teal).
+- How it works is not changed (pause till 31 Dec 2026): its pictures show the old colours until the January round.
+- Tests: Core `LooksTests.testNoChoiceIsABlueGreen` (no choice is teal, cyan or mint; Travel starts as airplane in lime; 17 choices); `testHisChoiceWinsAndUnknownsFallBack` updated; screen test `testTheVersionHasItsWhatsNew`.

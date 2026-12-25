@@ -9,6 +9,15 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.64", date: "25 December 2026", lines: [
+            "Changed: no blue-green is left among the category colours. You said yes to taking teal out; the two colours that look almost the same went with it.",
+            "The airplane (Travel starts with it) is a yellow-green now. Before, it was teal.",
+            "The tram is a blue-grey now. Before, it was a light blue-green (cyan).",
+            "The gift is a red-violet now. Before, it was a pale blue-green (mint).",
+            "A category that has one of these three icons takes the new colour by itself, everywhere: in the lists, on the map, in Statistics, in the year and in the monthly report. You do not have to choose anything again.",
+            "Same as before: the 17 icons you can choose from in Settings, Categories, and the colours of the other 14.",
+            "Not yet changed: the pictures in How it works still show the old colours. They are brought up to date in January.",
+        ]),
         Release(version: "1.63", date: "25 December 2026", lines: [
             "Changed: the app\u{2019}s main colour is green now, a clear leaf green. Before, it was a blue-green (teal). You picked green from a picture with blue, green and berry.",
             "Green now: the round microphone button, Go, the Scan receipt button, the Saved sign and the Undo bar, the words on the quick buttons, the currency button at the top, Map, Statistics and Settings at the bottom, the thin frame round Today, the small day bars and the bold letter of today, the This week card, the light rows of a week\u{2019}s five highest expenses, the Today word in the Last 30 days chart, the route line of Today on the map, the dot where an expense was logged, Take photo and Choose photo, the ticks in the lists you choose from, and Cancel, Save and Done at the top of every page.",
