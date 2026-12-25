@@ -62,6 +62,12 @@ public enum StewardCategories {
         return kept.isEmpty && offered.count == 1 ? offered[0] : kept
     }
 
+    /// 1.61 (his ask): the line after he chose a category: the same line when the category has it, else its
+    /// only line when it has just one, else none. No file to compare with: none.
+    public static func chosenLine(_ line: String, category: String, in all: [String: [String]]) -> String {
+        all.isEmpty ? "" : fittedLine(line, category: category, in: all)
+    }
+
     /// A name compared without capitals and accents.
     public static func key(_ name: String) -> String {
         name.trimmingCharacters(in: .whitespacesAndNewlines)

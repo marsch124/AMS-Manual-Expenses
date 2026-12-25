@@ -281,28 +281,19 @@ final class AMSExpensesUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["stats-category-ring"].firstMatch.exists, "no ring chart")
     }
 
-    /// 1.32 (his ask): the date and the place under the time show in full. The currency button
-    /// sits beside the time only, so the date and place line below has the whole width of the
-    /// card. In 1.31 the button stood beside both lines and a long place was cut off.
-    func testTheDateAndPlaceLineHasTheWholeWidth() {
+    /// 1.61 (his ask): the top line has the town, the wallet and the currency — no clock and no date.
+    func testTheTopLineHasTheTownAndNoDate() {
         let app = XCUIApplication()
         app.launchArguments += ["-uiTesting", "-uiTestingPlace", "Santa Cruz de Tenerife, Spain",
                                 "-manualCurrency", "SEK", "-dictationLanguage", "en-US",
                                 "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
-
         let place = app.staticTexts["home-place"]
-        let date = app.staticTexts["home-date"]
-        let currency = app.buttons["home-currency"]
         XCTAssertTrue(place.waitForExistence(timeout: 10), "the main screen shows no place")
-        XCTAssertTrue(date.exists, "the main screen shows no date")
-        XCTAssertTrue(currency.exists, "the main screen has no currency button")
-        XCTAssertEqual(place.label, "Santa Cruz de Tenerife, Spain")
-        // The line starts below the currency button, not beside it.
-        let buttonBottom: CGFloat = currency.frame.maxY
-        XCTAssertGreaterThanOrEqual(date.frame.minY, buttonBottom - 2, "the date is beside the currency button")
-        XCTAssertGreaterThanOrEqual(place.frame.minY, buttonBottom - 2, "the place is beside the currency button")
-        XCTAssertLessThanOrEqual(place.frame.maxX, app.windows.firstMatch.frame.width, "the place runs off the screen")
+        XCTAssertEqual(place.label, "Santa Cruz de Tenerife")
+        XCTAssertTrue(app.buttons["home-currency"].exists, "the main screen has no currency button")
+        XCTAssertTrue(app.buttons["home-cash"].exists, "the main screen has no wallet")
+        XCTAssertFalse(app.staticTexts["home-date"].exists, "the date is still on the top line")
     }
 
     /// 1.6 (his ask): a new expense is for the first name; choosing the second is kept when it is saved.
@@ -1116,6 +1107,29 @@ final class AMSExpensesUITests: XCTestCase {
         other.tap()
         XCTAssertTrue(app.buttons["entry-category"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["entry-line"].exists, "the line pick is still there")
+    }
+
+    /// 1.61 (his ask): a category with just one line gives that line by itself.
+    func testTheOnlyLineComesByItself() {
+        let app = launch(extra: ["-stewardLinesSample", "Café=Only line"])
+        let field = app.textFields["home-type-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("Coffee 45")
+        app.buttons["home-type-go"].tap()
+        let line = app.staticTexts["entry-line-value"]
+        XCTAssertTrue(line.waitForExistence(timeout: 10), "no line under Café")
+        XCTAssertEqual(line.label, "Only line", "a new expense has no line")
+        app.buttons["entry-category"].tap()
+        XCTAssertTrue(app.buttons["category-choice-2"].waitForExistence(timeout: 10))
+        app.buttons["category-choice-2"].tap()
+        XCTAssertTrue(app.buttons["entry-category"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["entry-line"].exists, "another category still has the line")
+        app.buttons["entry-category"].tap()
+        XCTAssertTrue(app.buttons["category-choice-0"].waitForExistence(timeout: 10))
+        app.buttons["category-choice-0"].tap()
+        XCTAssertTrue(line.waitForExistence(timeout: 10))
+        XCTAssertEqual(line.label, "Only line", "choosing the category did not give its only line")
     }
 
     /// 1.50: Settings › Categories shows each category's Steward lines under its name.

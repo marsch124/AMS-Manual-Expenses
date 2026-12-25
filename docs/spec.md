@@ -7,7 +7,7 @@ Change this file in the same commit as the behaviour it describes.
 
 One list, three parts:
 
-1. **Header** (one block since 1.11, §15) — the time (updates every minute) and the date; the place
+1. **Header** (one block since 1.11, §15) — the town (1.61: no time and no date); the place comes
    (from location, else the time-zone name); the **currency button**
    (`home-currency`) showing the currency in use and "· auto" when it comes from
    location.
@@ -1337,3 +1337,11 @@ Before (1.41): a receipt could be read only after starting an expense with a few
 - **Copied lines**: quick buttons, Same again (row, sheet, Home Screen) set the line with `StewardCategories.fittedLine`: kept when Steward's file has it (its spelling), else the category's only line, else none. No file or no lines in it: the old line stays. The file is read beside the screen after the sheet opens (`Draft.fitsLine`), so a slow iCloud never holds it up. Saved before it has been read: the copied line is kept as it was; after a change of category it is left empty. Saved expenses are never changed.
 - Picture mode: `-show edit` opens the check sheet at its top.
 - Tests: Core `Release160Tests`; the screen tests for cash/card, for whom, line, place, tags.
+
+## 1.61 · The only line comes by itself, no clock on the top line
+- His asks (25 Dec 2026). This section wins over the header in §1, §15, 1.32 and 1.53.
+- **Line after a category is chosen** (`StewardCategories.chosenLine`): the same line when the new category has it, else the category's only line when it has just one, else none; no file: none. Choosing the category the expense already has does the same with `fittedLine` (no file: the line stays).
+- **New expenses** (typed, spoken, receipt, cash): when Steward's list has been read, the category's only line is filled in. A saved expense that is only opened is never changed.
+- Save before the list has arrived (slow iCloud): a new expense is saved without the filled-in line.
+- **Top line** of the main screen: town (`home-place`, subheadline), wallet, currency button. No time and no date (`home-date` is gone).
+- Tests: Core `Release161Tests`; screen tests `testTheOnlyLineComesByItself`, `testTheTopLineHasTheTownAndNoDate`.

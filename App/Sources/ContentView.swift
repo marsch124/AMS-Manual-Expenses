@@ -408,56 +408,46 @@ struct ContentView: View {
     /// 1.32 (his ask): the currency sits beside the time only, so the date and place line has the
     /// whole width of the card. Before, the currency stood beside both lines and the line was cut
     /// off ("Sun, 22… · Benalm…"). The date never shrinks; only a very long place is shortened.
-    /// 1.53 (his ask): everything on one line — time, date, place, the cash wallet, the currency.
+    /// 1.53 (his ask): everything on one line — the town, the cash wallet, the currency.
     private var header: some View {
-        TimelineView(.everyMinute) { context in
-            HStack(alignment: .center, spacing: 5) {
-                Text(context.date, format: .dateTime.hour().minute())
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
-                    .monospacedDigit()
-                    .fixedSize()
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(context.date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated))
-                        .fixedSize()
-                        .accessibilityIdentifier("home-date")
-                    HStack(spacing: 2) {
-                        Image(systemName: "location.fill").font(.system(size: 8))
-                        // 1.53: the town only, so the one line has room.
-                        Text((location.placeName ?? TimeZone.current.identifier).split(separator: ",").first.map(String.init) ?? "")
-                            .truncationMode(.tail)
-                            .accessibilityIdentifier("home-place")
-                    }
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                Spacer(minLength: 0)
-                Button { showWallet = true } label: {
-                    WalletBadge(text: cashText, share: cashShare, overspent: cashOverspent, low: cashLow)
-                }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(cashOverspent ? "More cash spent than the wallet held. Tap for the wallet"
-                                        : cashText.map { "Cash left: \($0)\(cashLow ? ", low" : ""). Tap for the wallet, press and hold for quick actions" } ?? "Wallet")
-                    .accessibilityIdentifier("home-cash")
-                    // 1.54: press and hold = the details; 1.56: and Count, Add cash, Pay cash.
-                    .contextMenu {
-                        if let info = cashInfo {
-                            ForEach(info, id: \.self) { Text($0) }
-                        }
-                        // The menu must be gone before the camera or a page can open.
-                        Button {
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { startCashCount(shownCurrency) }
-                        } label: { Label("Count", systemImage: "camera") }
-                        Button {
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showCashOut = true }
-                        } label: { Label("Add cash…", systemImage: "plus") }
-                            .accessibilityIdentifier("home-cash-out")
-                        Button {
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { payCash(shownCurrency) }
-                        } label: { Label("Pay cash", systemImage: "banknote") }
-                    }
-                currencyButton
+        // 1.61 (his ask): no clock and no date here; the iPhone shows them itself. The town has their room.
+        HStack(alignment: .center, spacing: 5) {
+            HStack(spacing: 4) {
+                Image(systemName: "location.fill").font(.footnote)
+                // 1.53: the town only, so the one line has room.
+                Text((location.placeName ?? TimeZone.current.identifier).split(separator: ",").first.map(String.init) ?? "")
+                    .truncationMode(.tail)
+                    .accessibilityIdentifier("home-place")
             }
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            Spacer(minLength: 0)
+            Button { showWallet = true } label: {
+                WalletBadge(text: cashText, share: cashShare, overspent: cashOverspent, low: cashLow)
+            }
+                .buttonStyle(.plain)
+                .accessibilityLabel(cashOverspent ? "More cash spent than the wallet held. Tap for the wallet"
+                                    : cashText.map { "Cash left: \($0)\(cashLow ? ", low" : ""). Tap for the wallet, press and hold for quick actions" } ?? "Wallet")
+                .accessibilityIdentifier("home-cash")
+                // 1.54: press and hold = the details; 1.56: and Count, Add cash, Pay cash.
+                .contextMenu {
+                    if let info = cashInfo {
+                        ForEach(info, id: \.self) { Text($0) }
+                    }
+                    // The menu must be gone before the camera or a page can open.
+                    Button {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { startCashCount(shownCurrency) }
+                    } label: { Label("Count", systemImage: "camera") }
+                    Button {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showCashOut = true }
+                    } label: { Label("Add cash…", systemImage: "plus") }
+                        .accessibilityIdentifier("home-cash-out")
+                    Button {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { payCash(shownCurrency) }
+                    } label: { Label("Pay cash", systemImage: "banknote") }
+                }
+            currencyButton
         }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         // 1.56: a count kept on this iPhone before 1.56 becomes the first event of its wallet.
@@ -1047,6 +1037,17 @@ struct EntryEditor: View {
         currencies.contains(draft.currency) ? currencies : currencies + [draft.currency]
     }
 
+    /// 1.61 (his ask): choosing a category fills in its only line, also when he taps the one it already has.
+    private var chosenCategory: Binding<String> {
+        Binding(get: { draft.category }, set: { name in
+            if name == draft.category, !lineUnchecked {
+                if readingLines { draft.fitsLine = true }
+                else { draft.line = StewardCategories.fittedLine(draft.line, category: name, in: stewardLines) }
+            }
+            draft.category = name
+        })
+    }
+
     private var stewardLinesOfCategory: [String] {
         draft.category.isEmpty ? [] : StewardCategories.lines(of: draft.category, in: stewardLines)
     }
@@ -1315,7 +1316,7 @@ struct EntryEditor: View {
                 }
                 Section {
                     // 1.4 (his ask): the category last, without the word "Category".
-                    NavigationLink { CategoryChooser(selection: $draft.category) } label: {
+                    NavigationLink { CategoryChooser(selection: chosenCategory) } label: {
                         HStack(spacing: 10) {
                             CategoryIcon(name: draft.category, size: 30)
                             pill(draft.category.isEmpty ? "No category" : draft.category, filled: !draft.category.isEmpty, color: headColour, ink: headInk)
@@ -1422,10 +1423,11 @@ struct EntryEditor: View {
                 readingLines = true
                 let read = await Task.detached(priority: .userInitiated) { StewardList.readLines() }.value
                 stewardLines = read
-                if draft.fitsLine {
+                if lineUnchecked {
+                    draft.line = StewardCategories.chosenLine(draft.line, category: draft.category, in: read)
+                } else if draft.fitsLine || draft.expense == nil {
+                    // 1.61: a new expense gets its category's only line; a saved one stays as it is.
                     draft.line = StewardCategories.fittedLine(draft.line, category: draft.category, in: read)
-                } else if lineUnchecked {
-                    draft.line = StewardCategories.keptLine(draft.line, category: draft.category, in: read)
                 }
                 draft.fitsLine = false
                 lineUnchecked = false
@@ -1436,7 +1438,7 @@ struct EntryEditor: View {
                 if readingLines {
                     lineUnchecked = true   // worked out when the list has arrived
                 } else {
-                    draft.line = StewardCategories.keptLine(draft.line, category: draft.category, in: stewardLines)
+                    draft.line = StewardCategories.chosenLine(draft.line, category: draft.category, in: stewardLines)
                 }
             }
             .onChange(of: draft.photos.receipts.isEmpty) { _, none in if none { receiptNote = nil } }

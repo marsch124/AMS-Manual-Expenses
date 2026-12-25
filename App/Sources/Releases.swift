@@ -9,6 +9,13 @@ struct Release {
 
 enum Releases {
     static let all: [Release] = [
+        Release(version: "1.61", date: "25 December 2026", lines: [
+            "Changed: the line fills itself in. When you choose a category that has just one line in Steward, like Fika, that line is there at once. Before, it said “No line” and you had to pick it.",
+            "The same for every new expense, spoken, typed or from a receipt: if its category has just one line, the line is already filled in.",
+            "A category with several lines still says “No line” until you pick one. You can always choose “No line” yourself.",
+            "Same as before: your saved expenses are not changed by themselves. To give an old one its line, open it, tap the category, choose it again and tap Save.",
+            "Changed: the clock and the date are gone from the top line of the main screen. The town, the wallet and the currency stay, and the town is a little larger.",
+        ]),
         Release(version: "1.60", date: "25 December 2026", lines: [
             "New look for the page where you check or edit an expense: one card at the top holds what matters most — the description, the sum, how you paid, when, and who it was for. The card takes the colour of the category. Before, these were plain white rows.",
             "Changed: Cash and Card are pictures now, coins and a bank card, on the line of the sum. Before, they were words beside the place.",
@@ -555,7 +562,7 @@ enum Guide {
             .plain("Steward’s categories: when Steward has left its list in the chosen folder, Settings › Categories offers “Use Steward’s categories”."),
             .plain("On that page you choose where each old category goes (Café goes to Fika); then tap Use. Nothing is deleted."),
             .plain("Later changes in Steward show as an orange line you can tap to update."),
-            .plain("Steward’s lines: when its file has lines for the category, a second pill “No line” under the category lets you pick one."),
+            .plain("Steward’s lines: a category with just one line gets it by itself; with several, tap “No line” under the category and pick one."),
             .plain("A new category clears a line that does not belong to it; “Send to Steward” sends the line along."),
             .plain("Settings › Categories shows each category’s lines in grey under its name; an orange note says when Steward’s file has no lines."),
             .plain("Three buttons say who it was for: Martin (blue), AMS (yellow), Anna (green)."),
